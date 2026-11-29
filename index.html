@@ -576,7 +576,7 @@
       <button data-acat="all" class="assoc-cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">Todos</button>
     </div>
 
-    <div id="assoc-list" class="grid grid-cols-1 xl:grid-cols-2 gap-3.5"></div>
+    <div id="assoc-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5"></div>
   </div>
 
   <!-- ========================================================= -->
@@ -4076,24 +4076,24 @@ function renderAssocView() {
     const savedPref = getSavedAltIdx(a.id);
     const activeMoves = (a.alts && a.alts[savedPref]) ? a.alts[savedPref].moves : a.moves;
     const card = document.createElement('div');
-    card.className = `rounded-2xl bg-[#0A0A0D] border ${isLearned ? 'border-zinc-800/60 opacity-75' : 'border-zinc-800'} p-4 flex flex-col sm:flex-row items-start gap-3.5 hover:border-zinc-700 transition`;
+    card.className = `rounded-xl bg-[#0A0A0D] border ${isLearned ? 'border-zinc-800/60 opacity-70' : 'border-zinc-800'} p-3 flex items-start gap-2.5 hover:border-zinc-700 transition`;
     card.innerHTML = `
-      <div class="flex items-center gap-3 shrink-0">
+      <div class="shrink-0 pt-0.5">
         ${makeDynamicCaseSvg(a)}
       </div>
-      <div class="flex-1 min-w-0 w-full flex flex-col gap-2">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="font-bold text-white text-sm truncate">${a.name}</span>
-            <span class="text-[10px] px-2 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/30">${a.badge}</span>
+      <div class="flex-1 min-w-0 flex flex-col gap-1.5">
+        <div class="flex items-center justify-between gap-1.5">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="font-bold text-white text-xs sm:text-sm truncate">${a.name}</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/30 shrink-0">${a.badge}</span>
           </div>
-          <div class="flex items-center gap-1.5">
-            <button type="button" class="assoc-toggle-learned px-2.5 py-1 rounded-lg text-[11px] font-semibold ${isLearned ? 'bg-red-500/15 text-red-400 border border-red-500/40' : 'bg-[#121217] hover:bg-zinc-800 text-zinc-300 border border-zinc-700'} transition">${isLearned ? 'Aprendido ✅' : 'Marcar aprendido'}</button>
-            <button type="button" class="assoc-open-3d px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#121217] hover:bg-red-600 text-zinc-300 hover:text-white border border-zinc-700 transition">Ver 3D →</button>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" class="assoc-toggle-learned px-2 py-0.5 rounded-md text-[10px] font-semibold ${isLearned ? 'bg-red-500/15 text-red-400 border border-red-500/40' : 'bg-[#121217] hover:bg-zinc-800 text-zinc-300 border border-zinc-700'} transition">${isLearned ? 'Aprendido ✅' : 'Aprendido'}</button>
+            <button type="button" class="assoc-open-3d px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#121217] hover:bg-red-600 text-zinc-300 hover:text-white border border-zinc-700 transition">3D →</button>
           </div>
         </div>
-        <code class="mono text-xs sm:text-sm text-red-400 bg-black border border-zinc-800 rounded-lg px-2.5 py-1.5 block break-words">${activeMoves.join(' ')}</code>
-        <textarea rows="2" placeholder="Comentário / gatilho visual (ex: barra atrás, começa com r sexy...)" class="assoc-note-input w-full bg-black border border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-red-500 resize-y"></textarea>
+        <code class="mono text-xs text-red-400 bg-black border border-zinc-800 rounded-lg px-2 py-1 block break-words">${activeMoves.join(' ')}</code>
+        <textarea rows="1" placeholder="Anotação / gatilho visual..." class="assoc-note-input w-full bg-black border border-zinc-800 rounded-lg px-2 py-1 text-xs text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-red-500 resize-y"></textarea>
       </div>
     `;
     const ta = card.querySelector('.assoc-note-input');
