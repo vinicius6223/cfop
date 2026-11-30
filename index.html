@@ -3419,7 +3419,7 @@ document.querySelectorAll('.cat-btn').forEach(btn => btn.addEventListener('click
   currentCat = btn.getAttribute('data-cat'); currentGroup = 'Todos'; searchTerm = '';
   const se = document.getElementById('alg-search'); if (se) se.value = '';
   document.querySelectorAll('.cat-btn').forEach(b => b.className = b.getAttribute('data-cat')===currentCat ? 'cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-red-600 text-white red-glow transition' : 'cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 transition');
-  const first = ALGORITHMS.find(a => a.cat === currentCat);
+  const first = pickFirstInQueue(currentCat);
   if (first) { currentAlg = first; currentAltIdx = 0; }
   renderGroupPills(); renderAlgButtons(); setupCubeAtStep(0);
 }));
@@ -4574,7 +4574,15 @@ document.getElementById('btn-alg-group-save').addEventListener('click', () => {
   updateAnimatorUI(null);
 });
 
+function pickFirstInQueue(cat) {
+  const src = cat === 'triggers' ? getAllAlgorithmsWithCustom() : ALGORITHMS;
+  const list = src.filter(a => a.cat === cat);
+  return list.find(a => !learnedIds.has(a.id)) || list[0] || ALGORITHMS[0];
+}
+
 // Init
+currentAlg = pickFirstInQueue(currentCat);
+currentAltIdx = 0;
 updateProfileUI();
 renderAlgButtons();
 resizeRendererToHost();
