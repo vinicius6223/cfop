@@ -545,6 +545,13 @@
         <button data-gcat="oll" class="guide-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-red-600 text-white red-glow transition">2-Look OLL (10)</button>
         <button data-gcat="pll" class="guide-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">2-Look PLL (6)</button>
         <button data-gcat="f2l" class="guide-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">F2L Intuitivo (4 Famílias)</button>
+        <div id="guide-auf-bar" class="flex items-center gap-1 ml-2 pl-2 border-l border-zinc-800">
+          <span class="text-[11px] text-zinc-400 mr-1">AUF:</span>
+          <button data-gauf="0" class="guide-auf-btn px-2 py-1 rounded-lg text-[11px] font-semibold mono bg-red-600 text-white transition">0°</button>
+          <button data-gauf="90" class="guide-auf-btn px-2 py-1 rounded-lg text-[11px] font-semibold mono bg-[#121217] text-zinc-300 border border-zinc-800 transition">U</button>
+          <button data-gauf="180" class="guide-auf-btn px-2 py-1 rounded-lg text-[11px] font-semibold mono bg-[#121217] text-zinc-300 border border-zinc-800 transition">U2</button>
+          <button data-gauf="270" class="guide-auf-btn px-2 py-1 rounded-lg text-[11px] font-semibold mono bg-[#121217] text-zinc-300 border border-zinc-800 transition">U'</button>
+        </div>
       </div>
     </div>
     <div id="guide-rule-banner" class="rounded-2xl bg-[#0A0A0D] border border-red-500/30 px-5 py-4 text-xs sm:text-sm text-zinc-200 leading-relaxed"></div>
@@ -2968,23 +2975,73 @@ const GUIDE_DATA = {
   }
 };
 
+const GUIDE_AUF_KEY = 'cfop_coach_guide_auf_v1';
+function loadGuideAufMap() {
+  try { const o = JSON.parse(localStorage.getItem(GUIDE_AUF_KEY) || '{}'); return (o && typeof o === 'object') ? o : {}; } catch (e) { return {}; }
+}
+function saveGuideAufMap(obj) {
+  try { localStorage.setItem(GUIDE_AUF_KEY, JSON.stringify(obj)); } catch (e) {}
+}
+const AUF_LABELS = { 0: '0°', 90: 'U', 180: 'U2', 270: "U'" };
+
 function renderRecognitionGuide() {
   const data = GUIDE_DATA[guideCat];
+  const aufBar = document.getElementById('guide-auf-bar');
+  if (aufBar) aufBar.classList.toggle('hidden', guideCat === 'f2l');
   document.getElementById('guide-rule-banner').innerHTML = data.rule;
   const grid = document.getElementById('guide-cards-grid'); grid.innerHTML = '';
+  const aufMap = loadGuideAufMap();
+
   data.items.forEach(item => {
+    const canAuf = guideCat !== 'f2l';
+    const deg = canAuf ? (aufMap[item.algId] || 0) : 0;
     const card = document.createElement('div');
     card.className = 'rounded-2xl bg-[#0A0A0D] border border-zinc-800 hover:border-red-500/50 p-4 flex flex-col justify-between gap-3 transition';
     card.innerHTML = `
       <div class="flex flex-col gap-3">
-        <div class="flex items-start gap-3">${item.svg||''}<div class="min-w-0"><div class="flex flex-wrap items-center gap-2"><h3 class="text-sm sm:text-base font-bold text-white">${item.title}</h3><span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#121217] text-red-400 border border-zinc-800">${item.badge}</span></div><p class="text-xs text-zinc-300 mt-1.5 leading-relaxed"><strong class="text-white">Visual:</strong> ${item.look}</p></div></div>
+        <div class="flex items-start gap-3">
+          <div class="guide-svg-box shrink-0 transition-transform duration-150" style="transform: rotate(${deg}deg)">${item.svg||''}</div>
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-sm sm:text-base font-bold text-white">${item.title}</h3>
+                <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#121217] text-red-400 border border-zinc-800">${item.badge}</span>
+              </div>
+              ${canAuf ? `<button type="button" class="guide-card-auf px-2 py-0.5 rounded-md text-[10px] font-semibold mono bg-[#121217] hover:bg-zinc-800 text-zinc-300 border border-zinc-700 transition" title="Girar AUF">↻ ${AUF_LABELS[deg] || '0°'}</button>` : ''}
+            </div>
+            <p class="text-xs text-zinc-300 mt-1.5 leading-relaxed"><strong class="text-white">Visual:</strong> ${item.look}</p>
+          </div>
+        </div>
         <div class="bg-black border border-zinc-800 rounded-xl p-3 flex flex-col gap-1 text-xs"><p class="text-zinc-300"><strong class="text-red-400">Posição:</strong> ${item.hold}</p><p class="text-zinc-400"><strong class="text-zinc-200">Nota:</strong> ${item.tip}</p></div>
       </div>
       <button type="button" class="guide-open-3d w-full py-2 rounded-xl text-xs font-semibold bg-[#121217] hover:bg-red-600 hover:text-white text-red-400 border border-zinc-800 transition">Abrir no Visualizador 3D →</button>`;
+    if (canAuf) {
+      card.querySelector('.guide-card-auf').addEventListener('click', () => {
+        const cur = loadGuideAufMap();
+        const nextDeg = ((cur[item.algId] || 0) + 90) % 360;
+        cur[item.algId] = nextDeg;
+        saveGuideAufMap(cur);
+        renderRecognitionGuide();
+      });
+    }
     card.querySelector('.guide-open-3d').addEventListener('click', () => openAlgInVisualizer(item.algId));
     grid.appendChild(card);
   });
 }
+
+document.querySelectorAll('.guide-auf-btn').forEach(btn => btn.addEventListener('click', () => {
+  const deg = parseInt(btn.getAttribute('data-gauf'), 10) || 0;
+  document.querySelectorAll('.guide-auf-btn').forEach(b => {
+    const on = parseInt(b.getAttribute('data-gauf'), 10) === deg;
+    b.className = on
+      ? 'guide-auf-btn px-2 py-1 rounded-lg text-[11px] font-semibold mono bg-red-600 text-white transition'
+      : 'guide-auf-btn px-2 py-1 rounded-lg text-[11px] font-semibold mono bg-[#121217] text-zinc-300 border border-zinc-800 transition';
+  });
+  const cur = loadGuideAufMap();
+  (GUIDE_DATA[guideCat]?.items || []).forEach(it => { cur[it.algId] = deg; });
+  saveGuideAufMap(cur);
+  renderRecognitionGuide();
+}));
 
 // ============================================================
 // 10. 54-STICKER SIMULATOR, DIAGNÓSTICO, SCRAMBLES & TIMER
@@ -4722,6 +4779,13 @@ startTrainerSession = function() {
 
 document.getElementById('btn-export-index-html').addEventListener('click', () => {
   const clone = document.documentElement.cloneNode(true);
+  // Strip any host/iframe/extension-injected scripts or styles
+  clone.querySelectorAll('script').forEach(sc => {
+    const src = sc.getAttribute('src') || '';
+    const isAllowedSrc = src.includes('cdn.tailwindcss.com') || src.includes('three.min.js');
+    const isMainInline = !src && (sc.textContent || '').includes('ALGORITHM DATABASE');
+    if (!isAllowedSrc && !isMainInline) sc.remove();
+  });
   ['cube-container','trainer-cube-container','alg-buttons','move-strip','alg-alts-pills','alg-trigger-decomp','trigger-used-in-list','er-known-selector','er-routes-container','tm-solve-list','tm-preview-net','guide-cards-grid','assoc-list','tr-indiv-oll','tr-indiv-pll','tr-indiv-escape','tr-indiv-f2l','tr-drill-pool-pills','tr-options-grid','sc-picker-list','sc-output','st-per-alg-body','st-recent-list','st-tm-recent','diag-net'].forEach(id => {
     const el = clone.querySelector('#' + id);
     if (el) el.innerHTML = '';
