@@ -940,6 +940,61 @@
 
 </div>
 
+<!-- Selective Backup Restore Modal -->
+<div id="restore-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4">
+  <div class="w-full max-w-md rounded-2xl bg-[#0A0A0D] border border-zinc-800 p-5 flex flex-col gap-4 shadow-2xl">
+    <div class="flex items-center justify-between gap-3 border-b border-zinc-800 pb-3">
+      <div>
+        <h3 class="text-base font-bold text-white">Restaurar Backup (.json)</h3>
+        <p id="rst-file-info" class="text-xs text-zinc-400 mt-0.5">Escolha quais dados deseja importar deste backup.</p>
+      </div>
+      <button id="btn-rst-close" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#121217] text-zinc-400 hover:text-white border border-zinc-800">✕</button>
+    </div>
+
+    <div class="flex flex-wrap gap-1.5">
+      <button id="btn-rst-only-notes" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-red-500/15 text-red-400 border border-red-500/40 hover:bg-red-500/25 transition">Só Associações</button>
+      <button id="btn-rst-all" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#121217] text-zinc-200 border border-zinc-800 hover:bg-zinc-800 transition">Marcar tudo</button>
+      <button id="btn-rst-none" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#121217] text-zinc-400 border border-zinc-800 hover:text-white transition">Desmarcar tudo</button>
+    </div>
+
+    <div class="flex flex-col gap-2 text-xs text-zinc-200">
+      <label class="flex items-center justify-between bg-black border border-zinc-800 rounded-xl px-3 py-2 cursor-pointer">
+        <span>Associações &amp; Comentários <span id="rst-cnt-notes" class="text-zinc-500 mono"></span></span>
+        <input id="rst-chk-notes" type="checkbox" checked class="accent-red-500 w-4 h-4" />
+      </label>
+      <label class="flex items-center justify-between bg-black border border-zinc-800 rounded-xl px-3 py-2 cursor-pointer pl-6 text-[11px] text-zinc-400">
+        <span>Mesclar associações (manter anotações já existentes neste PC)</span>
+        <input id="rst-chk-notes-merge" type="checkbox" checked class="accent-red-500 w-3.5 h-3.5" />
+      </label>
+      <label class="flex items-center justify-between bg-black border border-zinc-800 rounded-xl px-3 py-2 cursor-pointer">
+        <span>Tempos do Timer <span id="rst-cnt-timer" class="text-zinc-500 mono"></span></span>
+        <input id="rst-chk-timer" type="checkbox" checked class="accent-red-500 w-4 h-4" />
+      </label>
+      <label class="flex items-center justify-between bg-black border border-zinc-800 rounded-xl px-3 py-2 cursor-pointer">
+        <span>Estatísticas do Trainer <span id="rst-cnt-stats" class="text-zinc-500 mono"></span></span>
+        <input id="rst-chk-stats" type="checkbox" checked class="accent-red-500 w-4 h-4" />
+      </label>
+      <label class="flex items-center justify-between bg-black border border-zinc-800 rounded-xl px-3 py-2 cursor-pointer">
+        <span>Algoritmos Aprendidos <span id="rst-cnt-learned" class="text-zinc-500 mono"></span></span>
+        <input id="rst-chk-learned" type="checkbox" checked class="accent-red-500 w-4 h-4" />
+      </label>
+      <label class="flex items-center justify-between bg-black border border-zinc-800 rounded-xl px-3 py-2 cursor-pointer">
+        <span>Custom Triggers &amp; Agrupamentos <span id="rst-cnt-custom" class="text-zinc-500 mono"></span></span>
+        <input id="rst-chk-custom" type="checkbox" checked class="accent-red-500 w-4 h-4" />
+      </label>
+      <label class="flex items-center justify-between bg-black border border-zinc-800 rounded-xl px-3 py-2 cursor-pointer">
+        <span>Perfil, PIN &amp; Pools do Trainer</span>
+        <input id="rst-chk-profile" type="checkbox" checked class="accent-red-500 w-4 h-4" />
+      </label>
+    </div>
+
+    <div class="flex items-center justify-end gap-2 pt-1">
+      <button id="btn-rst-cancel" type="button" class="px-3.5 py-2 rounded-xl bg-[#121217] text-zinc-300 border border-zinc-800 text-xs font-semibold">Cancelar</button>
+      <button id="btn-rst-apply" type="button" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold transition red-glow">Aplicar Restauração</button>
+    </div>
+  </div>
+</div>
+
 <!-- Custom Triggers Modal -->
 <div id="custom-triggers-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4">
   <div class="w-full max-w-md rounded-2xl bg-[#0A0A0D] border border-zinc-800 p-5 flex flex-col gap-4 shadow-2xl">
@@ -3593,10 +3648,93 @@ document.getElementById('btn-backup-export').addEventListener('click', () => {
   const u=URL.createObjectURL(new Blob([JSON.stringify(p,null,2)],{type:'application/json'})),a=document.createElement('a');
   a.href=u; a.download=`${(p.profileName||'cfop_coach').toLowerCase().replace(/[^a-z0-9_-]/g,'_')}_backup.json`; a.click();
 });
+let pendingRestoreData = null;
+function closeRestoreModal() {
+  const m = document.getElementById('restore-modal');
+  m.classList.add('hidden'); m.classList.remove('flex');
+  pendingRestoreData = null;
+}
+function setRestoreCheckboxes(opts) {
+  ['notes','timer','stats','learned','custom','profile'].forEach(k => {
+    const el = document.getElementById('rst-chk-' + k);
+    if (el) el.checked = !!opts[k];
+  });
+}
+document.getElementById('btn-rst-close').addEventListener('click', closeRestoreModal);
+document.getElementById('btn-rst-cancel').addEventListener('click', closeRestoreModal);
+document.getElementById('restore-modal').addEventListener('click', e => { if (e.target.id === 'restore-modal') closeRestoreModal(); });
+document.getElementById('btn-rst-only-notes').addEventListener('click', () => setRestoreCheckboxes({ notes:true, timer:false, stats:false, learned:false, custom:false, profile:false }));
+document.getElementById('btn-rst-all').addEventListener('click', () => setRestoreCheckboxes({ notes:true, timer:true, stats:true, learned:true, custom:true, profile:true }));
+document.getElementById('btn-rst-none').addEventListener('click', () => setRestoreCheckboxes({ notes:false, timer:false, stats:false, learned:false, custom:false, profile:false }));
+document.getElementById('btn-rst-apply').addEventListener('click', () => {
+  const d = pendingRestoreData;
+  if (!d) { closeRestoreModal(); return; }
+  if (document.getElementById('rst-chk-profile').checked) {
+    if (typeof d.profileName === 'string') setProfileName(d.profileName);
+    if (typeof d.pin === 'string') setSavedPin(d.pin);
+    if (d.pool) {
+      if (d.pool.recon?.length) trSelectedIds = new Set(d.pool.recon);
+      if (d.pool.escape?.length) trEscapeSelectedIds = new Set(d.pool.escape);
+      savePoolSelection();
+    }
+  }
+  if (document.getElementById('rst-chk-stats').checked && d.stats && Array.isArray(d.stats.records)) {
+    saveStats(d.stats);
+  }
+  if (document.getElementById('rst-chk-learned').checked && Array.isArray(d.learned)) {
+    learnedIds = new Set(d.learned);
+    saveLearned();
+  }
+  if (document.getElementById('rst-chk-notes').checked && d.notes && typeof d.notes === 'object') {
+    if (document.getElementById('rst-chk-notes-merge').checked) {
+      const merged = { ...loadAlgNotes() };
+      Object.entries(d.notes).forEach(([k, v]) => { if (String(v || '').trim()) merged[k] = v; });
+      saveAlgNotes(merged);
+    } else {
+      saveAlgNotes(d.notes);
+    }
+  }
+  if (document.getElementById('rst-chk-custom').checked) {
+    if (Array.isArray(d.customTriggers)) saveCustomTriggers(d.customTriggers);
+    if (d.customGroups && typeof d.customGroups === 'object') saveCustomAlgGroups(d.customGroups);
+  }
+  if (document.getElementById('rst-chk-timer').checked && d.timer?.sessions) {
+    tmData = d.timer;
+    saveTmData();
+    if (tmInitialized) { renderTimerSessions(); renderTimerStatsAndList(); }
+  }
+  isGuestMode = false;
+  renderAlgButtons();
+  updateTrainerPoolButtons();
+  renderStatsView();
+  if (activeView === 'assoc') renderAssocView();
+  closeRestoreModal();
+});
 document.getElementById('input-backup-import').addEventListener('change', e => {
-  const f=e.target.files?.[0]; if(!f)return;
-  const rd=new FileReader();
-  rd.onload=ev=>{try{const d=JSON.parse(String(ev.target.result||'{}'));if(typeof d.profileName==='string')setProfileName(d.profileName);if(typeof d.pin==='string')setSavedPin(d.pin);if(d.stats&&Array.isArray(d.stats.records))saveStats(d.stats);if(Array.isArray(d.learned)){learnedIds=new Set(d.learned);saveLearned();}if(d.notes&&typeof d.notes==='object'){saveAlgNotes(d.notes);}if(Array.isArray(d.customTriggers)){saveCustomTriggers(d.customTriggers);}if(d.customGroups&&typeof d.customGroups==='object'){saveCustomAlgGroups(d.customGroups);}if(d.pool){if(d.pool.recon?.length)trSelectedIds=new Set(d.pool.recon);if(d.pool.escape?.length)trEscapeSelectedIds=new Set(d.pool.escape);savePoolSelection();}if(d.timer?.sessions){tmData=d.timer;saveTmData();if(tmInitialized){renderTimerSessions();renderTimerStatsAndList();}}isGuestMode=false;renderAlgButtons();updateTrainerPoolButtons();renderStatsView();}catch(err){}e.target.value='';};
+  const f = e.target.files?.[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = ev => {
+    try {
+      const d = JSON.parse(String(ev.target.result || '{}'));
+      pendingRestoreData = d;
+      const notesCnt = d.notes ? Object.values(d.notes).filter(v => String(v || '').trim()).length : 0;
+      const tmSessCnt = d.timer?.sessions ? Object.keys(d.timer.sessions).length : 0;
+      const tmSolvesCnt = d.timer?.sessions ? Object.values(d.timer.sessions).reduce((a, b) => a + (Array.isArray(b) ? b.length : 0), 0) : 0;
+      const stCnt = Array.isArray(d.stats?.records) ? d.stats.records.length : 0;
+      const lrCnt = Array.isArray(d.learned) ? d.learned.length : 0;
+      const ctCnt = Array.isArray(d.customTriggers) ? d.customTriggers.length : 0;
+      const cgCnt = d.customGroups ? Object.keys(d.customGroups).length : 0;
+      document.getElementById('rst-cnt-notes').textContent = `(${notesCnt})`;
+      document.getElementById('rst-cnt-timer').textContent = `(${tmSolvesCnt} solves / ${tmSessCnt} sessões)`;
+      document.getElementById('rst-cnt-stats').textContent = `(${stCnt})`;
+      document.getElementById('rst-cnt-learned').textContent = `(${lrCnt})`;
+      document.getElementById('rst-cnt-custom').textContent = `(${ctCnt} / ${cgCnt})`;
+      document.getElementById('rst-file-info').textContent = `Arquivo: ${f.name}` + (d.profileName ? ` · Perfil: ${d.profileName}` : '');
+      const m = document.getElementById('restore-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    } catch (err) {}
+    e.target.value = '';
+  };
   rd.readAsText(f);
 });
 document.querySelectorAll('.st-filter-btn').forEach(b=>b.addEventListener('click',()=>{statsFilter=b.getAttribute('data-stfilter');document.querySelectorAll('.st-filter-btn').forEach(x=>x.className=x.getAttribute('data-stfilter')===statsFilter?'st-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-600 text-white transition':'st-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 transition');renderStatsView();}));
