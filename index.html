@@ -567,6 +567,7 @@
     </div>
 
     <div class="flex flex-wrap items-center gap-1.5">
+      <button data-acat="pinned" class="assoc-cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">📌 Selecionados (<span id="assoc-pinned-cnt">0</span>)</button>
       <button data-acat="2look-oll" class="assoc-cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-red-600 text-white red-glow transition">2-Look OLL (10)</button>
       <button data-acat="2look-pll" class="assoc-cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">2-Look PLL (6)</button>
       <button data-acat="f2l" class="assoc-cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">F2L Intuitivo (12)</button>
@@ -3730,7 +3731,7 @@ document.getElementById('btn-unlock-profile').addEventListener('click', () => {
   else err.classList.remove('hidden');
 });
 document.getElementById('btn-backup-export').addEventListener('click', () => {
-  const p={version:1,exportedAt:new Date().toISOString(),profileName:getProfileName(),pin:getSavedPin(),stats:loadStats(),learned:[...learnedIds],notes:loadAlgNotes(),customTriggers:loadCustomTriggers(),customGroups:loadCustomAlgGroups(),customAlts:loadCustomAlts(),altPrefs:loadAltPrefs(),pool:{recon:[...trSelectedIds],escape:[...trEscapeSelectedIds]},timer:tmData};
+  const p={version:1,exportedAt:new Date().toISOString(),profileName:getProfileName(),pin:getSavedPin(),stats:loadStats(),learned:[...learnedIds],notes:loadAlgNotes(),assocPinned:[...assocPinnedSet],customTriggers:loadCustomTriggers(),customGroups:loadCustomAlgGroups(),customAlts:loadCustomAlts(),altPrefs:loadAltPrefs(),pool:{recon:[...trSelectedIds],escape:[...trEscapeSelectedIds]},timer:tmData};
   const u=URL.createObjectURL(new Blob([JSON.stringify(p,null,2)],{type:'application/json'})),a=document.createElement('a');
   a.href=u; a.download=`${(p.profileName||'cfop_coach').toLowerCase().replace(/[^a-z0-9_-]/g,'_')}_backup.json`; a.click();
 });
@@ -3771,6 +3772,7 @@ document.getElementById('btn-rst-apply').addEventListener('click', () => {
     learnedIds = new Set(d.learned);
     saveLearned();
   }
+  if (document.getElementById('rst-chk-notes').checked && Array.isArray(d.assocPinned)) { assocPinnedSet = new Set(d.assocPinned); saveAssocPinned(); }
   if (document.getElementById('rst-chk-notes').checked && d.notes && typeof d.notes === 'object') {
     if (document.getElementById('rst-chk-notes-merge').checked) {
       const merged = { ...loadAlgNotes() };
@@ -4236,6 +4238,16 @@ function saveAlgNotes(obj) {
   try { localStorage.setItem(ALG_NOTES_KEY, JSON.stringify(obj)); } catch (e) {}
 }
 
+const ASSOC_PINNED_KEY = 'cfop_coach_assoc_pinned_v1';
+let assocPinnedSet = new Set();
+try {
+  const sp = JSON.parse(localStorage.getItem(ASSOC_PINNED_KEY) || '[]');
+  if (Array.isArray(sp)) assocPinnedSet = new Set(sp);
+} catch (e) {}
+function saveAssocPinned() {
+  try { localStorage.setItem(ASSOC_PINNED_KEY, JSON.stringify([...assocPinnedSet])); } catch (e) {}
+}
+
 let assocCat = '2look-oll';
 let assocOnlyNotes = false;
 let assocSearch = '';
@@ -4276,9 +4288,14 @@ function renderAssocView() {
   const notes = loadAlgNotes();
   const q = assocSearch.trim().toLowerCase();
 
+  const cntEl = document.getElementById('assoc-pinned-cnt');
+  if (cntEl) cntEl.textContent = String(assocPinnedSet.size);
+
   const items = ALGORITHMS.filter(a => {
     if (a.cat === 'triggers') return false;
-    if (assocCat !== 'all' && a.cat !== assocCat) return false;
+    if (assocCat === 'pinned') {
+      if (!assocPinnedSet.has(a.id)) return false;
+    } else if (assocCat !== 'all' && a.cat !== assocCat) return false;
     const noteText = (notes[a.id] || '').toLowerCase();
     if (assocOnlyNotes && !noteText.trim()) return false;
     if (q) {
@@ -4293,7 +4310,10 @@ function renderAssocView() {
 
   listEl.innerHTML = '';
   if (!items.length) {
-    listEl.innerHTML = '<div class="col-span-full rounded-2xl bg-[#0A0A0D] border border-zinc-800 p-8 text-center text-sm text-zinc-500">Nenhum caso encontrado para este filtro.</div>';
+    const emptyMsg = assocCat === 'pinned'
+      ? 'Nenhum caso selecionado ainda. Clique em 📌 nos cards de qualquer categoria para fixá-los aqui.'
+      : 'Nenhum caso encontrado para este filtro.';
+    listEl.innerHTML = `<div class="col-span-full rounded-2xl bg-[#0A0A0D] border border-zinc-800 p-8 text-center text-sm text-zinc-500">${emptyMsg}</div>`;
     return;
   }
 
@@ -4320,6 +4340,7 @@ function renderAssocView() {
           </div>
           <div class="flex items-center gap-1 shrink-0">
             ${altSelHtml}
+            <button type="button" class="assoc-pin-btn px-1.5 py-0.5 rounded-md text-[10px] font-semibold ${assocPinnedSet.has(a.id) ? 'bg-red-600 text-white border border-red-500' : 'bg-[#121217] hover:bg-zinc-800 text-zinc-400 border border-zinc-700'} transition" title="Fixar na aba Selecionados">📌</button>
             <button type="button" class="assoc-add-alg px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-red-500/15 hover:bg-red-500/25 text-red-400 border border-red-500/30 transition" title="Adicionar algoritmo custom">+ Alg</button>
             <button type="button" class="assoc-toggle-learned px-2 py-0.5 rounded-md text-[10px] font-semibold ${isLearned ? 'bg-red-500/15 text-red-400 border border-red-500/40' : 'bg-[#121217] hover:bg-zinc-800 text-zinc-300 border border-zinc-700'} transition">${isLearned ? 'Aprendido ✅' : 'Aprendido'}</button>
             <button type="button" class="assoc-open-3d px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#121217] hover:bg-red-600 text-zinc-300 hover:text-white border border-zinc-700 transition">3D →</button>
@@ -4332,6 +4353,12 @@ function renderAssocView() {
     const altSel = card.querySelector('.assoc-alt-sel');
     if (altSel) altSel.addEventListener('change', e => {
       setSavedAltIdx(a.id, parseInt(e.target.value, 10) || 0);
+      renderAssocView();
+    });
+    card.querySelector('.assoc-pin-btn').addEventListener('click', () => {
+      if (assocPinnedSet.has(a.id)) assocPinnedSet.delete(a.id);
+      else assocPinnedSet.add(a.id);
+      saveAssocPinned();
       renderAssocView();
     });
     card.querySelector('.assoc-add-alg').addEventListener('click', () => openCustomAlgModal(a));
