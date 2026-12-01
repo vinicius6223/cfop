@@ -19,6 +19,7 @@
     --red-accent: #EF4444;
     --red-soft: #F87171;
   }
+  html { font-size: 16.5px; }
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     background: var(--oled-bg);
@@ -68,48 +69,50 @@
   <!-- Top Navigation -->
   <header class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/90 pb-4">
     <div class="flex flex-wrap items-center gap-4">
-      <div>
-        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">CFOP <span class="text-red-500">Coach</span></h1>
-        <p class="text-xs text-zinc-400">Visualizador 3D, Academy, Timer &amp; Trainer</p>
+      <div class="flex items-center gap-2.5">
+        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">CFOP <span class="text-red-500">Coach</span></h1>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" class="w-7 h-7 shrink-0" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#000000" stroke="#27272A" stroke-width="1.5"/>
+          <rect x="5" y="5" width="6" height="6" rx="1" fill="#EF4444"/>
+          <rect x="13" y="5" width="6" height="6" rx="1" fill="#27272A"/>
+          <rect x="21" y="5" width="6" height="6" rx="1" fill="#EF4444"/>
+          <rect x="5" y="13" width="6" height="6" rx="1" fill="#27272A"/>
+          <rect x="13" y="13" width="6" height="6" rx="1" fill="#EF4444"/>
+          <rect x="21" y="13" width="6" height="6" rx="1" fill="#27272A"/>
+          <rect x="5" y="21" width="6" height="6" rx="1" fill="#EF4444"/>
+          <rect x="13" y="21" width="6" height="6" rx="1" fill="#27272A"/>
+          <rect x="21" y="21" width="6" height="6" rx="1" fill="#EF4444"/>
+        </svg>
       </div>
       <nav class="flex flex-wrap items-center gap-1 bg-[#0A0A0D] border border-zinc-800 p-1 rounded-xl">
-        <button data-view="animator" class="nav-view-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-600 text-white red-glow transition">Visualizador 3D</button>
-        <button data-view="academy" class="nav-view-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition">Academy</button>
-        <button data-view="timer" class="nav-view-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition">Timer</button>
-        <button data-view="guide" class="nav-view-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition">Reconhecimento</button>
-        <button data-view="assoc" class="nav-view-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition">Associações</button>
-        <button data-view="trainer" class="nav-view-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition">Trainer</button>
-        <button data-view="scrambles" class="nav-view-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition">Scrambles</button>
-        <button data-view="stats" class="nav-view-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition">Stats</button>
-        <button data-view="diag" class="nav-view-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition">Diagnóstico</button>
+        <button data-view="timer" class="nav-view-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-red-600 text-white red-glow transition">Timer</button>
+        <button data-view="animator" class="nav-view-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-zinc-400 hover:text-white transition">View</button>
+        <button data-view="guide" class="nav-view-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-zinc-400 hover:text-white transition">Reconhecimento</button>
+        <button data-view="assoc" class="nav-view-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-zinc-400 hover:text-white transition">Associações</button>
+        <button data-view="trainer" class="nav-view-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-zinc-400 hover:text-white transition">Trainer</button>
+        <button data-view="stats" class="nav-view-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-zinc-400 hover:text-white transition">Stats</button>
       </nav>
     </div>
 
     <div class="flex flex-wrap items-center gap-2">
-      <button id="btn-bt-cube" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0A0A0D] border border-zinc-700 text-zinc-200 hover:border-red-500/60 transition flex items-center gap-1.5"><span id="bt-dot" class="w-2 h-2 rounded-full bg-zinc-500"></span><span id="bt-btn-label">Cubo BT</span></button>
-      <button id="btn-profile-pill" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0A0A0D] border border-zinc-700 text-zinc-200 hover:border-red-500/60 transition">+ Criar perfil local</button>
-      <div id="animator-cam-controls" class="flex items-center gap-1.5">
-        <button id="btn-cam-default" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#121217] hover:bg-zinc-800 text-zinc-200 border border-zinc-800 transition">Vista Padrão</button>
-        <button id="btn-cam-top" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#121217] hover:bg-zinc-800 text-zinc-200 border border-zinc-800 transition">Topo (OLL)</button>
-        <button id="btn-cam-front" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#121217] hover:bg-zinc-800 text-zinc-200 border border-zinc-800 transition">Frente (PLL)</button>
-      </div>
+      <button id="btn-bt-cube" type="button" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[#0A0A0D] border border-zinc-700 text-zinc-200 hover:border-red-500/60 transition flex items-center gap-1.5"><span id="bt-dot" class="w-2 h-2 rounded-full bg-zinc-500"></span><span id="bt-btn-label">Cubo BT</span></button>
     </div>
   </header>
 
   <!-- ========================================================= -->
   <!-- VIEW 1: VISUALIZADOR 3D                                   -->
   <!-- ========================================================= -->
-  <div id="view-animator" class="flex flex-col gap-5">
+  <div id="view-animator" class="hidden flex-col gap-5">
     <section class="flex flex-col gap-3">
       <div class="flex flex-wrap items-center gap-2">
-        <button data-cat="2look-oll" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-red-600 text-white red-glow transition">2-Look OLL (10)</button>
-        <button data-cat="2look-pll" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">2-Look PLL (6)</button>
-        <button data-cat="f2l" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">F2L Intuitivo (12)</button>
-        <button data-cat="triggers" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">Triggers (8)</button>
+        <button data-cat="2look-oll" class="cat-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-red-600 text-white red-glow transition">2-Look OLL (10)</button>
+        <button data-cat="2look-pll" class="cat-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">2-Look PLL (6)</button>
+        <button data-cat="f2l" class="cat-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">F2L Intuitivo (12)</button>
+        <button data-cat="triggers" class="cat-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">Triggers (8)</button>
         <span class="hidden sm:inline-block w-px h-5 bg-zinc-800 mx-1"></span>
-        <button data-cat="full-f2l" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">Full F2L (41)</button>
-        <button data-cat="full-oll" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">Full OLL (57)</button>
-        <button data-cat="full-pll" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">Full PLL (21)</button>
+        <button data-cat="full-f2l" class="cat-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">Full F2L (41)</button>
+        <button data-cat="full-oll" class="cat-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">Full OLL (57)</button>
+        <button data-cat="full-pll" class="cat-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">Full PLL (21)</button>
       </div>
 
       <div id="full-filter-bar" class="hidden flex-wrap items-center justify-between gap-2 bg-[#0A0A0D] border border-zinc-800 rounded-xl px-3 py-2">
@@ -127,14 +130,14 @@
             <div>
               <div class="flex items-center gap-2">
                 <span id="case-title" class="font-display font-bold text-white text-sm sm:text-base">Jb Perm</span>
-                <span id="case-badge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/30">Cantos</span>
+                <span id="case-badge" class="text-xs font-medium px-2 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/30">Cantos</span>
               </div>
-              <p id="case-setup-note" class="text-xs text-zinc-400 mt-0.5"></p>
+              <p id="case-setup-note" class="text-xs sm:text-sm text-zinc-400 mt-0.5"></p>
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <button id="btn-toggle-learned" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-[#121217] hover:bg-zinc-800 text-zinc-300 border border-zinc-700 transition">Marcar aprendido</button>
               <div class="bg-[#121217] border border-zinc-800 rounded-xl px-3 py-1.5 text-right">
-                <div class="text-[11px] text-zinc-400">Passo</div>
+                <div class="text-xs text-zinc-400">Passo</div>
                 <div id="step-counter" class="mono text-sm font-semibold text-red-400">0 / 14</div>
               </div>
             </div>
@@ -144,22 +147,22 @@
 
           <div class="bg-[#050507] border-t border-zinc-800 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2">
-              <button id="btn-reset" title="Voltar ao início (R)" class="px-3 py-2 rounded-xl bg-[#121217] hover:bg-zinc-800 text-zinc-200 border border-zinc-800 text-xs font-semibold transition">↺ Início</button>
-              <button id="btn-prev" title="Passo anterior (←)" class="px-3 py-2 rounded-xl bg-[#121217] hover:bg-zinc-800 text-zinc-200 border border-zinc-800 text-xs font-semibold transition">◀ Anterior</button>
-              <button id="btn-play" title="Play / Pausar (Espaço)" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold transition min-w-[96px] red-glow">▶ Play</button>
-              <button id="btn-next" title="Próximo passo (→)" class="px-3 py-2 rounded-xl bg-[#121217] hover:bg-zinc-800 text-zinc-200 border border-zinc-800 text-xs font-semibold transition">Próximo ▶</button>
+              <button id="btn-reset" title="Voltar ao início (R)" class="px-3.5 py-2.5 rounded-xl bg-[#121217] hover:bg-zinc-800 text-zinc-200 border border-zinc-800 text-xs sm:text-sm font-semibold transition">↺ Início</button>
+              <button id="btn-prev" title="Passo anterior (←)" class="px-3.5 py-2.5 rounded-xl bg-[#121217] hover:bg-zinc-800 text-zinc-200 border border-zinc-800 text-xs sm:text-sm font-semibold transition">◀ Anterior</button>
+              <button id="btn-play" title="Play / Pausar (Espaço)" class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs sm:text-sm font-bold transition min-w-[104px] red-glow">▶ Play</button>
+              <button id="btn-next" title="Próximo passo (→)" class="px-3.5 py-2.5 rounded-xl bg-[#121217] hover:bg-zinc-800 text-zinc-200 border border-zinc-800 text-xs sm:text-sm font-semibold transition">Próximo ▶</button>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button id="btn-toggle-hands" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-red-500/15 text-red-400 border border-red-500/40 hover:bg-red-500/25 transition">✋ Mãos 3D: ON</button>
               <div class="flex items-center gap-1.5 bg-[#121217] border border-zinc-800 rounded-lg px-2.5 py-1" title="Opacidade das mãos 3D">
-                <label for="hand-opacity-slider" class="text-[11px] text-zinc-400 whitespace-nowrap">Opacidade</label>
+                <label for="hand-opacity-slider" class="text-xs text-zinc-400 whitespace-nowrap">Opacidade</label>
                 <input id="hand-opacity-slider" type="range" min="15" max="100" step="5" value="50" class="w-16 accent-red-500 cursor-pointer" />
-                <span id="hand-opacity-val" class="mono text-[11px] text-zinc-300 w-8 text-right">50%</span>
+                <span id="hand-opacity-val" class="mono text-xs text-zinc-300 w-8 text-right">50%</span>
               </div>
               <div class="flex items-center gap-1.5 bg-[#121217] border border-zinc-800 rounded-lg px-2.5 py-1" title="Zoom da câmera 3D">
-                <label for="cam-zoom-slider" class="text-[11px] text-zinc-400 whitespace-nowrap">Zoom</label>
+                <label for="cam-zoom-slider" class="text-xs text-zinc-400 whitespace-nowrap">Zoom</label>
                 <input id="cam-zoom-slider" type="range" min="60" max="140" step="5" value="100" class="w-16 accent-red-500 cursor-pointer" />
-                <span id="cam-zoom-val" class="mono text-[11px] text-zinc-300 w-9 text-right">100%</span>
+                <span id="cam-zoom-val" class="mono text-xs text-zinc-300 w-9 text-right">100%</span>
               </div>
               <button id="btn-toggle-highlight" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-red-500/15 text-red-400 border border-red-500/40 hover:bg-red-500/25 transition">✨ Brilho: ON</button>
               <button id="btn-toggle-arrows" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-zinc-800 text-zinc-200 border border-zinc-700 hover:border-zinc-500 transition">➜ Setas: ON</button>
@@ -193,18 +196,18 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="text-xs font-medium text-zinc-400">Agrupamento / Triggers</span>
               <div class="flex items-center gap-1.5">
-                <button id="btn-edit-alg-groups" type="button" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-[#121217] hover:bg-zinc-800 text-zinc-300 border border-zinc-800 transition">✎ Editar agrupamento</button>
-                <button id="btn-open-custom-triggers" type="button" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-red-500/15 hover:bg-red-500/25 text-red-400 border border-red-500/30 transition">+ Custom Trigger</button>
+                <button id="btn-edit-alg-groups" type="button" class="px-2 py-0.5 rounded-md text-xs font-semibold bg-[#121217] hover:bg-zinc-800 text-zinc-300 border border-zinc-800 transition">✎ Editar agrupamento</button>
+                <button id="btn-open-custom-triggers" type="button" class="px-2 py-0.5 rounded-md text-xs font-semibold bg-red-500/15 hover:bg-red-500/25 text-red-400 border border-red-500/30 transition">+ Custom Trigger</button>
               </div>
             </div>
             <div id="alg-trigger-decomp" class="flex flex-wrap items-center gap-1.5 text-xs"></div>
             <div id="alg-group-editor" class="hidden bg-black border border-zinc-800 rounded-xl p-3 flex-col gap-2">
-              <div class="text-[11px] text-zinc-400">Separe os blocos usando <span class="mono text-zinc-200">|</span> (ex: <span class="mono text-red-400">R U R' U' | R' F R F'</span>) ou nomeie um bloco com <span class="mono text-zinc-200">Nome: moves</span>:</div>
+              <div class="text-xs text-zinc-400">Separe os blocos usando <span class="mono text-zinc-200">|</span> (ex: <span class="mono text-red-400">R U R' U' | R' F R F'</span>) ou nomeie um bloco com <span class="mono text-zinc-200">Nome: moves</span>:</div>
               <input id="alg-group-input" type="text" class="w-full bg-[#0A0A0D] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs mono text-white focus:outline-none focus:border-red-500" />
               <div class="flex flex-wrap items-center justify-end gap-1.5">
-                <button id="btn-alg-group-reset" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#121217] text-zinc-400 hover:text-white border border-zinc-800 transition">Automático</button>
-                <button id="btn-alg-group-cancel" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 transition">Cancelar</button>
-                <button id="btn-alg-group-save" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-red-600 hover:bg-red-500 text-white transition">Salvar agrupamento</button>
+                <button id="btn-alg-group-reset" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#121217] text-zinc-400 hover:text-white border border-zinc-800 transition">Automático</button>
+                <button id="btn-alg-group-cancel" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 transition">Cancelar</button>
+                <button id="btn-alg-group-save" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-red-600 hover:bg-red-500 text-white transition">Salvar agrupamento</button>
               </div>
             </div>
           </div>
@@ -235,13 +238,13 @@
             <span id="ft-hand-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 whitespace-nowrap">Posição base</span>
           </div>
 
-          <p id="ft-instruction" class="text-sm text-zinc-200 leading-relaxed bg-black border border-zinc-800 rounded-xl p-3.5">
+          <p id="ft-instruction" class="text-sm sm:text-base text-zinc-200 leading-relaxed bg-black border border-zinc-800 rounded-xl p-4">
             Polegares na face frontal (Verde) e dedos médios/anelares atrás. Use Play ou Próximo para ver as mãos 3D executando cada movimento em alto TPS.
           </p>
 
           <div class="border-t border-zinc-800 pt-3.5">
             <span class="text-xs font-medium text-zinc-400">Mecânica no cubo</span>
-            <p id="cube-logic-text" class="text-sm text-zinc-300 mt-1.5 leading-relaxed"></p>
+            <p id="cube-logic-text" class="text-sm sm:text-base text-zinc-300 mt-1.5 leading-relaxed"></p>
           </div>
         </div>
 
@@ -253,188 +256,13 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- VIEW 2: ACADEMY (GUIAS COMPLETOS + COMBOS + SETUP F2L)    -->
+  <!-- VIEW 3: TIMER                                            -->
   <!-- ========================================================= -->
-  <div id="view-academy" class="hidden flex-col gap-5">
-    <div class="rounded-2xl bg-[#0A0A0D] border border-zinc-800 p-5 flex flex-wrap items-center justify-between gap-4">
-      <div>
-        <h2 class="text-lg font-bold text-white">CFOP Academy</h2>
-        <p class="text-xs sm:text-sm text-zinc-400 mt-0.5">Guias completos de transição para 2-Look OLL/PLL, rotas de fuga, combos de aprendizado e mecânicas de setup no F2L.</p>
-      </div>
-      <div class="flex flex-wrap gap-2">
-        <button data-ac="oll-pll" class="ac-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-red-600 text-white red-glow transition">2-Look OLL &amp; PLL + Combos</button>
-        <button data-ac="escape-ref" class="ac-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">Rota de Fuga</button>
-        <button data-ac="f2l-guide" class="ac-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">Setup de F2L (41 → 2)</button>
-      </div>
-    </div>
-
-    <!-- Academy Tab 1: 2-Look OLL & PLL + Combos -->
-    <div id="ac-panel-oll-pll" class="flex flex-col gap-5">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div class="rounded-2xl bg-[#0A0A0D] border border-zinc-800 p-5 flex flex-col gap-3">
-          <h3 class="text-base font-bold text-white">Separação mental: OLL vs. PLL</h3>
-          <p class="text-sm text-zinc-300 leading-relaxed">No método 4-Look Last Layer (2-Look OLL + 2-Look PLL), orientação e permutação são etapas independentes:</p>
-          <ul class="text-sm text-zinc-300 space-y-2 list-disc pl-5">
-            <li><strong class="text-white">No OLL:</strong> ignore as cores laterais. O único objetivo é orientar toda a face amarela no topo sem desalinhar o F2L.</li>
-            <li><strong class="text-white">No PLL:</strong> com o topo amarelo completo, primeiro permute os cantos buscando <em>headlights</em> na esquerda (Jb ou T Perm), depois permute as edges com a barra pronta atrás (Ua, Ub, H ou Z).</li>
-          </ul>
-        </div>
-
-        <div class="rounded-2xl bg-[#0A0A0D] border border-zinc-800 p-5 flex flex-col gap-3">
-          <h3 class="text-base font-bold text-white">Rota de fuga com Sune (casos não decorados)</h3>
-          <p class="text-sm text-zinc-300 leading-relaxed">Para resolver qualquer caso de OCLL sem recorrer a ciclos de Sexy Move antes de decorar toda a tabela:</p>
-          <ul class="text-sm text-zinc-300 space-y-2 list-disc pl-5">
-            <li><strong class="text-red-400">Qualquer caso de 2 cantos (T, U ou L):</strong> gire <span class="mono text-white">U</span> até enxergar um adesivo amarelo olhando para frente no canto <strong>frente-esquerda</strong>, e execute <strong>1 Sune</strong> — cai direto em <strong>Antisune</strong>.</li>
-            <li><strong class="text-red-400">Caso Pi (0 cantos, 1 par de headlights):</strong> posicione os headlights na <strong>esquerda</strong> e execute <strong>1 Sune</strong> — cai direto em <strong>Sune</strong>.</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="rounded-2xl bg-[#0A0A0D] border border-zinc-800 p-5 flex flex-col gap-3">
-        <h3 class="text-base font-bold text-white">Combos para aprender mais de um algoritmo por vez</h3>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs sm:text-sm border-collapse">
-            <thead>
-              <tr class="border-b border-zinc-800 text-zinc-400 text-xs">
-                <th class="py-2.5 pr-4">Combo</th>
-                <th class="py-2.5 pr-4">Relação matemática</th>
-                <th class="py-2.5 pr-4">Como treinar em loop</th>
-                <th class="py-2.5">Abrir</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-zinc-800/80 text-zinc-300">
-              <tr>
-                <td class="py-3 pr-4 font-semibold text-white">T (OLL) ↔ L (OLL)</td>
-                <td class="py-3 pr-4">Inversos exatos: <span class="mono text-xs">r U R' U' r' F R F'</span> ↔ <span class="mono text-xs">F R' F' r U R U' r'</span></td>
-                <td class="py-3 pr-4">1 T + 1 L no cubo resolvido fecha o cubo 100%.</td>
-                <td class="py-3"><button type="button" data-openalg="t-oll" class="ac-open-alg px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#121217] hover:bg-red-600 text-red-400 hover:text-white border border-zinc-700 transition">Ver 3D →</button></td>
-              </tr>
-              <tr>
-                <td class="py-3 pr-4 font-semibold text-white">U (OLL) → L (OLL)</td>
-                <td class="py-3 pr-4">Aplicar U no resolvido gera o caso L.</td>
-                <td class="py-3 pr-4">U + L orienta todo o topo de volta (altera PLL).</td>
-                <td class="py-3"><button type="button" data-openalg="u-oll" class="ac-open-alg px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#121217] hover:bg-red-600 text-red-400 hover:text-white border border-zinc-700 transition">Ver 3D →</button></td>
-              </tr>
-              <tr>
-                <td class="py-3 pr-4 font-semibold text-white">Y Perm = OLL 37 + OLL 33</td>
-                <td class="py-3 pr-4">1ª metade é OLL 37 (Peixe); 2ª metade é OLL 33 (Sexy + Sledgehammer).</td>
-                <td class="py-3 pr-4">Memorizar o Y Perm entrega dois casos de Full OLL juntos.</td>
-                <td class="py-3"><button type="button" data-openalg="y-perm" class="ac-open-alg px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#121217] hover:bg-red-600 text-red-400 hover:text-white border border-zinc-700 transition">Ver 3D →</button></td>
-              </tr>
-              <tr>
-                <td class="py-3 pr-4 font-semibold text-white">Ua ↔ Ub &amp; Sune ↔ Antisune</td>
-                <td class="py-3 pr-4">Espelhos / inversos exatos entre si.</td>
-                <td class="py-3 pr-4">Executar um arma o outro; executar o par fecha o cubo.</td>
-                <td class="py-3"><button type="button" data-openalg="ua-m" class="ac-open-alg px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#121217] hover:bg-red-600 text-red-400 hover:text-white border border-zinc-700 transition">Ver 3D →</button></td>
-              </tr>
-              <tr>
-                <td class="py-3 pr-4 font-semibold text-white">Jb, T, Y, H e Z Perm</td>
-                <td class="py-3 pr-4">Involuções (ordem 2).</td>
-                <td class="py-3 pr-4">1 execução cria o caso; a 2ª resolve o cubo.</td>
-                <td class="py-3"><button type="button" data-openalg="jb" class="ac-open-alg px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#121217] hover:bg-red-600 text-red-400 hover:text-white border border-zinc-700 transition">Ver 3D →</button></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- Academy Tab 2: Rota de Fuga (Referência Dinâmica) -->
-    <div id="ac-panel-escape-ref" class="hidden flex-col gap-5">
-      <div class="rounded-2xl bg-[#0A0A0D] border border-zinc-800 p-5 flex flex-col gap-3">
-        <div class="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h3 class="text-base font-bold text-white">Rota de Fuga — Guia de Referência</h3>
-            <p class="text-xs sm:text-sm text-zinc-400 mt-1 max-w-3xl leading-relaxed">
-              Em vez de decorar todos os 16 casos de 2-Look de uma vez, marque abaixo os algoritmos que você já domina. A tabela calcula automaticamente como usar esses algoritmos (com o giro <span class="mono text-zinc-200">U</span> certo antes) para converter qualquer caso restante em um caso que você já sabe resolver.
-            </p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <button id="btn-er-sync-learned" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#121217] hover:bg-zinc-800 text-zinc-200 border border-zinc-700 transition">Importar aprendidos</button>
-            <button id="btn-er-preset-basic" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#121217] hover:bg-zinc-800 text-zinc-200 border border-zinc-700 transition">Básico (Sune, T, Jb, Ua)</button>
-            <button id="btn-er-clear" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-500/15 text-red-400 border border-red-500/30 hover:bg-red-500/25 transition">Limpar</button>
-          </div>
-        </div>
-
-        <div class="border-t border-zinc-800 pt-3.5 flex flex-col gap-3">
-          <span class="text-xs font-semibold text-zinc-300">Selecione os algoritmos que você já sabe:</span>
-          <div id="er-known-selector" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3"></div>
-        </div>
-      </div>
-
-      <div class="rounded-2xl bg-[#0A0A0D] border border-zinc-800 p-5 flex flex-col gap-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="text-sm font-bold text-white">Como manipular os casos que você ainda não sabe</h3>
-            <p class="text-xs text-zinc-400 mt-0.5">Rotas calculadas a partir dos algoritmos selecionados acima (verificadas no simulador 3×3).</p>
-          </div>
-          <span id="er-summary-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-red-500/15 text-red-400 border border-red-500/30"></span>
-        </div>
-        <div id="er-routes-container" class="flex flex-col gap-4"></div>
-      </div>
-    </div>
-
-    <!-- Academy Tab 3: F2L Setup Guide (CubeHead 41 -> 2) -->
-    <div id="ac-panel-f2l-guide" class="hidden flex-col gap-5">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div class="rounded-2xl bg-[#0A0A0D] border border-zinc-800 p-5 flex flex-col gap-3">
-          <h3 class="text-base font-bold text-white">Modelo 41 → 2: todo setup busca apenas 2 destinos</h3>
-          <p class="text-sm text-zinc-300 leading-relaxed">Os 41 casos padrão de F2L são apenas 3 a 5 movimentos de setup (efeito elevador usando um slot vazio) para converter o par em um destes dois inserts:</p>
-          <ul class="text-sm text-zinc-300 space-y-2 list-disc pl-5">
-            <li><strong class="text-white">Split Direto (3 giros):</strong> canto e edge separados com cores opostas no topo → <span class="mono text-red-400">R U R'</span> (frente) ou <span class="mono text-red-400">R' U' R</span> (trás).</li>
-            <li><strong class="text-white">Par Pronto (4 giros):</strong> bloco 2×1 montado no topo → <span class="mono text-red-400">U R U' R'</span> (frente) ou <span class="mono text-red-400">U' R' U R</span> (trás).</li>
-          </ul>
-        </div>
-
-        <div class="rounded-2xl bg-[#0A0A0D] border border-zinc-800 p-5 flex flex-col gap-3">
-          <h3 class="text-base font-bold text-white">As 4 mecânicas fundamentais de setup</h3>
-          <ul class="text-sm text-zinc-300 space-y-2 list-disc pl-5">
-            <li><strong class="text-white">Branco pra cima:</strong> alinhe a edge ao centro, tomba a edge para o lado oposto e gire <span class="mono">U/U2</span> com o canto em cima dela — sobe em Par Pronto.</li>
-            <li><strong class="text-white">Mesma cor no topo:</strong> esconda o canto num slot vazio (<span class="mono">R U' R'</span>) enquanto gira a edge para o lado oposto → Split Direto.</li>
-            <li><strong class="text-white">Grudados errado:</strong> afunde o canto no slot, afaste a edge com <span class="mono">U'</span> ou <span class="mono">U2</span> e levante.</li>
-            <li><strong class="text-white">Edge boa vs. ruim (CubeHead):</strong> se precisar de giros tortos de F/B, faça 1 única rotação <span class="mono">y/y'</span> para resolver tudo em <span class="mono">R U</span>.</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="rounded-2xl bg-[#0A0A0D] border border-zinc-800 p-5 flex flex-col gap-3">
-        <h3 class="text-base font-bold text-white">Tabela Setup vs. Insert (10 casos de maior economia)</h3>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs sm:text-sm border-collapse">
-            <thead>
-              <tr class="border-b border-zinc-800 text-zinc-400 text-xs">
-                <th class="py-2.5 pr-4">Caso</th>
-                <th class="py-2.5 pr-4">Setup (preparar) + Insert (encaixar)</th>
-                <th class="py-2.5 pr-4">Mecânica</th>
-                <th class="py-2.5">Visualizador</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-zinc-800/80 text-zinc-300">
-              <tr><td class="py-2.5 pr-4 font-semibold text-white">F2L 5</td><td class="py-2.5 pr-4 mono text-xs"><span class="text-red-400">U' R U R'</span> <span class="text-zinc-200">U2 R U' R'</span></td><td class="py-2.5 pr-4">Esconde canto e aproxima edge → Par Pronto</td><td><button type="button" data-openalg="full-f2l-5" class="ac-open-alg px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#121217] hover:bg-red-600 text-red-400 hover:text-white border border-zinc-700 transition">Ver 3D →</button></td></tr>
-              <tr><td class="py-2.5 pr-4 font-semibold text-white">F2L 7</td><td class="py-2.5 pr-4 mono text-xs"><span class="text-red-400">U' R U2 R'</span> <span class="text-zinc-200">U2 R U' R'</span></td><td class="py-2.5 pr-4">Esconde canto + U2 na edge → Par Pronto</td><td><button type="button" data-openalg="full-f2l-7" class="ac-open-alg px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#121217] hover:bg-red-600 text-red-400 hover:text-white border border-zinc-700 transition">Ver 3D →</button></td></tr>
-              <tr><td class="py-2.5 pr-4 font-semibold text-white">F2L 10</td><td class="py-2.5 pr-4 mono text-xs"><span class="text-red-400">U' R U R'</span> <span class="text-zinc-200">U R U R'</span></td><td class="py-2.5 pr-4">Mesma cor no topo, edge direita → Split</td><td><button type="button" data-openalg="full-f2l-10" class="ac-open-alg px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#121217] hover:bg-red-600 text-red-400 hover:text-white border border-zinc-700 transition">Ver 3D →</button></td></tr>
-              <tr><td class="py-2.5 pr-4 font-semibold text-white">F2L 14</td><td class="py-2.5 pr-4 mono text-xs"><span class="text-red-400">U' R U' R'</span> <span class="text-zinc-200">U R U R'</span></td><td class="py-2.5 pr-4">Mesma cor no topo, edge frente → Split</td><td><button type="button" data-openalg="full-f2l-14" class="ac-open-alg px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#121217] hover:bg-red-600 text-red-400 hover:text-white border border-zinc-700 transition">Ver 3D →</button></td></tr>
-              <tr><td class="py-2.5 pr-4 font-semibold text-white">F2L 17</td><td class="py-2.5 pr-4 mono text-xs"><span class="text-red-400">R U2 R'</span> <span class="text-zinc-200">U' R U R'</span></td><td class="py-2.5 pr-4">Branco pra cima + edge esquerda → Split</td><td><button type="button" data-openalg="full-f2l-17" class="ac-open-alg px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#121217] hover:bg-red-600 text-red-400 hover:text-white border border-zinc-700 transition">Ver 3D →</button></td></tr>
-              <tr><td class="py-2.5 pr-4 font-semibold text-white">F2L 19</td><td class="py-2.5 pr-4 mono text-xs"><span class="text-red-400">U R U2 R'</span> <span class="text-zinc-200">U R U' R'</span></td><td class="py-2.5 pr-4">Branco pra cima + edge atrás → Par Pronto</td><td><button type="button" data-openalg="full-f2l-19" class="ac-open-alg px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#121217] hover:bg-red-600 text-red-400 hover:text-white border border-zinc-700 transition">Ver 3D →</button></td></tr>
-              <tr><td class="py-2.5 pr-4 font-semibold text-white">F2L 27</td><td class="py-2.5 pr-4 mono text-xs"><span class="text-red-400">R U' R'</span> <span class="text-zinc-200">U R U' R'</span></td><td class="py-2.5 pr-4">Canto preso sai já colado em Par Pronto</td><td><button type="button" data-openalg="full-f2l-27" class="ac-open-alg px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#121217] hover:bg-red-600 text-red-400 hover:text-white border border-zinc-700 transition">Ver 3D →</button></td></tr>
-              <tr><td class="py-2.5 pr-4 font-semibold text-white">F2L 30</td><td class="py-2.5 pr-4 mono text-xs"><span class="text-red-400">R U R' U'</span> <span class="text-zinc-200">R U R'</span></td><td class="py-2.5 pr-4">Sexy Move arma o Split Direto</td><td><button type="button" data-openalg="full-f2l-30" class="ac-open-alg px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#121217] hover:bg-red-600 text-red-400 hover:text-white border border-zinc-700 transition">Ver 3D →</button></td></tr>
-              <tr><td class="py-2.5 pr-4 font-semibold text-white">Trás-Dir · Mesma Cor</td><td class="py-2.5 pr-4 mono text-xs"><span class="text-red-400">U R' U R</span> <span class="text-zinc-200">U' R' U' R</span></td><td class="py-2.5 pr-4">Mesma cor direto no slot traseiro</td><td><button type="button" data-openalg="anim-f2l-br3" class="ac-open-alg px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#121217] hover:bg-red-600 text-red-400 hover:text-white border border-zinc-700 transition">Ver 3D →</button></td></tr>
-              <tr><td class="py-2.5 pr-4 font-semibold text-white">Trás-Dir · Branco Topo</td><td class="py-2.5 pr-4 mono text-xs"><span class="text-red-400">U' R' U2 R</span> <span class="text-zinc-200">U' R' U R</span></td><td class="py-2.5 pr-4">Branco pra cima direto no slot traseiro</td><td><button type="button" data-openalg="anim-f2l-br4" class="ac-open-alg px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#121217] hover:bg-red-600 text-red-400 hover:text-white border border-zinc-700 transition">Ver 3D →</button></td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ========================================================= -->
-  <!-- VIEW 3: TIMER (csTimer + csTimer+)                        -->
-  <!-- ========================================================= -->
-  <div id="view-timer" class="hidden grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+  <div id="view-timer" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
     <aside id="tm-sidebar" class="lg:col-span-4 flex flex-col gap-4">
       <div class="rounded-2xl bg-[#0A0A0D] border border-zinc-800 p-4 flex flex-col gap-3.5">
         <div class="flex items-center justify-between gap-2">
-          <h2 class="text-sm font-bold text-white">Sessão csTimer</h2>
+          <h2 class="text-base font-bold text-white">Sessão</h2>
           <div class="flex items-center gap-1.5">
             <select id="tm-session-select" class="bg-black border border-zinc-800 text-zinc-200 text-xs rounded-lg px-2.5 py-1 focus:outline-none focus:border-red-500"></select>
             <button id="btn-tm-new-session" type="button" title="Nova sessão" class="px-2 py-1 rounded-lg text-xs font-bold bg-[#121217] hover:bg-zinc-800 text-red-400 border border-zinc-800 transition">+</button>
@@ -442,16 +270,16 @@
         </div>
 
         <div class="grid grid-cols-3 gap-2 text-xs">
-          <div class="bg-black border border-zinc-800 rounded-xl px-2.5 py-2"><div class="text-[11px] text-zinc-400">Solves</div><div id="tm-stat-count" class="mono text-sm font-bold text-white mt-0.5">0</div></div>
-          <div class="bg-black border border-zinc-800 rounded-xl px-2.5 py-2"><div class="text-[11px] text-zinc-400">Melhor</div><div id="tm-stat-best" class="mono text-sm font-bold text-red-400 mt-0.5">—</div></div>
-          <div class="bg-black border border-zinc-800 rounded-xl px-2.5 py-2"><div class="text-[11px] text-zinc-400">Média</div><div id="tm-stat-mean" class="mono text-sm font-bold text-white mt-0.5">—</div></div>
-          <div class="bg-black border border-zinc-800 rounded-xl px-2.5 py-2"><div class="text-[11px] text-zinc-400">Ao5</div><div id="tm-stat-ao5" class="mono text-sm font-bold text-white mt-0.5">—</div></div>
-          <div class="bg-black border border-zinc-800 rounded-xl px-2.5 py-2"><div class="text-[11px] text-zinc-400">Ao12</div><div id="tm-stat-ao12" class="mono text-sm font-bold text-white mt-0.5">—</div></div>
-          <div class="bg-black border border-zinc-800 rounded-xl px-2.5 py-2"><div class="text-[11px] text-zinc-400">Melhor Ao5</div><div id="tm-stat-bao5" class="mono text-sm font-bold text-zinc-200 mt-0.5">—</div></div>
+          <div class="bg-black border border-zinc-800 rounded-xl px-2.5 py-2"><div class="text-xs text-zinc-400">Solves</div><div id="tm-stat-count" class="mono text-sm font-bold text-white mt-0.5">0</div></div>
+          <div class="bg-black border border-zinc-800 rounded-xl px-2.5 py-2"><div class="text-xs text-zinc-400">Melhor</div><div id="tm-stat-best" class="mono text-sm font-bold text-red-400 mt-0.5">—</div></div>
+          <div class="bg-black border border-zinc-800 rounded-xl px-2.5 py-2"><div class="text-xs text-zinc-400">Média</div><div id="tm-stat-mean" class="mono text-sm font-bold text-white mt-0.5">—</div></div>
+          <div class="bg-black border border-zinc-800 rounded-xl px-2.5 py-2"><div class="text-xs text-zinc-400">Ao5</div><div id="tm-stat-ao5" class="mono text-sm font-bold text-white mt-0.5">—</div></div>
+          <div class="bg-black border border-zinc-800 rounded-xl px-2.5 py-2"><div class="text-xs text-zinc-400">Ao12</div><div id="tm-stat-ao12" class="mono text-sm font-bold text-white mt-0.5">—</div></div>
+          <div class="bg-black border border-zinc-800 rounded-xl px-2.5 py-2"><div class="text-xs text-zinc-400">Melhor Ao5</div><div id="tm-stat-bao5" class="mono text-sm font-bold text-zinc-200 mt-0.5">—</div></div>
         </div>
 
         <div class="bg-black border border-zinc-800 rounded-xl p-2.5">
-          <div class="flex items-center justify-between text-[11px] text-zinc-400 mb-1">
+          <div class="flex items-center justify-between text-xs text-zinc-400 mb-1">
             <span>Tendência (últimos 30)</span>
             <span><span class="text-zinc-300">● Solve</span> · <span class="text-red-400">— Ao5</span> · <span class="text-zinc-400">— Ao12</span></span>
           </div>
@@ -461,8 +289,8 @@
         <div class="flex items-center justify-between text-xs">
           <span class="font-medium text-zinc-400">Tempos</span>
           <div class="flex gap-1.5">
-            <button id="btn-tm-export" type="button" class="px-2 py-1 rounded-md text-[11px] font-semibold bg-[#121217] hover:bg-zinc-800 text-zinc-200 border border-zinc-800 transition">CSV</button>
-            <button id="btn-tm-clear" type="button" class="px-2 py-1 rounded-md text-[11px] font-semibold bg-red-500/15 hover:bg-red-500/25 text-red-400 border border-red-500/30 transition">Limpar</button>
+            <button id="btn-tm-export" type="button" class="px-2 py-1 rounded-md text-xs font-semibold bg-[#121217] hover:bg-zinc-800 text-zinc-200 border border-zinc-800 transition">CSV</button>
+            <button id="btn-tm-clear" type="button" class="px-2 py-1 rounded-md text-xs font-semibold bg-red-500/15 hover:bg-red-500/25 text-red-400 border border-red-500/30 transition">Limpar</button>
           </div>
         </div>
         <div id="tm-solve-list" class="max-h-56 overflow-y-auto scrollbar-thin divide-y divide-zinc-800/80 text-xs"></div>
@@ -475,18 +303,18 @@
           <div class="flex flex-wrap items-center gap-2">
             <select id="tm-scramble-type" class="bg-black border border-zinc-800 text-red-400 text-xs font-semibold rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-red-500">
               <option value="wca">3×3 WCA (20 giros · Branco topo)</option>
-              <option value="f2l">Parcial (csTimer+): F2L Intuitivo</option>
-              <option value="2look-oll">Parcial (csTimer+): 2-Look OLL</option>
-              <option value="2look-pll">Parcial (csTimer+): 2-Look PLL</option>
-              <option value="ll">Parcial (csTimer+): Last Layer Completa</option>
+              <option value="f2l">Parcial: F2L Intuitivo</option>
+              <option value="2look-oll">Parcial: 2-Look OLL</option>
+              <option value="2look-pll">Parcial: 2-Look PLL</option>
+              <option value="ll">Parcial: Last Layer Completa</option>
             </select>
             <button id="btn-tm-next-scramble" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#121217] hover:bg-zinc-800 text-zinc-200 border border-zinc-800 transition">↻ Novo Scramble</button>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
-            <button id="btn-tm-insp" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-[#121217] text-zinc-400 border border-zinc-800 transition">Inspeção 15s: OFF</button>
-            <button id="btn-tm-voice" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-[#121217] text-zinc-400 border border-zinc-800 transition">🔊 Vozes 8s/12s: OFF</button>
-            <button id="btn-tm-inputmode" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:text-white transition">Modo: Timer</button>
-            <button id="btn-tm-focus" type="button" title="UI Reduzida (Shift + R)" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:text-white transition">⛶ UI Reduzida</button>
+            <button id="btn-tm-insp" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#121217] text-zinc-400 border border-zinc-800 transition">Inspeção 15s: OFF</button>
+            <button id="btn-tm-voice" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#121217] text-zinc-400 border border-zinc-800 transition">🔊 Vozes 8s/12s: OFF</button>
+            <button id="btn-tm-inputmode" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:text-white transition">Modo: Timer</button>
+            <button id="btn-tm-focus" type="button" title="UI Reduzida (Shift + R)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:text-white transition">⛶ UI Reduzida</button>
           </div>
         </div>
         <div class="bg-black border border-zinc-800 rounded-xl px-4 py-3 text-center">
@@ -523,7 +351,7 @@
             Estado esperado após aplicar o scramble acima.
           </div>
         </div>
-        <div class="text-[11px] text-zinc-400 flex flex-col gap-1">
+        <div class="text-xs text-zinc-400 flex flex-col gap-1">
           <span><kbd class="px-1.5 py-0.5 rounded bg-[#121217] text-zinc-200 mono">Espaço</kbd> Inspeção / Timer</span>
           <span><kbd class="px-1.5 py-0.5 rounded bg-[#121217] text-zinc-200 mono">Shift + R</kbd> UI Reduzida</span>
           <span><kbd class="px-1.5 py-0.5 rounded bg-[#121217] text-zinc-200 mono">Esc</kbd> Cancelar</span>
@@ -538,24 +366,24 @@
   <div id="view-guide" class="hidden flex-col gap-5">
     <div class="rounded-2xl bg-[#0A0A0D] border border-zinc-800 p-5 flex flex-wrap items-center justify-between gap-4">
       <div>
-        <h2 class="text-lg font-bold text-white">Identificação Visual de Casos</h2>
-        <p class="text-xs sm:text-sm text-zinc-400 mt-0.5">Critérios visuais rápidos para reconhecer cada caso em 1 segundo.</p>
+        <h2 class="text-xl font-bold text-white">Identificação Visual de Casos</h2>
+        <p class="text-sm text-zinc-400 mt-0.5">Padrões visuais para bater o olho e identificar o caso.</p>
       </div>
       <div class="flex flex-wrap gap-2">
-        <button data-gcat="oll" class="guide-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-red-600 text-white red-glow transition">2-Look OLL (10)</button>
-        <button data-gcat="pll" class="guide-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">2-Look PLL (6)</button>
-        <button data-gcat="f2l" class="guide-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">F2L Intuitivo (4 Famílias)</button>
+        <button data-gcat="oll" class="guide-cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-red-600 text-white red-glow transition">2-Look OLL (10)</button>
+        <button data-gcat="pll" class="guide-cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">2-Look PLL (6)</button>
+        <button data-gcat="f2l" class="guide-cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">F2L Intuitivo (4 Famílias)</button>
         <div id="guide-auf-bar" class="flex items-center gap-1 ml-2 pl-2 border-l border-zinc-800">
-          <span class="text-[11px] text-zinc-400 mr-1">AUF:</span>
-          <button data-gauf="0" class="guide-auf-btn px-2 py-1 rounded-lg text-[11px] font-semibold mono bg-red-600 text-white transition">0°</button>
-          <button data-gauf="90" class="guide-auf-btn px-2 py-1 rounded-lg text-[11px] font-semibold mono bg-[#121217] text-zinc-300 border border-zinc-800 transition">U</button>
-          <button data-gauf="180" class="guide-auf-btn px-2 py-1 rounded-lg text-[11px] font-semibold mono bg-[#121217] text-zinc-300 border border-zinc-800 transition">U2</button>
-          <button data-gauf="270" class="guide-auf-btn px-2 py-1 rounded-lg text-[11px] font-semibold mono bg-[#121217] text-zinc-300 border border-zinc-800 transition">U'</button>
+          <span class="text-xs text-zinc-400 mr-1">AUF:</span>
+          <button data-gauf="0" class="guide-auf-btn px-2 py-1 rounded-lg text-xs font-semibold mono bg-red-600 text-white transition">0°</button>
+          <button data-gauf="90" class="guide-auf-btn px-2 py-1 rounded-lg text-xs font-semibold mono bg-[#121217] text-zinc-300 border border-zinc-800 transition">U</button>
+          <button data-gauf="180" class="guide-auf-btn px-2 py-1 rounded-lg text-xs font-semibold mono bg-[#121217] text-zinc-300 border border-zinc-800 transition">U2</button>
+          <button data-gauf="270" class="guide-auf-btn px-2 py-1 rounded-lg text-xs font-semibold mono bg-[#121217] text-zinc-300 border border-zinc-800 transition">U'</button>
         </div>
       </div>
     </div>
     <div id="guide-rule-banner" class="rounded-2xl bg-[#0A0A0D] border border-red-500/30 px-5 py-4 text-xs sm:text-sm text-zinc-200 leading-relaxed"></div>
-    <div id="guide-cards-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+    <div id="guide-cards-grid" class="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-4"></div>
   </div>
 
   <!-- ========================================================= -->
@@ -564,8 +392,8 @@
   <div id="view-assoc" class="hidden flex-col gap-5">
     <div class="rounded-2xl bg-[#0A0A0D] border border-zinc-800 p-5 flex flex-wrap items-center justify-between gap-4">
       <div>
-        <h2 class="text-lg font-bold text-white">Associações Caso ↔ Algoritmo</h2>
-        <p class="text-xs sm:text-sm text-zinc-400 mt-0.5">Imagem do caso, algoritmo lado a lado e campo de anotações pessoais salvo no perfil local (incluído no backup .json).</p>
+        <h2 class="text-xl font-bold text-white">Associações Caso ↔ Algoritmo</h2>
+        <p class="text-sm text-zinc-400 mt-0.5">Diagrama, algoritmo e suas anotações lado a lado (salvo no backup .json).</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <input id="assoc-search" type="text" placeholder="Buscar caso ou anotação..." class="bg-black border border-zinc-800 text-zinc-200 text-xs rounded-lg px-3 py-1.5 w-48 focus:outline-none focus:border-red-500" />
@@ -574,24 +402,24 @@
     </div>
 
     <div class="flex flex-wrap items-center gap-1.5">
-      <button data-acat="pinned" class="assoc-cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">📌 Selecionados (<span id="assoc-pinned-cnt">0</span>)</button>
-      <button data-acat="2look-oll" class="assoc-cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-red-600 text-white red-glow transition">2-Look OLL (10)</button>
-      <button data-acat="2look-pll" class="assoc-cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">2-Look PLL (6)</button>
-      <button data-acat="f2l" class="assoc-cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">F2L Intuitivo (12)</button>
-      <button data-acat="full-oll" class="assoc-cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">Full OLL (57)</button>
-      <button data-acat="full-pll" class="assoc-cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">Full PLL (21)</button>
-      <button data-acat="full-f2l" class="assoc-cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">Full F2L (41)</button>
-      <button data-acat="all" class="assoc-cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">Todos</button>
+      <button data-acat="pinned" class="assoc-cat-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">📌 Selecionados (<span id="assoc-pinned-cnt">0</span>)</button>
+      <button data-acat="2look-oll" class="assoc-cat-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-red-600 text-white red-glow transition">2-Look OLL (10)</button>
+      <button data-acat="2look-pll" class="assoc-cat-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">2-Look PLL (6)</button>
+      <button data-acat="f2l" class="assoc-cat-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">F2L Intuitivo (12)</button>
+      <button data-acat="full-oll" class="assoc-cat-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">Full OLL (57)</button>
+      <button data-acat="full-pll" class="assoc-cat-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">Full PLL (21)</button>
+      <button data-acat="full-f2l" class="assoc-cat-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">Full F2L (41)</button>
+      <button data-acat="all" class="assoc-cat-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">Todos</button>
       <div id="assoc-auf-bar" class="flex items-center gap-1 ml-1 pl-2 border-l border-zinc-800">
-        <span class="text-[11px] text-zinc-400 mr-1">AUF:</span>
-        <button data-aauf="0" class="assoc-auf-btn px-2 py-1 rounded-lg text-[11px] font-semibold mono bg-red-600 text-white transition">0°</button>
-        <button data-aauf="90" class="assoc-auf-btn px-2 py-1 rounded-lg text-[11px] font-semibold mono bg-[#121217] text-zinc-300 border border-zinc-800 transition">U</button>
-        <button data-aauf="180" class="assoc-auf-btn px-2 py-1 rounded-lg text-[11px] font-semibold mono bg-[#121217] text-zinc-300 border border-zinc-800 transition">U2</button>
-        <button data-aauf="270" class="assoc-auf-btn px-2 py-1 rounded-lg text-[11px] font-semibold mono bg-[#121217] text-zinc-300 border border-zinc-800 transition">U'</button>
+        <span class="text-xs text-zinc-400 mr-1">AUF:</span>
+        <button data-aauf="0" class="assoc-auf-btn px-2 py-1 rounded-lg text-xs font-semibold mono bg-red-600 text-white transition">0°</button>
+        <button data-aauf="90" class="assoc-auf-btn px-2 py-1 rounded-lg text-xs font-semibold mono bg-[#121217] text-zinc-300 border border-zinc-800 transition">U</button>
+        <button data-aauf="180" class="assoc-auf-btn px-2 py-1 rounded-lg text-xs font-semibold mono bg-[#121217] text-zinc-300 border border-zinc-800 transition">U2</button>
+        <button data-aauf="270" class="assoc-auf-btn px-2 py-1 rounded-lg text-xs font-semibold mono bg-[#121217] text-zinc-300 border border-zinc-800 transition">U'</button>
       </div>
     </div>
 
-    <div id="assoc-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5"></div>
+    <div id="assoc-list" class="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-3.5"></div>
   </div>
 
   <!-- ========================================================= -->
@@ -606,10 +434,10 @@
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-1 bg-black p-1 rounded-xl border border-zinc-800">
-          <button id="btn-tr-mode-recon" type="button" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-red-600 text-white transition">Reconhec.</button>
-          <button id="btn-tr-mode-drill" type="button" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold text-zinc-400 hover:text-white transition">⚡ Drill BT</button>
-          <button id="btn-tr-mode-escape" type="button" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold text-zinc-400 hover:text-white transition">Rota Fuga</button>
-          <button id="btn-tr-mode-f2l" type="button" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold text-zinc-400 hover:text-white transition">F2L</button>
+          <button id="btn-tr-mode-recon" type="button" class="px-2 py-1.5 rounded-lg text-xs font-semibold bg-red-600 text-white transition">Reconhec.</button>
+          <button id="btn-tr-mode-drill" type="button" class="px-2 py-1.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition">⚡ Drill BT</button>
+          <button id="btn-tr-mode-escape" type="button" class="px-2 py-1.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition">Rota Fuga</button>
+          <button id="btn-tr-mode-f2l" type="button" class="px-2 py-1.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition">F2L</button>
         </div>
 
         <div>
@@ -625,16 +453,16 @@
         <div id="tr-pool-recon-wrap" class="flex flex-col gap-3">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs text-zinc-400">Pool de casos</span>
-            <button id="toggle-pool-sem1" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">Só não aprendidos</button>
+            <button id="toggle-pool-sem1" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">Só não aprendidos</button>
           </div>
           <div class="flex flex-wrap gap-2">
             <button id="toggle-pool-oll" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-red-600 text-white transition">2-Look OLL (10/10)</button>
             <button id="toggle-pool-pll" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-red-600 text-white transition">2-Look PLL (6/6)</button>
           </div>
           <div class="bg-black border border-zinc-800 rounded-xl p-2.5 flex flex-col gap-2">
-            <span class="text-[11px] font-medium text-zinc-400">OLL individuais</span>
+            <span class="text-xs font-medium text-zinc-400">OLL individuais</span>
             <div id="tr-indiv-oll" class="flex flex-wrap gap-1.5"></div>
-            <span class="text-[11px] font-medium text-zinc-400 mt-1">PLL individuais</span>
+            <span class="text-xs font-medium text-zinc-400 mt-1">PLL individuais</span>
             <div id="tr-indiv-pll" class="flex flex-wrap gap-1.5"></div>
           </div>
         </div>
@@ -647,13 +475,13 @@
         <div id="tr-pool-f2l-wrap" class="hidden flex-col gap-2.5">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs text-zinc-400">Orientação</span>
-            <button id="btn-f2l-orient" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-yellow-400 text-zinc-950 border border-yellow-300 transition">🟨 Amarelo em cima</button>
+            <button id="btn-f2l-orient" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-yellow-400 text-zinc-950 border border-yellow-300 transition">🟨 Amarelo em cima</button>
           </div>
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs text-zinc-400">Pool F2L</span>
             <div class="flex gap-1">
-              <button id="btn-f2l-all" type="button" class="px-2 py-1 rounded-md text-[10px] font-semibold bg-[#121217] text-zinc-200 border border-zinc-800 hover:bg-zinc-800 transition">Todos</button>
-              <button id="btn-f2l-back" type="button" class="px-2 py-1 rounded-md text-[10px] font-semibold bg-red-500/15 text-red-400 border border-red-500/40 hover:bg-red-500/25 transition">Só Trás-Dir</button>
+              <button id="btn-f2l-all" type="button" class="px-2 py-1 rounded-md text-xs font-semibold bg-[#121217] text-zinc-200 border border-zinc-800 hover:bg-zinc-800 transition">Todos</button>
+              <button id="btn-f2l-back" type="button" class="px-2 py-1 rounded-md text-xs font-semibold bg-red-500/15 text-red-400 border border-red-500/40 hover:bg-red-500/25 transition">Só Trás-Dir</button>
             </div>
           </div>
           <div id="tr-indiv-f2l" class="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto scrollbar-thin"></div>
@@ -662,20 +490,20 @@
         <div id="tr-pool-drill-wrap" class="hidden flex-col gap-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-xs text-zinc-400">Ordem do Drill</span>
-            <button id="btn-drill-order" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-red-500/15 text-red-400 border border-red-500/40 transition">🔀 Aleatória</button>
+            <button id="btn-drill-order" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-red-500/15 text-red-400 border border-red-500/40 transition">🔀 Aleatória</button>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-xs text-zinc-400">Mostrar nome/alg na tela</span>
-            <button id="btn-drill-hint" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 transition">Oculto (Cego)</button>
+            <button id="btn-drill-hint" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 transition">Oculto (Cego)</button>
           </div>
           <div class="flex flex-wrap gap-1.5">
-            <button id="btn-drill-preset-oll" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-[#121217] text-zinc-200 border border-zinc-800 hover:border-red-500/50 transition">+ 2-Look OLL</button>
-            <button id="btn-drill-preset-pll" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-[#121217] text-zinc-200 border border-zinc-800 hover:border-red-500/50 transition">+ 2-Look PLL</button>
-            <button id="btn-drill-preset-unlearned" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-[#121217] text-zinc-200 border border-zinc-800 hover:border-red-500/50 transition">Só não aprendidos</button>
-            <button id="btn-drill-preset-clear" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-red-500/10 text-red-400 border border-red-500/30 transition">Limpar</button>
+            <button id="btn-drill-preset-oll" type="button" class="px-2 py-1 rounded-lg text-xs font-semibold bg-[#121217] text-zinc-200 border border-zinc-800 hover:border-red-500/50 transition">+ 2-Look OLL</button>
+            <button id="btn-drill-preset-pll" type="button" class="px-2 py-1 rounded-lg text-xs font-semibold bg-[#121217] text-zinc-200 border border-zinc-800 hover:border-red-500/50 transition">+ 2-Look PLL</button>
+            <button id="btn-drill-preset-unlearned" type="button" class="px-2 py-1 rounded-lg text-xs font-semibold bg-[#121217] text-zinc-200 border border-zinc-800 hover:border-red-500/50 transition">Só não aprendidos</button>
+            <button id="btn-drill-preset-clear" type="button" class="px-2 py-1 rounded-lg text-xs font-semibold bg-red-500/10 text-red-400 border border-red-500/30 transition">Limpar</button>
           </div>
           <div id="tr-drill-pool-pills" class="bg-black border border-zinc-800 rounded-xl p-2.5 flex flex-wrap gap-1.5 max-h-48 overflow-y-auto scrollbar-thin"></div>
-          <p class="text-[11px] text-zinc-500 leading-relaxed">Conecte seu cubo em <strong>Cubo BT</strong>. O cubo 3D mostra o caso e acompanha seus giros; ao resolver o caso, avança automaticamente.</p>
+          <p class="text-xs text-zinc-500 leading-relaxed">Conecte seu cubo em <strong>Cubo BT</strong>. O cubo 3D mostra o caso e acompanha seus giros; ao resolver o caso, avança automaticamente.</p>
         </div>
 
         <button id="btn-tr-start" type="button" class="w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-sm transition red-glow">▶ Iniciar Sessão</button>
@@ -687,10 +515,10 @@
           <span id="tr-session-acc" class="mono text-xs text-red-400 font-semibold">0/0 (—)</span>
         </div>
         <div class="grid grid-cols-2 gap-2 text-xs">
-          <div class="bg-black border border-zinc-800 rounded-xl px-3 py-2"><div class="text-[11px] text-zinc-400">Ao5</div><div id="tr-ao5" class="mono text-sm font-bold text-white mt-0.5">—</div></div>
-          <div class="bg-black border border-zinc-800 rounded-xl px-3 py-2"><div class="text-[11px] text-zinc-400">Ao12</div><div id="tr-ao12" class="mono text-sm font-bold text-white mt-0.5">—</div></div>
-          <div class="bg-black border border-zinc-800 rounded-xl px-3 py-2"><div class="text-[11px] text-zinc-400">Média</div><div id="tr-mean" class="mono text-sm font-bold text-red-400 mt-0.5">—</div></div>
-          <div class="bg-black border border-zinc-800 rounded-xl px-3 py-2"><div class="text-[11px] text-zinc-400">Melhor</div><div id="tr-best" class="mono text-sm font-bold text-zinc-200 mt-0.5">—</div></div>
+          <div class="bg-black border border-zinc-800 rounded-xl px-3 py-2"><div class="text-xs text-zinc-400">Ao5</div><div id="tr-ao5" class="mono text-sm font-bold text-white mt-0.5">—</div></div>
+          <div class="bg-black border border-zinc-800 rounded-xl px-3 py-2"><div class="text-xs text-zinc-400">Ao12</div><div id="tr-ao12" class="mono text-sm font-bold text-white mt-0.5">—</div></div>
+          <div class="bg-black border border-zinc-800 rounded-xl px-3 py-2"><div class="text-xs text-zinc-400">Média</div><div id="tr-mean" class="mono text-sm font-bold text-red-400 mt-0.5">—</div></div>
+          <div class="bg-black border border-zinc-800 rounded-xl px-3 py-2"><div class="text-xs text-zinc-400">Melhor</div><div id="tr-best" class="mono text-sm font-bold text-zinc-200 mt-0.5">—</div></div>
         </div>
         <div id="tr-log-list" class="max-h-56 overflow-y-auto scrollbar-thin divide-y divide-zinc-800/80 text-xs">
           <div class="py-4 text-center text-zinc-500">Inicie uma sessão para registrar tempos.</div>
@@ -702,13 +530,13 @@
       <div id="trainer-stage-card" class="rounded-2xl bg-[#0A0A0D] border border-zinc-800 overflow-hidden">
         <div class="bg-[#050507] border-b border-zinc-800 px-5 py-3 flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-4">
-            <div><div class="text-[11px] text-zinc-400">Restante</div><div id="tr-countdown" class="mono text-2xl font-bold text-red-400">60.0s</div></div>
+            <div><div class="text-xs text-zinc-400">Restante</div><div id="tr-countdown" class="mono text-2xl font-bold text-red-400">60.0s</div></div>
             <div class="h-8 w-px bg-zinc-800"></div>
-            <div><div class="text-[11px] text-zinc-400">Caso atual</div><div id="tr-case-timer" class="mono text-2xl font-bold text-white">0.00s</div></div>
+            <div><div class="text-xs text-zinc-400">Caso atual</div><div id="tr-case-timer" class="mono text-2xl font-bold text-white">0.00s</div></div>
           </div>
           <div class="flex items-center gap-2">
             <span id="tr-feedback-pill" class="text-xs font-semibold px-3 py-1 rounded-full bg-[#121217] text-zinc-300 border border-zinc-800">Aguardando início</span>
-            <button id="btn-tr-drill-reset" type="button" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#121217] hover:bg-zinc-800 text-zinc-200 border border-zinc-800 transition">↺ Resetar Caso</button>
+            <button id="btn-tr-drill-reset" type="button" class="hidden px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-[#121217] hover:bg-zinc-800 text-zinc-200 border border-zinc-800 transition">↺ Resetar Caso</button>
             <button id="btn-tr-drill-next" type="button" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-medium bg-red-600 hover:bg-red-500 text-white transition">⏭ Próximo</button>
             <button id="btn-tr-peek" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[#121217] hover:bg-zinc-800 text-zinc-200 border border-zinc-800 transition">↻ Girar 180°</button>
           </div>
@@ -728,107 +556,20 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- VIEW 6: SCRAMBLES                                         -->
-  <!-- ========================================================= -->
-  <div id="view-scrambles" class="hidden grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-    <aside class="lg:col-span-5 rounded-2xl bg-[#0A0A0D] border border-zinc-800 p-5 flex flex-col gap-4">
-      <div>
-        <h2 class="text-base font-bold text-white">Gerador de Scrambles</h2>
-        <p class="text-xs text-zinc-400 mt-0.5">WCA 3×3: <strong>Branco no topo, Verde na frente</strong>. Setups isolados (OLL/PLL/F2L): <strong>Amarelo no topo, Verde na frente</strong>.</p>
-      </div>
-      <div class="flex flex-wrap gap-1.5">
-        <button data-scmode="2look-oll" class="sc-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-red-600 text-white transition">2-Look OLL</button>
-        <button data-scmode="2look-pll" class="sc-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 transition">2-Look PLL</button>
-        <button data-scmode="ll-combo" class="sc-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 transition">LL Completa</button>
-        <button data-scmode="f2l" class="sc-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 transition">F2L Intuitivo</button>
-        <button data-scmode="full-f2l" class="sc-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 transition">Full F2L</button>
-        <button data-scmode="full-oll" class="sc-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 transition">Full OLL</button>
-        <button data-scmode="full-pll" class="sc-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 transition">Full PLL</button>
-        <button data-scmode="wca" class="sc-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 transition">3×3 WCA</button>
-      </div>
-      <div id="sc-case-picker-wrap" class="bg-black border border-zinc-800 rounded-xl p-3 flex flex-col gap-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <span id="sc-pool-count" class="text-xs font-medium text-zinc-300">Casos</span>
-          <div class="flex flex-wrap gap-1">
-            <button id="btn-sc-sel-all" type="button" class="px-2 py-1 rounded-md text-[10px] font-semibold bg-[#121217] hover:bg-zinc-800 text-zinc-200 border border-zinc-800 transition">Todos</button>
-            <button id="btn-sc-sel-unlearned" type="button" class="px-2 py-1 rounded-md text-[10px] font-semibold bg-red-500/15 text-red-400 border border-red-500/30 hover:bg-red-500/25 transition">Só não aprendidos</button>
-            <button id="btn-sc-sel-none" type="button" class="px-2 py-1 rounded-md text-[10px] font-semibold bg-[#121217] hover:bg-zinc-800 text-zinc-400 border border-zinc-800 transition">Limpar</button>
-          </div>
-        </div>
-        <div id="sc-case-pills" class="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto scrollbar-thin pr-1"></div>
-      </div>
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <span class="text-xs text-zinc-400 block mb-1.5">Quantidade</span>
-          <div class="flex gap-1.5">
-            <button data-scqty="1" class="sc-qty-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 transition">1</button>
-            <button data-scqty="5" class="sc-qty-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-red-600 text-white transition">5</button>
-            <button data-scqty="12" class="sc-qty-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 transition">12</button>
-            <button data-scqty="20" class="sc-qty-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 transition">20</button>
-          </div>
-        </div>
-        <div class="flex flex-col gap-1.5">
-          <span class="text-xs text-zinc-400 block">Opções</span>
-          <div class="flex flex-wrap gap-1.5">
-            <button id="btn-sc-auf" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-red-500/15 text-red-400 border border-red-500/40 transition">AUF aleatório: ON</button>
-            <button id="btn-sc-blind" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-[#121217] text-zinc-300 border border-zinc-700 transition">Ocultar caso: ON</button>
-          </div>
-        </div>
-      </div>
-      <button id="btn-sc-generate" type="button" class="w-full py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-sm transition red-glow">Gerar Scrambles</button>
-    </aside>
-
-    <div class="lg:col-span-7 rounded-2xl bg-[#0A0A0D] border border-zinc-800 p-5 flex flex-col gap-4">
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-3">
-        <div>
-          <h3 class="text-base font-bold text-white">Scrambles Gerados</h3>
-          <p id="sc-list-subtitle" class="text-xs text-zinc-400 mt-0.5"></p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="btn-sc-reveal-all" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#121217] hover:bg-zinc-800 text-zinc-200 border border-zinc-800 transition">👁 Revelar gabarito</button>
-          <button id="btn-sc-copy-all" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#121217] hover:bg-zinc-800 text-red-400 border border-zinc-800 transition">Copiar todos</button>
-        </div>
-      </div>
-      <div id="sc-results-list" class="flex flex-col gap-2.5 max-h-[620px] overflow-y-auto scrollbar-thin pr-1"></div>
-    </div>
-  </div>
-
-  <!-- ========================================================= -->
   <!-- VIEW 7: STATS & PERFIL LOCAL                              -->
   <!-- ========================================================= -->
   <div id="view-stats" class="hidden flex-col gap-5">
     <div class="rounded-2xl bg-[#0A0A0D] border border-zinc-800 p-4 flex flex-wrap items-center justify-between gap-4">
       <div>
-        <h2 class="text-base font-bold text-white">Perfil Local &amp; Backup</h2>
-        <p class="text-xs text-zinc-400 mt-0.5">Salvo no armazenamento local deste navegador. Use Backup (.json) para transferir entre aparelhos.</p>
+        <h2 class="text-lg font-bold text-white">Backup &amp; Dados</h2>
+        <p class="text-sm text-zinc-400 mt-0.5">Salvo neste navegador. Use o backup .json para levar para outro dispositivo.</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <div class="flex items-center gap-1.5">
-          <input id="profile-name-input" type="text" maxlength="24" placeholder="Nome do perfil..." class="w-36 bg-black border border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-red-500" />
-          <button id="btn-save-profile-name" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-600 text-white hover:bg-red-500 transition">Salvar Perfil</button>
-        </div>
-        <button id="btn-toggle-guest" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#121217] hover:bg-zinc-800 text-zinc-200 border border-zinc-800 transition">Modo Visitante</button>
-        <div class="flex items-center gap-1.5">
-          <input id="pin-input" type="password" maxlength="4" placeholder="PIN 4 díg." class="w-24 bg-black border border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs mono text-white focus:outline-none focus:border-red-500" />
-          <button id="btn-pin-action" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#121217] text-zinc-200 border border-zinc-700 hover:border-red-500/50 transition">Definir PIN</button>
-        </div>
-        <div class="flex items-center gap-1.5 border-l border-zinc-800 pl-2">
-          <button id="btn-backup-export" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-500/15 text-red-400 border border-red-500/40 hover:bg-red-500/25 transition">↓ Backup (.json)</button>
-          <label for="input-backup-import" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#121217] hover:bg-zinc-800 text-zinc-200 border border-zinc-800 transition cursor-pointer">↑ Restaurar</label>
-          <input id="input-backup-import" type="file" accept=".json,application/json" class="hidden" />
-          <button id="btn-export-index-html" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#121217] hover:bg-zinc-800 text-zinc-200 border border-zinc-800 transition" title="Baixar código-fonte já nomeado como index.html">↓ index.html</button>
-        </div>
+        <button id="btn-backup-export" type="button" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-red-500/15 text-red-400 border border-red-500/40 hover:bg-red-500/25 transition">↓ Backup (.json)</button>
+        <label for="input-backup-import" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[#121217] hover:bg-zinc-800 text-zinc-200 border border-zinc-800 transition cursor-pointer">↑ Restaurar</label>
+        <input id="input-backup-import" type="file" accept=".json,application/json" class="hidden" />
+        <button id="btn-export-index-html" type="button" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[#121217] hover:bg-zinc-800 text-zinc-200 border border-zinc-800 transition" title="Baixar código-fonte já nomeado como index.html">↓ index.html</button>
       </div>
-    </div>
-
-    <div id="stats-locked-panel" class="hidden rounded-2xl bg-[#0A0A0D] border border-red-500/30 p-8 text-center flex-col items-center gap-3">
-      <div class="text-lg font-bold text-red-400">Modo Visitante Ativo</div>
-      <p class="text-sm text-zinc-300 max-w-md">Os stats do perfil local estão ocultos e novas sessões não serão gravadas.</p>
-      <div class="flex items-center gap-2 mt-2">
-        <input id="unlock-pin-input" type="password" maxlength="4" placeholder="PIN" class="hidden w-32 bg-black border border-zinc-700 rounded-lg px-3 py-2 text-xs mono text-white focus:outline-none focus:border-red-500" />
-        <button id="btn-unlock-profile" type="button" class="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold hover:bg-red-500 transition">Voltar ao Perfil Local</button>
-      </div>
-      <p id="unlock-error" class="text-xs text-red-400 hidden">PIN incorreto.</p>
     </div>
 
     <div id="stats-dashboard" class="flex flex-col gap-5">
@@ -836,20 +577,20 @@
       <div class="rounded-2xl bg-[#0A0A0D] border border-zinc-800 p-5 flex flex-col gap-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 class="text-sm font-bold text-white">Timer — Resumo da Sessão</h3>
-            <p class="text-xs text-zinc-400 mt-0.5">Tempos registrados no Timer WCA integrados ao seu perfil.</p>
+            <h3 class="text-base font-bold text-white">Timer — Resumo da Sessão</h3>
+            <p class="text-sm text-zinc-400 mt-0.5">Sessões registradas no Timer.</p>
           </div>
           <div class="flex items-center gap-2">
             <select id="st-tm-session-select" class="bg-black border border-zinc-800 text-zinc-200 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-red-500"></select>
           </div>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-6 gap-2.5">
-          <div class="rounded-xl bg-black border border-zinc-800 p-3"><div class="text-[11px] text-zinc-400">Solves</div><div id="st-tm-count" class="mono text-lg font-bold text-white mt-0.5">0/0</div></div>
-          <div class="rounded-xl bg-black border border-zinc-800 p-3"><div class="text-[11px] text-zinc-400">Melhor (PB)</div><div id="st-tm-best" class="mono text-lg font-bold text-red-400 mt-0.5">—</div></div>
-          <div class="rounded-xl bg-black border border-zinc-800 p-3"><div class="text-[11px] text-zinc-400">Média</div><div id="st-tm-mean" class="mono text-lg font-bold text-white mt-0.5">—</div></div>
-          <div class="rounded-xl bg-black border border-zinc-800 p-3"><div class="text-[11px] text-zinc-400">Ao5 Atual</div><div id="st-tm-ao5" class="mono text-lg font-bold text-zinc-200 mt-0.5">—</div></div>
-          <div class="rounded-xl bg-black border border-zinc-800 p-3"><div class="text-[11px] text-zinc-400">Ao12 Atual</div><div id="st-tm-ao12" class="mono text-lg font-bold text-zinc-200 mt-0.5">—</div></div>
-          <div class="rounded-xl bg-black border border-zinc-800 p-3"><div class="text-[11px] text-zinc-400">Melhor Ao5</div><div id="st-tm-bao5" class="mono text-lg font-bold text-red-400 mt-0.5">—</div></div>
+          <div class="rounded-xl bg-black border border-zinc-800 p-3"><div class="text-xs text-zinc-400">Solves</div><div id="st-tm-count" class="mono text-lg font-bold text-white mt-0.5">0/0</div></div>
+          <div class="rounded-xl bg-black border border-zinc-800 p-3"><div class="text-xs text-zinc-400">Melhor (PB)</div><div id="st-tm-best" class="mono text-lg font-bold text-red-400 mt-0.5">—</div></div>
+          <div class="rounded-xl bg-black border border-zinc-800 p-3"><div class="text-xs text-zinc-400">Média</div><div id="st-tm-mean" class="mono text-lg font-bold text-white mt-0.5">—</div></div>
+          <div class="rounded-xl bg-black border border-zinc-800 p-3"><div class="text-xs text-zinc-400">Ao5 Atual</div><div id="st-tm-ao5" class="mono text-lg font-bold text-zinc-200 mt-0.5">—</div></div>
+          <div class="rounded-xl bg-black border border-zinc-800 p-3"><div class="text-xs text-zinc-400">Ao12 Atual</div><div id="st-tm-ao12" class="mono text-lg font-bold text-zinc-200 mt-0.5">—</div></div>
+          <div class="rounded-xl bg-black border border-zinc-800 p-3"><div class="text-xs text-zinc-400">Melhor Ao5</div><div id="st-tm-bao5" class="mono text-lg font-bold text-red-400 mt-0.5">—</div></div>
         </div>
         <div id="st-tm-recent" class="max-h-44 overflow-y-auto scrollbar-thin divide-y divide-zinc-800/80 text-xs"></div>
       </div>
@@ -865,8 +606,8 @@
       <div class="rounded-2xl bg-[#0A0A0D] border border-zinc-800 p-5 flex flex-col gap-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 class="text-sm font-bold text-white">Desempenho por Algoritmo</h3>
-            <p class="text-xs text-zinc-400 mt-0.5">Ordenado pelos casos com maior tempo ou menor acerto.</p>
+            <h3 class="text-base font-bold text-white">Desempenho por Algoritmo</h3>
+            <p class="text-sm text-zinc-400 mt-0.5">Ordenado pelos casos com maior tempo ou menor acerto.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button data-stfilter="all" class="st-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-600 text-white transition">Todos</button>
@@ -879,7 +620,7 @@
           </div>
         </div>
         <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs sm:text-sm border-collapse">
+          <table class="w-full text-left text-sm border-collapse">
             <thead>
               <tr class="border-b border-zinc-800 text-zinc-400 text-xs">
                 <th class="py-2.5 pr-4">Caso</th><th class="py-2.5 pr-4">Tipo</th><th class="py-2.5 pr-4">Tentativas</th><th class="py-2.5 pr-4">Acerto</th><th class="py-2.5 pr-4">Média</th><th class="py-2.5 pr-4">Melhor</th><th class="py-2.5">Status</th>
@@ -891,68 +632,11 @@
       </div>
 
       <div class="rounded-2xl bg-[#0A0A0D] border border-zinc-800 p-5 flex flex-col gap-3">
-        <h3 class="text-sm font-bold text-white">Histórico Recente</h3>
+        <h3 class="text-base font-bold text-white">Histórico Recente</h3>
         <div id="st-recent-list" class="max-h-64 overflow-y-auto scrollbar-thin divide-y divide-zinc-800/80 text-xs"></div>
       </div>
     </div>
   </div>
-
-  <!-- ========================================================= -->
-  <!-- VIEW 8: DIAGNÓSTICO DE ERROS                              -->
-  <!-- ========================================================= -->
-  <div id="view-diag" class="hidden grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-    <div class="lg:col-span-7 rounded-2xl bg-[#0A0A0D] border border-zinc-800 p-5 flex flex-col gap-4">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-base font-bold text-white">Pintar Estado do Cubo</h2>
-          <p class="text-xs text-zinc-400 mt-0.5">Começa resolvido (Amarelo topo, Verde frente) — pinte só as peças fora do lugar.</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <button id="btn-diag-reset" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#121217] hover:bg-zinc-800 text-zinc-200 border border-zinc-800 transition">↺ Cubo Resolvido</button>
-          <button id="btn-diag-copy" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#121217] hover:bg-zinc-800 text-zinc-200 border border-zinc-800 transition">Copiar Estado</button>
-        </div>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2 bg-black border border-zinc-800 rounded-xl p-3">
-        <span class="text-xs font-medium text-zinc-400 mr-1">Cor ativa:</span>
-        <button data-color="Y" class="diag-color-btn px-3 py-1.5 rounded-lg text-xs font-semibold border-2 border-white bg-yellow-400 text-zinc-950 transition">Amarelo (U)</button>
-        <button data-color="W" class="diag-color-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-zinc-600 bg-zinc-100 text-zinc-950 transition">Branco (D)</button>
-        <button data-color="G" class="diag-color-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-zinc-600 bg-green-600 text-white transition">Verde (F)</button>
-        <button data-color="O" class="diag-color-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-zinc-600 bg-orange-500 text-zinc-950 transition">Laranja (R)</button>
-        <button data-color="B" class="diag-color-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-zinc-600 bg-blue-600 text-white transition">Azul (B)</button>
-        <button data-color="R" class="diag-color-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-zinc-600 bg-red-600 text-white transition">Vermelho (L)</button>
-      </div>
-
-      <div class="overflow-x-auto py-2">
-        <div id="diag-net" class="grid grid-cols-4 gap-3 w-fit mx-auto select-none"></div>
-      </div>
-      <div id="diag-counts" class="flex flex-wrap items-center justify-between gap-2 text-xs bg-black border border-zinc-800 rounded-xl px-3.5 py-2.5"></div>
-    </div>
-
-    <div class="lg:col-span-5 flex flex-col gap-4">
-      <div class="rounded-2xl bg-[#0A0A0D] border border-zinc-800 p-5 flex flex-col gap-4">
-        <div>
-          <span class="text-xs font-medium text-red-400">Análise automática</span>
-          <h3 class="text-lg font-bold text-white mt-0.5">Diagnóstico e recuperação</h3>
-          <p class="text-xs text-zinc-400 mt-1">Identifica erros de Ua/Ub, slice central M, casos de OLL/PLL ou busca o caminho mais curto em &lt;M, U&gt;.</p>
-        </div>
-        <button id="btn-diag-analyze" type="button" class="w-full py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-sm transition red-glow">⚡ Diagnosticar &amp; Mostrar Solução</button>
-        <div id="diag-result" class="rounded-xl bg-black border border-zinc-800 p-4 flex flex-col gap-3 text-sm text-zinc-300">
-          <p class="text-xs text-zinc-400">Pinte os adesivos fora do lugar ou teste um dos exemplos abaixo.</p>
-        </div>
-        <div class="border-t border-zinc-800 pt-3.5 flex flex-col gap-2">
-          <span class="text-xs font-medium text-zinc-400">Simular erros comuns:</span>
-          <div class="flex flex-wrap gap-1.5">
-            <button data-errpreset="ua-wrong-u" class="diag-preset-btn px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-[#121217] hover:bg-zinc-800 text-zinc-200 border border-zinc-800 transition">Ua com último U invertido</button>
-            <button data-errpreset="ua-double-m" class="diag-preset-btn px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-[#121217] hover:bg-zinc-800 text-zinc-200 border border-zinc-800 transition">Ua com M pro mesmo lado</button>
-            <button data-errpreset="ua-half-m2" class="diag-preset-btn px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-[#121217] hover:bg-zinc-800 text-zinc-200 border border-zinc-800 transition">Ua faltando 90° no M2</button>
-            <button data-errpreset="ub-wrong-u" class="diag-preset-btn px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-[#121217] hover:bg-zinc-800 text-zinc-200 border border-zinc-800 transition">Ub com último U' invertido</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
 </div>
 
 <!-- Selective Backup Restore Modal -->
@@ -967,9 +651,9 @@
     </div>
 
     <div class="flex flex-wrap gap-1.5">
-      <button id="btn-rst-only-notes" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-red-500/15 text-red-400 border border-red-500/40 hover:bg-red-500/25 transition">Só Associações</button>
-      <button id="btn-rst-all" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#121217] text-zinc-200 border border-zinc-800 hover:bg-zinc-800 transition">Marcar tudo</button>
-      <button id="btn-rst-none" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#121217] text-zinc-400 border border-zinc-800 hover:text-white transition">Desmarcar tudo</button>
+      <button id="btn-rst-only-notes" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-red-500/15 text-red-400 border border-red-500/40 hover:bg-red-500/25 transition">Só Associações</button>
+      <button id="btn-rst-all" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#121217] text-zinc-200 border border-zinc-800 hover:bg-zinc-800 transition">Marcar tudo</button>
+      <button id="btn-rst-none" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#121217] text-zinc-400 border border-zinc-800 hover:text-white transition">Desmarcar tudo</button>
     </div>
 
     <div class="flex flex-col gap-2 text-xs text-zinc-200">
@@ -977,7 +661,7 @@
         <span>Associações &amp; Comentários <span id="rst-cnt-notes" class="text-zinc-500 mono"></span></span>
         <input id="rst-chk-notes" type="checkbox" checked class="accent-red-500 w-4 h-4" />
       </label>
-      <label class="flex items-center justify-between bg-black border border-zinc-800 rounded-xl px-3 py-2 cursor-pointer pl-6 text-[11px] text-zinc-400">
+      <label class="flex items-center justify-between bg-black border border-zinc-800 rounded-xl px-3 py-2 cursor-pointer pl-6 text-xs text-zinc-400">
         <span>Mesclar associações (manter anotações já existentes neste PC)</span>
         <input id="rst-chk-notes-merge" type="checkbox" checked class="accent-red-500 w-3.5 h-3.5" />
       </label>
@@ -998,7 +682,7 @@
         <input id="rst-chk-custom" type="checkbox" checked class="accent-red-500 w-4 h-4" />
       </label>
       <label class="flex items-center justify-between bg-black border border-zinc-800 rounded-xl px-3 py-2 cursor-pointer">
-        <span>Perfil, PIN &amp; Pools do Trainer</span>
+        <span>Pools do Trainer</span>
         <input id="rst-chk-profile" type="checkbox" checked class="accent-red-500 w-4 h-4" />
       </label>
     </div>
@@ -1016,7 +700,7 @@
     <div class="flex items-center justify-between gap-3 border-b border-zinc-800 pb-3">
       <div>
         <h3 id="ca-modal-title" class="text-base font-bold text-white">Adicionar Algoritmo Custom</h3>
-        <p class="text-xs text-zinc-400 mt-0.5">Fica disponível no Visualizador 3D, Associações, Drill BT e Scrambles.</p>
+        <p class="text-sm text-zinc-400 mt-0.5">Disponível em View, Associações e Drill BT.</p>
       </div>
       <button id="btn-ca-close" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#121217] text-zinc-400 hover:text-white border border-zinc-800">✕</button>
     </div>
@@ -1037,7 +721,7 @@
     <div class="flex items-center justify-between gap-3 border-b border-zinc-800 pb-3">
       <div>
         <h3 class="text-base font-bold text-white">Custom Triggers</h3>
-        <p class="text-xs text-zinc-400 mt-0.5">Crie seus próprios blocos para aparecerem na aba Triggers e no reconhecimento automático.</p>
+        <p class="text-sm text-zinc-400 mt-0.5">Crie seus blocos de movimentos para usar nos algoritmos.</p>
       </div>
       <button id="btn-ct-close" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#121217] text-zinc-400 hover:text-white border border-zinc-800">✕</button>
     </div>
@@ -1073,19 +757,19 @@
     <div class="flex flex-col gap-1.5">
       <label for="bt-mac-input" class="text-xs font-medium text-zinc-300">Endereço MAC do cubo (opcional / salvo localmente)</label>
       <input id="bt-mac-input" type="text" placeholder="Ex: AB:CD:EF:12:34:56" class="bg-black border border-zinc-800 rounded-xl px-3 py-2 text-xs mono text-white focus:outline-none focus:border-red-500" />
-      <p class="text-[11px] text-zinc-500 leading-relaxed">
+      <p class="text-xs text-zinc-500 leading-relaxed">
         Cubos GAN criptografam o BLE usando o MAC. Se o Chrome pedir o MAC, pegue no app CubeStation ou ative <span class="mono text-zinc-400">chrome://flags/#enable-web-bluetooth-new-permissions-backend</span>.
       </p>
     </div>
 
     <div class="grid grid-cols-3 gap-2 text-xs">
-      <div class="rounded-xl bg-black border border-zinc-800 p-2.5"><div class="text-[11px] text-zinc-500">Status</div><div id="bt-info-status" class="font-semibold text-zinc-200 mt-0.5 truncate">Desconectado</div></div>
-      <div class="rounded-xl bg-black border border-zinc-800 p-2.5"><div class="text-[11px] text-zinc-500">Bateria</div><div id="bt-info-bat" class="mono font-semibold text-white mt-0.5">—</div></div>
-      <div class="rounded-xl bg-black border border-zinc-800 p-2.5"><div class="text-[11px] text-zinc-500">Último giro</div><div id="bt-info-move" class="mono font-semibold text-red-400 mt-0.5">—</div></div>
+      <div class="rounded-xl bg-black border border-zinc-800 p-2.5"><div class="text-xs text-zinc-500">Status</div><div id="bt-info-status" class="font-semibold text-zinc-200 mt-0.5 truncate">Desconectado</div></div>
+      <div class="rounded-xl bg-black border border-zinc-800 p-2.5"><div class="text-xs text-zinc-500">Bateria</div><div id="bt-info-bat" class="mono font-semibold text-white mt-0.5">—</div></div>
+      <div class="rounded-xl bg-black border border-zinc-800 p-2.5"><div class="text-xs text-zinc-500">Último giro</div><div id="bt-info-move" class="mono font-semibold text-red-400 mt-0.5">—</div></div>
     </div>
 
     <div class="flex flex-col gap-2 text-xs text-zinc-300">
-      <div class="rounded-xl bg-black border border-zinc-800 px-3 py-2 text-[11px] text-zinc-400">
+      <div class="rounded-xl bg-black border border-zinc-800 px-3 py-2 text-xs text-zinc-400">
         Uso ativo em <strong class="text-white">Trainer → ⚡ Drill BT</strong> (movimentos relativos aplicados ao caso na tela).
       </div>
       <label class="flex items-center justify-between bg-black border border-zinc-800 rounded-xl px-3 py-2 cursor-pointer">
@@ -1094,7 +778,7 @@
       </label>
       <div class="flex items-center justify-between gap-2 bg-black border border-zinc-800 rounded-xl px-3 py-2">
         <span class="text-zinc-300">Mapeamento dos eixos (Gyro)</span>
-        <select id="bt-gyro-axis" class="bg-[#121217] border border-zinc-700 text-zinc-200 text-[11px] rounded-lg px-2 py-1 focus:outline-none focus:border-red-500">
+        <select id="bt-gyro-axis" class="bg-[#121217] border border-zinc-700 text-zinc-200 text-xs rounded-lg px-2 py-1 focus:outline-none focus:border-red-500">
           <option value="inv-xy">Inverter X e Y (-x, -z, -y)</option>
           <option value="swap-xy">Trocar X ↔ Y (z, x, -y)</option>
           <option value="swap-xy-2">Trocar + Inv (-y, z, x)</option>
@@ -1147,7 +831,7 @@ const ALGORITHMS = [
     ],
     setupNote: 'Nenhum headlight nos 4 lados. Qualquer ângulo.',
     triggerHint: 'OLL 37 + OLL 33 (Sexy + Sledge)',
-    logic: 'Permuta cantos diagonais em um algoritmo. A segunda metade é composta exatamente por Sexy Move + Sledgehammer.'
+    logic: 'Troca cantos diagonais. A segunda metade é Sexy Move + Sledgehammer.'
   },
   {
     id: 'ua-m', cat: '2look-pll', name: 'Ua Perm', badge: 'Edges',
@@ -1181,7 +865,7 @@ const ALGORITHMS = [
     ],
     setupNote: 'Todas as 4 edges têm a cor oposta aos cantos. Qualquer ângulo.',
     triggerHint: 'Troca edges opostas (F↔B e L↔R)',
-    logic: 'Alterna giros de 180° na camada central M2 com U/U2 para trocar os dois pares de edges opostas.'
+    logic: 'Alterna M2 com U/U2 para trocar os dois pares de edges opostas.'
   },
   {
     id: 'z-pll', cat: '2look-pll', name: 'Z Perm', badge: 'Edges',
@@ -1209,7 +893,7 @@ const ALGORITHMS = [
     moves: ["F","R","U","R'","U'","F'"],
     setupNote: 'Linha amarela na HORIZONTAL (esquerda–direita).',
     triggerHint: "F + Sexy Move + F'",
-    logic: 'Conjugado clássico de Sexy Move sobre a face F para orientar duas edges opostas.'
+    logic: 'F + Sexy Move + F\' orienta duas edges opostas.'
   },
   {
     id: 'l-shape', cat: '2look-oll', name: 'L-Shape', badge: 'Cruz',
@@ -1220,7 +904,7 @@ const ALGORITHMS = [
     ],
     setupNote: 'L amarelo apontando para FRENTE e DIREITA (ou trás-esquerda na 2ª opção).',
     triggerHint: "f + Sexy Move + f'",
-    logic: 'Usa movimento de duas camadas frontais (f) para orientar duas edges adjacentes em um único trigger.'
+    logic: 'Wide f + Sexy Move + f\' orienta duas edges adjacentes de uma vez.'
   },
   {
     id: 'sune', cat: '2look-oll', name: 'Sune', badge: 'OCLL',
@@ -1231,7 +915,7 @@ const ALGORITHMS = [
     ],
     setupNote: '1 canto pronto em frente-esquerda + amarelo olhando pra frente em frente-direita.',
     triggerHint: 'Tira par F2L, afasta U, devolve U2',
-    logic: 'Orienta 3 cantos no sentido horário preservando o F2L através de um ciclo de saída e retorno com U2.'
+    logic: 'Orienta 3 cantos no sentido horário preservando o F2L.'
   },
   {
     id: 'antisune', cat: '2look-oll', name: 'Antisune', badge: 'OCLL',
@@ -1555,7 +1239,7 @@ const FINGER_TRICKS = {
 // ============================================================
 // 4. THREE.JS 3D CUBE + ARTICULATED 3D HANDS ENGINE
 // ============================================================
-let activeView = 'animator';
+let activeView = 'timer';
 const animContainer = document.getElementById('cube-container');
 const trainerContainer = document.getElementById('trainer-cube-container');
 
@@ -2171,7 +1855,7 @@ function updateAnimatorUI(activeToken) {
         del.type = 'button';
         del.title = 'Excluir algoritmo custom';
         del.textContent = '✕';
-        del.className = 'px-1.5 py-1 rounded-r-lg text-[10px] font-bold bg-[#121217] text-zinc-500 hover:text-red-400 border border-l-0 border-zinc-800 transition';
+        del.className = 'px-1.5 py-1 rounded-r-lg text-xs font-bold bg-[#121217] text-zinc-500 hover:text-red-400 border border-l-0 border-zinc-800 transition';
         del.addEventListener('click', () => {
           const cur = loadCustomAlts();
           if (Array.isArray(cur[currentAlg.id])) {
@@ -2257,7 +1941,7 @@ function updateAnimatorUI(activeToken) {
       const span = document.createElement('span');
       if (pt.isTrigger) {
         span.className = 'px-2.5 py-1 rounded-lg bg-red-500/15 text-red-400 border border-red-500/40 font-semibold';
-        span.innerHTML = `${pt.name} <span class="mono text-[11px] text-red-300/80">(${pt.seq})</span>`;
+        span.innerHTML = `${pt.name} <span class="mono text-xs text-red-300/80">(${pt.seq})</span>`;
       } else {
         span.className = 'px-2 py-1 rounded-lg bg-[#121217] text-zinc-300 border border-zinc-800 mono';
         span.textContent = pt.seq;
@@ -2279,7 +1963,7 @@ function updateAnimatorUI(activeToken) {
     matches.forEach(m => {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#121217] hover:bg-red-600 text-zinc-200 hover:text-white border border-zinc-800 transition';
+      b.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#121217] hover:bg-red-600 text-zinc-200 hover:text-white border border-zinc-800 transition';
       b.textContent = m.name;
       b.addEventListener('click', () => openAlgInVisualizer(m.id));
       usedList.appendChild(b);
@@ -2299,8 +1983,8 @@ function openAlgInVisualizer(algId) {
   document.querySelectorAll('.cat-btn').forEach(cb => {
     const active = cb.getAttribute('data-cat') === currentCat;
     cb.className = active
-      ? 'cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-red-600 text-white red-glow transition'
-      : 'cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition';
+      ? 'cat-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-red-600 text-white red-glow transition'
+      : 'cat-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition';
   });
   renderGroupPills();
   renderAlgButtons();
@@ -2323,8 +2007,8 @@ function renderGroupPills() {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = grp === currentGroup
-      ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-red-600 text-white transition'
-      : 'px-2.5 py-1 rounded-lg text-[11px] font-medium bg-black text-zinc-400 border border-zinc-800 hover:text-zinc-200 transition';
+      ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-red-600 text-white transition'
+      : 'px-2.5 py-1 rounded-lg text-xs font-medium bg-black text-zinc-400 border border-zinc-800 hover:text-zinc-200 transition';
     btn.textContent = grp;
     btn.addEventListener('click', () => { currentGroup = grp; renderGroupPills(); renderAlgButtons(); });
     pillsWrap.appendChild(btn);
@@ -2353,10 +2037,10 @@ function renderAlgButtons() {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = alg.id === currentAlg.id
-      ? 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-red-500/20 text-red-400 border border-red-500 transition'
+      ? 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-red-500/20 text-red-400 border border-red-500 transition'
       : (isLearned
-          ? 'px-3 py-1.5 rounded-xl text-xs font-medium bg-[#0A0A0D] text-zinc-500 border border-zinc-800 hover:text-zinc-300 transition'
-          : 'px-3 py-1.5 rounded-xl text-xs font-medium bg-[#0A0A0D] text-zinc-200 border border-zinc-800 hover:border-zinc-600 transition');
+          ? 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#0A0A0D] text-zinc-500 border border-zinc-800 hover:text-zinc-300 transition'
+          : 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#0A0A0D] text-zinc-200 border border-zinc-800 hover:border-zinc-600 transition');
     btn.textContent = isLearned ? (alg.name + ' ✅') : alg.name;
     btn.addEventListener('click', () => {
       currentAlg = alg;
@@ -2403,36 +2087,7 @@ function calcAo(msArr, n) {
 }
 function fmtSec(ms) { return (ms === null || ms === undefined || Number.isNaN(ms)) ? '—' : (ms / 1000).toFixed(2) + 's'; }
 
-function updateProfileUI() {
-  const pill = document.getElementById('btn-profile-pill');
-  const toggleBtn = document.getElementById('btn-toggle-guest');
-  const pinBtn = document.getElementById('btn-pin-action');
-  const lockedPanel = document.getElementById('stats-locked-panel');
-  const dash = document.getElementById('stats-dashboard');
-  const unlockInput = document.getElementById('unlock-pin-input');
-  const hasPin = !!getSavedPin();
-  const profName = getProfileName();
-  const profInp = document.getElementById('profile-name-input');
-  if (profInp && document.activeElement !== profInp) profInp.value = profName;
-  pinBtn.textContent = hasPin ? 'Alterar PIN' : 'Definir PIN';
-
-  if (isGuestMode) {
-    pill.textContent = '○ Modo Visitante';
-    pill.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-500/15 border border-red-500/40 text-red-400 transition';
-    toggleBtn.textContent = profName ? ('Voltar: ' + profName) : 'Sair do Visitante';
-    lockedPanel.classList.remove('hidden'); lockedPanel.classList.add('flex');
-    dash.classList.add('hidden');
-    unlockInput.classList.toggle('hidden', !hasPin);
-  } else {
-    pill.textContent = profName ? ('● ' + profName + (hasPin ? ' 🔒' : '')) : '+ Criar perfil local';
-    pill.className = profName
-      ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0A0A0D] border border-red-500/40 text-red-400 transition'
-      : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0A0A0D] border border-zinc-700 text-zinc-200 hover:border-red-500/50 transition';
-    toggleBtn.textContent = 'Modo Visitante';
-    lockedPanel.classList.add('hidden'); lockedPanel.classList.remove('flex');
-    dash.classList.remove('hidden');
-  }
-}
+function updateProfileUI() {}
 
 // ============================================================
 // 7. TRAINER ENGINE
@@ -2547,8 +2202,8 @@ function updateTrainerPoolButtons() {
     btn.type = 'button';
     btn.textContent = label;
     btn.className = active
-      ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-red-500/20 text-red-400 border border-red-500/50 transition'
-      : 'px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#121217] text-zinc-500 border border-zinc-800 hover:text-zinc-300 transition';
+      ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-red-500/20 text-red-400 border border-red-500/50 transition'
+      : 'px-2.5 py-1 rounded-lg text-xs font-medium bg-[#121217] text-zinc-500 border border-zinc-800 hover:text-zinc-300 transition';
     btn.addEventListener('click', onClick);
     return btn;
   };
@@ -2597,7 +2252,7 @@ function renderTrainerOptions() {
       const btn = document.createElement('button');
       btn.type = 'button'; btn.disabled = !trRunning;
       const algMoves = (trF2LWhiteTop && item.movesW) ? item.movesW : item.moves;
-      btn.innerHTML = `<span class="mono font-bold block text-xs">${algMoves.join(' ')}</span><span class="text-[10px] text-zinc-400">${item.shortName}</span>`;
+      btn.innerHTML = `<span class="mono font-bold block text-xs">${algMoves.join(' ')}</span><span class="text-xs text-zinc-400">${item.shortName}</span>`;
       btn.className = trRunning
         ? 'px-3 py-2 rounded-xl text-left bg-[#121217] hover:bg-zinc-800 text-white border border-zinc-700 hover:border-red-500 transition cursor-pointer'
         : 'px-3 py-2 rounded-xl text-left bg-black text-zinc-600 border border-zinc-900 cursor-not-allowed';
@@ -2631,7 +2286,7 @@ function renderTrainerOptions() {
   const buildRow = (label, items) => {
     if (!items.length) return;
     const row = document.createElement('div'); row.className = 'flex flex-col gap-1.5';
-    row.innerHTML = `<span class="text-[11px] font-medium text-zinc-400">${label}</span>`;
+    row.innerHTML = `<span class="text-xs font-medium text-zinc-400">${label}</span>`;
     const wrap = document.createElement('div'); wrap.className = 'flex flex-wrap gap-2';
     items.forEach(item => {
       const btn = document.createElement('button');
@@ -2793,8 +2448,8 @@ function stopTrainerSession(nat) {
 function setTrainerMode(mode) {
   if (trRunning) stopTrainerSession(false);
   trMode = mode;
-  const off = 'px-2 py-1.5 rounded-lg text-[11px] font-semibold text-zinc-400 hover:text-white transition';
-  const on = 'px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-red-600 text-white transition';
+  const off = 'px-2 py-1.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition';
+  const on = 'px-2 py-1.5 rounded-lg text-xs font-semibold bg-red-600 text-white transition';
   document.getElementById('btn-tr-mode-recon').className = mode === 'recon' ? on : off;
   document.getElementById('btn-tr-mode-drill').className = mode === 'drill' ? on : off;
   document.getElementById('btn-tr-mode-escape').className = mode === 'escape' ? on : off;
@@ -2881,11 +2536,11 @@ function renderStatsView() {
     const tr = document.createElement('tr');
     let st = '<span class="text-zinc-500">Sem dados</span>';
     if (r.n > 0) {
-      if (r.acc < 75 || r.mean > 3200) st = '<span class="px-2 py-0.5 rounded-full text-[11px] bg-red-500/20 text-red-400 border border-red-500/30">Treinar</span>';
-      else if (r.acc < 90 || r.mean > 2000) st = '<span class="px-2 py-0.5 rounded-full text-[11px] bg-zinc-800 text-zinc-200 border border-zinc-700">Evoluindo</span>';
-      else st = '<span class="px-2 py-0.5 rounded-full text-[11px] bg-green-500/15 text-green-400 border border-green-500/30">Afiado</span>';
+      if (r.acc < 75 || r.mean > 3200) st = '<span class="px-2 py-0.5 rounded-full text-xs bg-red-500/20 text-red-400 border border-red-500/30">Treinar</span>';
+      else if (r.acc < 90 || r.mean > 2000) st = '<span class="px-2 py-0.5 rounded-full text-xs bg-zinc-800 text-zinc-200 border border-zinc-700">Evoluindo</span>';
+      else st = '<span class="px-2 py-0.5 rounded-full text-xs bg-green-500/15 text-green-400 border border-green-500/30">Afiado</span>';
     }
-    tr.innerHTML = `<td class="py-2.5 pr-4 font-semibold text-white">${r.name}</td><td class="py-2.5 pr-4"><span class="text-[11px] px-2 py-0.5 rounded bg-[#121217] text-zinc-300 mono">${r.type}</span></td><td class="py-2.5 pr-4 mono">${r.n}</td><td class="py-2.5 pr-4 mono">${r.acc!==null?Math.round(r.acc)+'%':'—'}</td><td class="py-2.5 pr-4 mono">${fmtSec(r.mean)}</td><td class="py-2.5 pr-4 mono text-red-400">${fmtSec(r.best)}</td><td class="py-2.5">${st}</td>`;
+    tr.innerHTML = `<td class="py-2.5 pr-4 font-semibold text-white">${r.name}</td><td class="py-2.5 pr-4"><span class="text-xs px-2 py-0.5 rounded bg-[#121217] text-zinc-300 mono">${r.type}</span></td><td class="py-2.5 pr-4 mono">${r.n}</td><td class="py-2.5 pr-4 mono">${r.acc!==null?Math.round(r.acc)+'%':'—'}</td><td class="py-2.5 pr-4 mono">${fmtSec(r.mean)}</td><td class="py-2.5 pr-4 mono text-red-400">${fmtSec(r.best)}</td><td class="py-2.5">${st}</td>`;
     tbody.appendChild(tr);
   });
 
@@ -2957,7 +2612,7 @@ const GUIDE_DATA = {
       { algId:'pi', title:'Pi (OLL 22)', badge:'0 cantos', svg:makeOllMiniSvg('.Y.YYY.Y.','..Y','...','Y..','Y.Y'), look:'0 cantos prontos e 1 par de headlights.', hold:'Headlights na esquerda.', tip:'Sune nessa posição cai em Sune.' },
       { algId:'t-oll', title:'T (OLL 24)', badge:'2 cantos', svg:makeOllMiniSvg('.YYYYY.YY','Y..','...','..Y','...'), look:'2 cantos prontos à direita; amarelos restantes apontam para frente e trás.', hold:'Bloco pronto na direita.', tip:'Olhos em direções opostas.' },
       { algId:'u-oll', title:'U (OLL 23)', badge:'2 cantos', svg:makeOllMiniSvg('YYYYYY.Y.','Y.Y','...','...','...'), look:'2 cantos prontos atrás; headlights amarelos na frente.', hold:'Headlights na frente.', tip:'Dois faróis amarelos olhando para você.' },
-      { algId:'l-oll', title:'L (OLL 25)', badge:'2 cantos', svg:makeOllMiniSvg('.YYYYYYY.','..Y','...','...','Y..'), look:'2 cantos prontos na diagonal.', hold:'Canto pronto frente-esquerda e trás-direita.', tip:'Único caso de 2 cantos não vizinhos.' }
+      { algId:'l-oll', title:'L (OLL 25)', badge:'2 cantos', svg:makeOllMiniSvg('YY.YYY.YY','Y..','Y..','...','...'), look:'2 cantos prontos na diagonal.', hold:'Cantos prontos atrás-esquerda e frente-direita.', tip:'Único caso de 2 cantos não vizinhos.' }
     ]
   },
   pll: {
@@ -3012,16 +2667,16 @@ function renderRecognitionGuide() {
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex flex-wrap items-center gap-2">
                 <h3 class="text-sm sm:text-base font-bold text-white">${item.title}</h3>
-                <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#121217] text-red-400 border border-zinc-800">${item.badge}</span>
+                <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-[#121217] text-red-400 border border-zinc-800">${item.badge}</span>
               </div>
-              ${canAuf ? `<button type="button" class="guide-card-auf px-2 py-0.5 rounded-md text-[10px] font-semibold mono bg-[#121217] hover:bg-zinc-800 text-zinc-300 border border-zinc-700 transition" title="Girar AUF">↻ ${AUF_LABELS[deg] || '0°'}</button>` : ''}
+              ${canAuf ? `<button type="button" class="guide-card-auf px-2 py-0.5 rounded-md text-xs font-semibold mono bg-[#121217] hover:bg-zinc-800 text-zinc-300 border border-zinc-700 transition" title="Girar AUF">↻ ${AUF_LABELS[deg] || '0°'}</button>` : ''}
             </div>
             <p class="text-xs text-zinc-300 mt-1.5 leading-relaxed"><strong class="text-white">Visual:</strong> ${item.look}</p>
           </div>
         </div>
         <div class="bg-black border border-zinc-800 rounded-xl p-3 flex flex-col gap-1 text-xs"><p class="text-zinc-300"><strong class="text-red-400">Posição:</strong> ${item.hold}</p><p class="text-zinc-400"><strong class="text-zinc-200">Nota:</strong> ${item.tip}</p></div>
       </div>
-      <button type="button" class="guide-open-3d w-full py-2 rounded-xl text-xs font-semibold bg-[#121217] hover:bg-red-600 hover:text-white text-red-400 border border-zinc-800 transition">Abrir no Visualizador 3D →</button>`;
+      <button type="button" class="guide-open-3d w-full py-2 rounded-xl text-xs font-semibold bg-[#121217] hover:bg-red-600 hover:text-white text-red-400 border border-zinc-800 transition">Abrir em View →</button>`;
     if (canAuf) {
       card.querySelector('.guide-card-auf').addEventListener('click', () => {
         const cur = loadGuideAufMap();
@@ -3041,8 +2696,8 @@ document.querySelectorAll('.guide-auf-btn').forEach(btn => btn.addEventListener(
   document.querySelectorAll('.guide-auf-btn').forEach(b => {
     const on = parseInt(b.getAttribute('data-gauf'), 10) === deg;
     b.className = on
-      ? 'guide-auf-btn px-2 py-1 rounded-lg text-[11px] font-semibold mono bg-red-600 text-white transition'
-      : 'guide-auf-btn px-2 py-1 rounded-lg text-[11px] font-semibold mono bg-[#121217] text-zinc-300 border border-zinc-800 transition';
+      ? 'guide-auf-btn px-2 py-1 rounded-lg text-xs font-semibold mono bg-red-600 text-white transition'
+      : 'guide-auf-btn px-2 py-1 rounded-lg text-xs font-semibold mono bg-[#121217] text-zinc-300 border border-zinc-800 transition';
   });
   const cur = loadGuideAufMap();
   (GUIDE_DATA[guideCat]?.items || []).forEach(it => { cur[it.algId] = deg; });
@@ -3076,101 +2731,6 @@ function applySeq54(st,seq){const c=st.slice();if(!seq||!seq.trim())return c;seq
 function invertSeqStr(seq){return seq.trim().split(/\s+/).reverse().map(invertToken).join(' ');}
 function isSolved54(c){for(let s=0;s<54;s+=9){const col=c[s];for(let i=1;i<9;i++)if(c[s+i]!==col)return false;}return true;}
 
-let diagState = makeSolved54(), diagActiveColor = 'Y';
-const FACE_LAYOUT = [{key:null},{key:'U',offset:0,label:'Topo (U)'},{key:null},{key:null},{key:'L',offset:36,label:'Esq (L)'},{key:'F',offset:18,label:'Frente (F)'},{key:'R',offset:9,label:'Dir (R)'},{key:'B',offset:45,label:'Trás (B)'},{key:null},{key:'D',offset:27,label:'Base (D)'},{key:null},{key:null}];
-function renderDiagNet() {
-  const net = document.getElementById('diag-net'); net.innerHTML = '';
-  FACE_LAYOUT.forEach(cell => {
-    if (!cell.key) { const e = document.createElement('div'); e.className = 'w-[96px] sm:w-[108px] 2xl:w-[132px] h-[112px] sm:h-[124px] 2xl:h-[148px]'; net.appendChild(e); return; }
-    const w = document.createElement('div'); w.className = 'flex flex-col items-center gap-1';
-    w.innerHTML = `<span class="text-[10px] font-semibold text-zinc-400 mono">${cell.label}</span>`;
-    const g = document.createElement('div'); g.className = 'grid grid-cols-3 gap-1 p-1.5 rounded-lg bg-black border border-zinc-800';
-    for (let i=0;i<9;i++) {
-      const idx = cell.offset + i, btn = document.createElement('button'); btn.type = 'button';
-      btn.style.backgroundColor = DIAG_COLORS[diagState[idx]].bg;
-      btn.className = 'w-7 h-7 sm:w-8 sm:h-8 2xl:w-10 2xl:h-10 rounded-sm border border-black/60 transition hover:scale-105 cursor-pointer';
-      btn.addEventListener('click', () => { diagState[idx] = diagActiveColor; renderDiagNet(); });
-      g.appendChild(btn);
-    }
-    w.appendChild(g); net.appendChild(w);
-  });
-  const cnt = {Y:0,W:0,G:0,R:0,B:0,O:0}; diagState.forEach(c=>cnt[c]++);
-  const all9 = Object.values(cnt).every(v=>v===9);
-  document.getElementById('diag-counts').innerHTML = Object.entries(cnt).map(([k,v])=>`<span class="mono ${v===9?'text-zinc-300':'text-red-400 font-bold'}">${DIAG_COLORS[k].label[0]}:${v}/9</span>`).join('') + (all9?'<span class="text-green-400 font-semibold">Contagem OK ✓</span>':'<span class="text-red-400 font-semibold">9 por cor</span>');
-}
-
-const MISTAKE_PATTERNS = [
-  { id:'ua-wrong-u', setup:"M2 U' M U2 M' U' M2", wrong:"M2 U M U2 M' U' M2", title:"Último U invertido no Ua Perm", detail:"No Ua, ambos os giros de 90° em U vão no mesmo sentido." },
-  { id:'ub-wrong-u', setup:"M2 U M U2 M' U M2", wrong:"M2 U' M U2 M' U M2", title:"Último U' invertido no Ub Perm", detail:"No Ub, ambos os giros de 90° em U' vão no mesmo sentido." },
-  { id:'ua-double-m', setup:"M2 U' M U2 M' U' M2", wrong:"M2 U M U2 M U M2", title:"Dois giros de M para o mesmo lado", detail:"O primeiro slice (M) e o segundo (M') precisam ser opostos." },
-  { id:'ua-half-m2', setup:"M2 U' M U2 M' U' M2", wrong:"M2 U M U2 M' U M", title:"Último M2 incompleto (90°)", detail:"Faltou completar os 180° no último M2." }
-];
-
-function solveMU(st) {
-  if (isSolved54(st)) return '';
-  const mvs = ["U","U'","U2","M","M'","M2"], vis = new Set([st.join('')]);
-  let q = [{ st, path:[], ax:'' }];
-  for (let d=1; d<=7; d++) {
-    const nq = [];
-    for (const n of q) {
-      for (const mv of mvs) {
-        if (mv[0]===n.ax) continue;
-        const nst = applySeq54(n.st, mv);
-        if (isSolved54(nst)) return [...n.path, mv].join(' ');
-        const k = nst.join('');
-        if (!vis.has(k)) { vis.add(k); if (d<7) nq.push({ st:nst, path:[...n.path,mv], ax:mv[0] }); }
-      }
-    }
-    q = nq; if (vis.size>16000) break;
-  }
-  return null;
-}
-
-function analyzeDiagCube() {
-  const resEl = document.getElementById('diag-result');
-  const cnt = {Y:0,W:0,G:0,R:0,B:0,O:0}; diagState.forEach(c=>cnt[c]++);
-  if (Object.values(cnt).some(v=>v!==9)) { resEl.innerHTML = '<div class="text-red-400 font-bold">Cada cor precisa ter exatamente 9 adesivos.</div>'; return; }
-  if (isSolved54(diagState)) { resEl.innerHTML = '<div class="text-green-400 font-bold">✓ Cubo já resolvido.</div>'; return; }
-  const tk = diagState.join('');
-  for (const pat of MISTAKE_PATTERNS) {
-    let cy = applySeq54(applySeq54(makeSolved54(), pat.setup), pat.wrong);
-    for (let y=0;y<4;y++) {
-      if (cy.join('')===tk) {
-        const fix = solveMU(diagState) || invertSeqStr(pat.wrong)+' '+invertSeqStr(pat.setup);
-        resEl.innerHTML = `<div class="text-red-400 font-bold">${pat.title}</div><p class="text-xs text-zinc-300">${pat.detail}</p><div class="bg-[#0A0A0D] border border-red-500/40 rounded-lg p-3"><div class="text-xs text-red-400 font-semibold">Recuperação:</div><div class="mono text-sm font-bold text-white mt-1">${fix}</div></div>`;
-        return;
-      }
-      cy = applySeq54(cy, 'y');
-    }
-  }
-  const mu = solveMU(diagState);
-  if (mu) { resEl.innerHTML = `<div class="text-green-400 font-bold">✓ Recuperável direto em &lt;M, U&gt;</div><div class="bg-[#0A0A0D] border border-zinc-700 rounded-lg p-3"><div class="mono text-sm font-bold text-white">${mu}</div></div>`; return; }
-  for (const alg of ALGORITHMS.filter(a=>a.cat==='full-pll'||a.cat==='2look-oll')) {
-    const ss = alg.moves.join(' '), st = applySeq54(makeSolved54(), invertSeqStr(ss));
-    for (const auf of ['','U','U2',"U'"]) {
-      const t = auf ? applySeq54(st, auf) : st;
-      if (t.join('')===tk) {
-        resEl.innerHTML = `<div class="text-green-400 font-bold">✓ Caso identificado: ${alg.name}</div><div class="bg-[#0A0A0D] border border-zinc-700 rounded-lg p-3 mono text-sm font-bold text-white">${auf?invertToken(auf)+' ':''}${ss}</div>`;
-        return;
-      }
-    }
-  }
-  resEl.innerHTML = '<div class="text-red-400 font-bold">Estado fora do padrão M/U ou Última Camada.</div><p class="text-xs text-zinc-400">Verifique a orientação (Amarelo topo, Verde frente).</p>';
-}
-
-// Scrambles Tab
-let scMode = '2look-oll', scQty = 5, scRandomAuf = true, scBlindMode = true, scRevealAll = false, scSelectedByMode = {}, scGenerated = [];
-function getScramblePoolForMode(m) {
-  if (m==='2look-oll') return ALGORITHMS.filter(a=>a.cat==='2look-oll');
-  if (m==='2look-pll') return ALGORITHMS.filter(a=>a.cat==='2look-pll');
-  if (m==='ll-combo') return ALGORITHMS.filter(a=>a.cat==='2look-oll'||a.cat==='2look-pll');
-  if (m==='f2l') return ALGORITHMS.filter(a=>a.cat==='f2l');
-  if (m==='full-f2l') return ALGORITHMS.filter(a=>a.cat==='full-f2l');
-  if (m==='full-oll') return ALGORITHMS.filter(a=>a.cat==='full-oll');
-  if (m==='full-pll') return ALGORITHMS.filter(a=>a.cat==='full-pll');
-  return [];
-}
-function ensureScSelection(m){ if(!scSelectedByMode[m]) scSelectedByMode[m]=new Set(getScramblePoolForMode(m).map(a=>a.id)); return scSelectedByMode[m]; }
 function generateWCAScramble(len=20){
   const faces=['R','L','U','D','F','B'],ax={R:0,L:0,U:1,D:1,F:2,B:2},mods=['',"'",'2'],res=[];
   let pf='',pa=-1,ppa=-1;
@@ -3186,62 +2746,8 @@ function cancelAdjacentU(toks){
   for(const t of toks){if(!t)continue;if(out.length&&uv(t)&&uv(out[out.length-1])){const s=(uv(out.pop())+uv(t))%4;if(s)out.push(vu(s));}else out.push(t);}
   return out;
 }
-function renderScramblePicker(){
-  const w=document.getElementById('sc-case-picker-wrap'),pEl=document.getElementById('sc-case-pills'),cEl=document.getElementById('sc-pool-count');
-  if(scMode==='wca'){w.classList.add('hidden');return;} w.classList.remove('hidden');
-  const pool=getScramblePoolForMode(scMode),sel=ensureScSelection(scMode);
-  cEl.textContent=`Casos (${sel.size}/${pool.length})`; pEl.innerHTML='';
-  pool.forEach(a=>{
-    const act=sel.has(a.id),b=document.createElement('button'); b.type='button';
-    b.textContent=learnedIds.has(a.id)?a.name+' ✅':a.name;
-    b.className=act?'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-red-500/20 text-red-400 border border-red-500/50 transition':'px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#121217] text-zinc-500 border border-zinc-800 transition';
-    b.addEventListener('click',()=>{if(act)sel.delete(a.id);else sel.add(a.id);renderScramblePicker();});
-    pEl.appendChild(b);
-  });
-}
-function generateScrambles(){
-  scGenerated=[]; scRevealAll=false;
-  const aufs=['','U','U2',"U'"], pa=()=>scRandomAuf?aufs[Math.floor(Math.random()*4)]:'';
-  if(scMode==='wca'){for(let i=0;i<scQty;i++)scGenerated.push({num:i+1,scramble:generateWCAScramble(20),answer:'3×3 WCA',solution:'',revealed:true});renderScramblesList();return;}
-  const pool=getScramblePoolForMode(scMode),sel=ensureScSelection(scMode),act=pool.filter(a=>sel.has(a.id));
-  if(!act.length){document.getElementById('sc-results-list').innerHTML='<div class="py-8 text-center text-xs text-red-400">Selecione ao menos 1 caso.</div>';return;}
-  if(scMode==='ll-combo'){
-    const op=act.filter(a=>a.cat==='2look-oll'), pp=act.filter(a=>a.cat==='2look-pll');
-    const oPool=op.length?op:ALGORITHMS.filter(a=>a.cat==='2look-oll'), pPool=pp.length?pp:ALGORITHMS.filter(a=>a.cat==='2look-pll');
-    for(let i=0;i<scQty;i++){
-      const o=oPool[Math.floor(Math.random()*oPool.length)], p=pPool[Math.floor(Math.random()*pPool.length)];
-      const toks=cancelAdjacentU([...[...p.moves].reverse().map(invertToken),pa(),...[...o.moves].reverse().map(invertToken),pa()]);
-      scGenerated.push({num:i+1,scramble:toks.join(' '),answer:`${o.name} → ${p.name}`,solution:`OLL: ${o.moves.join(' ')} | PLL: ${p.moves.join(' ')}`,revealed:!scBlindMode});
-    }
-    renderScramblesList(); return;
-  }
-  let last='';
-  for(let i=0;i<scQty;i++){
-    let p=act[Math.floor(Math.random()*act.length)];
-    if(act.length>1&&p.id===last)p=act[(act.indexOf(p)+1)%act.length];
-    last=p.id;
-    const auf=(scMode==='f2l'||scMode==='full-f2l')?'':pa();
-    const toks=cancelAdjacentU([...[...p.moves].reverse().map(invertToken),auf]);
-    scGenerated.push({num:i+1,scramble:toks.join(' '),answer:p.name+(auf?` (AUF ${invertToken(auf)})`:''),solution:p.moves.join(' '),algId:p.id,revealed:!scBlindMode});
-  }
-  renderScramblesList();
-}
-function renderScramblesList(){
-  const list=document.getElementById('sc-results-list');
-  document.getElementById('sc-list-subtitle').textContent=scMode==='wca'?'Padrão oficial WCA (Branco no topo, Verde na frente).':'Setups isolados (Amarelo no topo, Verde na frente).';
-  list.innerHTML='';
-  scGenerated.forEach((it,idx)=>{
-    const row=document.createElement('div'); row.className='rounded-xl bg-black border border-zinc-800 p-3.5 flex flex-col gap-2';
-    const show=it.revealed||scRevealAll;
-    row.innerHTML=`<div class="flex items-start justify-between gap-3"><div class="min-w-0"><span class="mono text-xs font-bold text-red-400 mr-2">#${it.num}</span><code class="mono text-xs sm:text-sm text-white break-words">${it.scramble}</code></div><div class="flex items-center gap-1.5 shrink-0">${scMode!=='wca'?`<button type="button" class="sc-row-rev px-2 py-1 rounded-lg text-[11px] font-semibold bg-[#121217] text-zinc-300 border border-zinc-800">${show?'Ocultar':'👁'}</button>`:''}<button type="button" class="sc-row-cp px-2 py-1 rounded-lg text-[11px] font-semibold bg-[#121217] text-red-400 border border-zinc-800">Copiar</button></div></div>${show?`<div class="text-xs bg-[#0A0A0D] border border-zinc-800 rounded-lg px-3 py-2 flex flex-wrap items-center justify-between gap-2"><div><span class="font-bold text-red-400">${it.answer}</span>${it.solution?`<span class="mono text-zinc-300 ml-2">→ ${it.solution}</span>`:''}</div>${it.algId?'<button type="button" class="sc-row-3d text-[11px] font-semibold text-zinc-200 hover:text-red-400">Ver 3D →</button>':''}</div>`:''}`;
-    const rb=row.querySelector('.sc-row-rev'); if(rb) rb.addEventListener('click',()=>{scGenerated[idx].revealed=!scGenerated[idx].revealed;renderScramblesList();});
-    row.querySelector('.sc-row-cp').addEventListener('click',e=>{const b=e.currentTarget;navigator.clipboard?.writeText(it.scramble);b.textContent='✓';setTimeout(()=>b.textContent='Copiar',1000);});
-    const ob=row.querySelector('.sc-row-3d'); if(ob) ob.addEventListener('click',()=>openAlgInVisualizer(it.algId));
-    list.appendChild(row);
-  });
-}
 
-// Timer (csTimer + csTimer+)
+// Timer
 const TM_STORAGE_KEY='cubecoach_cstimer_v1';
 let tmInitialized=false, tmData={activeSession:'3x3 Geral',sessions:{'3x3 Geral':[]}};
 try{const r=JSON.parse(localStorage.getItem(TM_STORAGE_KEY)||'null');if(r&&r.sessions&&Object.keys(r.sessions).length)tmData=r;}catch(e){}
@@ -3312,7 +2818,7 @@ function renderTimerStatsAndList(){
   document.getElementById('tm-last-actions').classList.remove('hidden'); le.innerHTML='';
   [...list].reverse().forEach((s,ri)=>{
     const idx=list.length-1-ri,row=document.createElement('div');row.className='py-2 flex items-center justify-between gap-2';
-    row.innerHTML=`<div class="flex items-center gap-2 min-w-0"><span class="mono text-zinc-500 w-7">#${idx+1}</span><span class="mono font-bold ${s.penalty==='DNF'?'text-red-500':(s.penalty==='+2'?'text-red-400':'text-white')}">${fmtSolveObj(s)}</span></div><div class="flex items-center gap-1"><button type="button" class="tm-p2 px-1.5 py-0.5 rounded text-[10px] font-semibold ${s.penalty==='+2'?'bg-red-600 text-white':'bg-[#121217] text-zinc-400'}">+2</button><button type="button" class="tm-dnf px-1.5 py-0.5 rounded text-[10px] font-semibold ${s.penalty==='DNF'?'bg-red-600 text-white':'bg-[#121217] text-zinc-400'}">DNF</button><button type="button" class="tm-del px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#121217] text-zinc-500 hover:text-red-400">✕</button></div>`;
+    row.innerHTML=`<div class="flex items-center gap-2 min-w-0"><span class="mono text-zinc-500 w-7">#${idx+1}</span><span class="mono font-bold ${s.penalty==='DNF'?'text-red-500':(s.penalty==='+2'?'text-red-400':'text-white')}">${fmtSolveObj(s)}</span></div><div class="flex items-center gap-1"><button type="button" class="tm-p2 px-1.5 py-0.5 rounded text-xs font-semibold ${s.penalty==='+2'?'bg-red-600 text-white':'bg-[#121217] text-zinc-400'}">+2</button><button type="button" class="tm-dnf px-1.5 py-0.5 rounded text-xs font-semibold ${s.penalty==='DNF'?'bg-red-600 text-white':'bg-[#121217] text-zinc-400'}">DNF</button><button type="button" class="tm-del px-1.5 py-0.5 rounded text-xs font-semibold bg-[#121217] text-zinc-500 hover:text-red-400">✕</button></div>`;
     row.querySelector('.tm-p2').addEventListener('click',()=>{list[idx].penalty=list[idx].penalty==='+2'?'OK':'+2';saveTmData();renderTimerStatsAndList();});
     row.querySelector('.tm-dnf').addEventListener('click',()=>{list[idx].penalty=list[idx].penalty==='DNF'?'OK':'DNF';saveTmData();renderTimerStatsAndList();});
     row.querySelector('.tm-del').addEventListener('click',()=>{list.splice(idx,1);saveTmData();renderTimerStatsAndList();renderTimerSessions();});
@@ -3375,20 +2881,19 @@ function switchView(viewName) {
   stopPlayback();
   activeView = viewName;
 
-  const views = { animator:'flex', academy:'flex', timer:'grid', guide:'flex', assoc:'flex', trainer:'grid', scrambles:'grid', stats:'flex', diag:'grid' };
+  const views = { timer:'grid', animator:'flex', guide:'flex', assoc:'flex', trainer:'grid', stats:'flex' };
   Object.entries(views).forEach(([vn, disp]) => {
     const el = document.getElementById('view-' + vn);
     if (!el) return;
     el.classList.toggle('hidden', vn !== viewName);
     el.classList.toggle(disp, vn === viewName);
   });
-  document.getElementById('animator-cam-controls').classList.toggle('hidden', viewName !== 'animator');
 
   document.querySelectorAll('.nav-view-btn').forEach(btn => {
     const active = btn.getAttribute('data-view') === viewName;
     btn.className = active
-      ? 'nav-view-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-600 text-white red-glow transition'
-      : 'nav-view-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition';
+      ? 'nav-view-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-red-600 text-white red-glow transition'
+      : 'nav-view-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-zinc-400 hover:text-white transition';
   });
 
   if (viewName === 'animator') {
@@ -3407,9 +2912,7 @@ function switchView(viewName) {
     handsGroup.visible = false;
     if (viewName === 'guide') renderRecognitionGuide();
     else if (viewName === 'assoc') renderAssocView();
-    else if (viewName === 'scrambles') { renderScramblePicker(); if (!scGenerated.length) generateScrambles(); }
     else if (viewName === 'stats') renderStatsView();
-    else if (viewName === 'diag') renderDiagNet();
     else if (viewName === 'timer') initTimerViewIfNeeded();
   }
 }
@@ -3425,206 +2928,14 @@ function saveEscapeKnown() {
   try { localStorage.setItem(ESCAPE_KNOWN_KEY, JSON.stringify([...escapeKnownSet])); } catch (e) {}
 }
 
-const ER_GROUPS = [
-  { key: 'cruz', label: 'OLL Cruz (3)', ids: ['dot', 'i-shape', 'l-shape'] },
-  { key: 'ocll', label: 'OLL Cantos / OCLL (7)', ids: ['sune', 'antisune', 'h-oll', 'pi', 't-oll', 'u-oll', 'l-oll'] },
-  { key: 'pllc', label: 'PLL Cantos (2)', ids: ['jb', 'y-perm'] },
-  { key: 'plle', label: 'PLL Edges (4)', ids: ['ua-m', 'ub-m', 'h-pll', 'z-pll'] }
-];
 
-const ER_TRANSITIONS = {
-  cruz: {
-    'dot': {
-      'i-shape': [{ pre: '', to: 'l-shape' }],
-      'l-shape': [{ pre: '', to: 'i-shape' }]
-    },
-    'i-shape': { 'l-shape': [{ pre: '', to: 'dot' }] },
-    'l-shape': { 'i-shape': [{ pre: '', to: 'dot' }] }
-  },
-  ocll: {"sune":{"sune":[{"pre":"","to":"SOLVED"},{"pre":"U","to":"u-oll"},{"pre":"U2","to":"l-oll"},{"pre":"U'","to":"t-oll"}],"antisune":[{"pre":"","to":"h-oll"},{"pre":"U","to":"pi"},{"pre":"U2","to":"antisune"}],"h-oll":[{"pre":"","to":"antisune"},{"pre":"U","to":"l-oll"}],"pi":[{"pre":"","to":"antisune"},{"pre":"U","to":"u-oll"},{"pre":"U2","to":"t-oll"}],"t-oll":[{"pre":"U","to":"h-oll"},{"pre":"U2","to":"t-oll"},{"pre":"U'","to":"u-oll"}],"u-oll":[{"pre":"U","to":"t-oll"},{"pre":"U2","to":"u-oll"},{"pre":"U'","to":"h-oll"}],"l-oll":[{"pre":"U","to":"l-oll"},{"pre":"U2","to":"pi"},{"pre":"U'","to":"t-oll"}]},"antisune":{"sune":[{"pre":"","to":"h-oll"},{"pre":"U","to":"pi"},{"pre":"U2","to":"sune"}],"antisune":[{"pre":"","to":"SOLVED"},{"pre":"U","to":"t-oll"},{"pre":"U2","to":"l-oll"},{"pre":"U'","to":"u-oll"}],"h-oll":[{"pre":"","to":"l-oll"},{"pre":"U","to":"sune"}],"pi":[{"pre":"","to":"sune"},{"pre":"U","to":"t-oll"},{"pre":"U2","to":"u-oll"}],"t-oll":[{"pre":"","to":"t-oll"},{"pre":"U","to":"u-oll"},{"pre":"U2","to":"h-oll"}],"u-oll":[{"pre":"","to":"u-oll"},{"pre":"U2","to":"h-oll"},{"pre":"U'","to":"t-oll"}],"l-oll":[{"pre":"U","to":"l-oll"},{"pre":"U2","to":"pi"},{"pre":"U'","to":"t-oll"}]},"h-oll":{"sune":[{"pre":"","to":"sune"},{"pre":"U","to":"l-oll"}],"antisune":[{"pre":"","to":"l-oll"},{"pre":"U","to":"antisune"}],"h-oll":[{"pre":"","to":"SOLVED"}],"pi":[{"pre":"","to":"t-oll"},{"pre":"U","to":"u-oll"}],"t-oll":[{"pre":"","to":"pi"},{"pre":"U","to":"l-oll"}],"u-oll":[{"pre":"","to":"pi"},{"pre":"U","to":"l-oll"}],"l-oll":[{"pre":"","to":"antisune"},{"pre":"U","to":"sune"}]},"pi":{"sune":[{"pre":"","to":"sune"},{"pre":"U2","to":"u-oll"},{"pre":"U'","to":"t-oll"}],"antisune":[{"pre":"","to":"antisune"},{"pre":"U2","to":"t-oll"},{"pre":"U'","to":"u-oll"}],"h-oll":[{"pre":"","to":"u-oll"},{"pre":"U","to":"t-oll"}],"pi":[{"pre":"","to":"SOLVED"},{"pre":"U","to":"l-oll"}],"t-oll":[{"pre":"U","to":"antisune"},{"pre":"U2","to":"l-oll"},{"pre":"U'","to":"sune"}],"u-oll":[{"pre":"","to":"antisune"},{"pre":"U2","to":"sune"},{"pre":"U'","to":"l-oll"}],"l-oll":[{"pre":"U","to":"h-oll"},{"pre":"U2","to":"u-oll"},{"pre":"U'","to":"t-oll"}]},"t-oll":{"sune":[{"pre":"","to":"antisune"},{"pre":"U","to":"l-oll"},{"pre":"U'","to":"pi"}],"antisune":[{"pre":"","to":"l-oll"},{"pre":"U","to":"sune"},{"pre":"U2","to":"pi"}],"h-oll":[{"pre":"","to":"pi"},{"pre":"U","to":"u-oll"}],"pi":[{"pre":"","to":"h-oll"},{"pre":"U","to":"antisune"},{"pre":"U'","to":"sune"}],"t-oll":[{"pre":"","to":"SOLVED"},{"pre":"U","to":"sune"},{"pre":"U2","to":"pi"},{"pre":"U'","to":"antisune"}],"u-oll":[{"pre":"U","to":"pi"},{"pre":"U2","to":"u-oll"},{"pre":"U'","to":"l-oll"}],"l-oll":[{"pre":"","to":"l-oll"},{"pre":"U","to":"u-oll"},{"pre":"U2","to":"sune"},{"pre":"U'","to":"antisune"}]},"u-oll":{"sune":[{"pre":"","to":"antisune"},{"pre":"U","to":"pi"},{"pre":"U'","to":"l-oll"}],"antisune":[{"pre":"","to":"l-oll"},{"pre":"U2","to":"pi"},{"pre":"U'","to":"sune"}],"h-oll":[{"pre":"","to":"pi"},{"pre":"U","to":"t-oll"}],"pi":[{"pre":"","to":"sune"},{"pre":"U2","to":"antisune"},{"pre":"U'","to":"h-oll"}],"t-oll":[{"pre":"U","to":"l-oll"},{"pre":"U2","to":"t-oll"},{"pre":"U'","to":"pi"}],"u-oll":[{"pre":"","to":"SOLVED"},{"pre":"U","to":"antisune"},{"pre":"U2","to":"pi"},{"pre":"U'","to":"sune"}],"l-oll":[{"pre":"U","to":"antisune"},{"pre":"U2","to":"sune"},{"pre":"U'","to":"l-oll"}]},"l-oll":{"sune":[{"pre":"","to":"antisune"},{"pre":"U","to":"u-oll"},{"pre":"U2","to":"h-oll"},{"pre":"U'","to":"t-oll"}],"antisune":[{"pre":"","to":"sune"},{"pre":"U","to":"t-oll"},{"pre":"U2","to":"h-oll"},{"pre":"U'","to":"u-oll"}],"h-oll":[{"pre":"","to":"sune"},{"pre":"U","to":"antisune"}],"pi":[{"pre":"","to":"pi"}],"t-oll":[{"pre":"","to":"t-oll"},{"pre":"U","to":"sune"},{"pre":"U2","to":"antisune"},{"pre":"U'","to":"u-oll"}],"u-oll":[{"pre":"","to":"u-oll"},{"pre":"U","to":"t-oll"},{"pre":"U2","to":"antisune"},{"pre":"U'","to":"sune"}],"l-oll":[{"pre":"","to":"SOLVED"},{"pre":"U","to":"h-oll"},{"pre":"U2","to":"u-oll"},{"pre":"U'","to":"pi"}]}},
-  pllc: {
-    'y-perm': { 'jb': [{ pre: '', to: 'jb' }] }
-  },
-  plle: {
-    'ua-m': {
-      'ub-m': [{ pre: '', to: 'ub-m' }],
-      'z-pll': [{ pre: '', to: 'ub-m' }, { pre: 'U', to: 'ua-m' }]
-    },
-    'ub-m': {
-      'ua-m': [{ pre: '', to: 'ua-m' }],
-      'z-pll': [{ pre: '', to: 'ua-m' }, { pre: 'U', to: 'ub-m' }]
-    },
-    'h-pll': {
-      'ua-m': [{ pre: "U'", to: 'ua-m' }],
-      'ub-m': [{ pre: 'U', to: 'ub-m' }],
-      'z-pll': [{ pre: 'U', to: 'z-pll' }]
-    },
-    'z-pll': {
-      'ua-m': [{ pre: 'U', to: 'ua-m' }, { pre: 'U2', to: 'ub-m' }],
-      'ub-m': [{ pre: '', to: 'ub-m' }, { pre: 'U', to: 'ua-m' }],
-      'h-pll': [{ pre: 'U', to: 'h-pll' }]
-    }
-  }
-};
-
-function getAlgShortName(id) {
-  const a = ALGORITHMS.find(x => x.id === id);
-  return a ? a.name.replace(' (Adjacentes)', '').replace(' (Diagonal)', '') : id;
-}
-
-function findEscapeRoutesForCase(groupKey, caseId, knownIdsInGroup) {
-  const trans = ER_TRANSITIONS[groupKey]?.[caseId] || {};
-  const directOptions = [];
-  for (const k of knownIdsInGroup) {
-    const edges = trans[k] || [];
-    for (const e of edges) {
-      if (e.to === 'SOLVED') directOptions.push({ steps: 1, pre: e.pre, k1: k, to: 'SOLVED' });
-      else if (knownIdsInGroup.includes(e.to)) directOptions.push({ steps: 2, pre: e.pre, k1: k, to: e.to });
-    }
-  }
-  directOptions.sort((a, b) => a.steps - b.steps || (a.pre ? 1 : 0) - (b.pre ? 1 : 0));
-  if (directOptions.length > 0) return directOptions.slice(0, 3);
-
-  for (const k of knownIdsInGroup) {
-    const edges = trans[k] || [];
-    for (const e of edges) {
-      const nextTrans = ER_TRANSITIONS[groupKey]?.[e.to] || {};
-      for (const k2 of knownIdsInGroup) {
-        const hit = (nextTrans[k2] || []).find(ne => knownIdsInGroup.includes(ne.to) || ne.to === 'SOLVED');
-        if (hit) return [{ steps: 3, pre: e.pre, k1: k, mid: e.to, pre2: hit.pre, k2, to: hit.to }];
-      }
-    }
-  }
-  return [];
-}
-
-function renderEscapeRef() {
-  const selEl = document.getElementById('er-known-selector');
-  const outEl = document.getElementById('er-routes-container');
-  const badgeEl = document.getElementById('er-summary-badge');
-  if (!selEl || !outEl) return;
-
-  selEl.innerHTML = '';
-  let totalKnown = 0;
-  ER_GROUPS.forEach(g => {
-    const box = document.createElement('div');
-    box.className = 'rounded-xl bg-black border border-zinc-800 p-3 flex flex-col gap-2';
-    box.innerHTML = `<div class="text-[11px] font-semibold text-zinc-400">${g.label}</div><div class="flex flex-wrap gap-1.5"></div>`;
-    const wrap = box.querySelector('div:last-child');
-    g.ids.forEach(id => {
-      const active = escapeKnownSet.has(id);
-      if (active) totalKnown++;
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = active
-        ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-red-600 text-white border border-red-500 transition'
-        : 'px-2.5 py-1 rounded-lg text-xs font-medium bg-[#121217] text-zinc-400 border border-zinc-800 hover:text-zinc-200 transition';
-      btn.textContent = getAlgShortName(id);
-      btn.addEventListener('click', () => {
-        if (escapeKnownSet.has(id)) escapeKnownSet.delete(id);
-        else escapeKnownSet.add(id);
-        saveEscapeKnown();
-        renderEscapeRef();
-      });
-      wrap.appendChild(btn);
-    });
-    selEl.appendChild(box);
-  });
-
-  badgeEl.textContent = `${totalKnown}/16 conhecidos · ${16 - totalKnown} por rota`;
-  outEl.innerHTML = '';
-
-  ER_GROUPS.forEach(g => {
-    const knownInGroup = g.ids.filter(id => escapeKnownSet.has(id));
-    const unknownInGroup = g.ids.filter(id => !escapeKnownSet.has(id));
-    const card = document.createElement('div');
-    card.className = 'rounded-xl bg-black border border-zinc-800 overflow-hidden';
-
-    if (unknownInGroup.length === 0) {
-      card.innerHTML = `<div class="px-4 py-3 flex items-center justify-between"><span class="text-xs font-bold text-white">${g.label}</span><span class="text-xs text-green-400 font-semibold">Todos os casos deste grupo já estão marcados como conhecidos</span></div>`;
-      outEl.appendChild(card);
-      return;
-    }
-
-    let rowsHtml = '';
-    unknownInGroup.forEach(cid => {
-      const routes = findEscapeRoutesForCase(g.key, cid, knownInGroup);
-      let routeHtml = '';
-      if (knownInGroup.length === 0) {
-        routeHtml = '<span class="text-xs text-zinc-500">Marque pelo menos 1 algoritmo deste grupo acima para gerar rotas.</span>';
-      } else if (routes.length === 0) {
-        routeHtml = '<span class="text-xs text-zinc-500">Sem rota direta com os algoritmos marcados neste grupo.</span>';
-      } else {
-        routeHtml = routes.map(r => {
-          const preTag = r.pre ? `<span class="mono px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-200">${r.pre}</span> + ` : '';
-          if (r.steps === 1) {
-            return `<div class="flex flex-wrap items-center gap-1.5 text-xs"><span class="px-1.5 py-0.5 rounded bg-green-500/15 text-green-400 font-semibold">1 passo</span> ${preTag}<strong class="text-white">${getAlgShortName(r.k1)}</strong> → <span class="text-green-400 font-semibold">Resolvido</span></div>`;
-          }
-          if (r.steps === 2) {
-            return `<div class="flex flex-wrap items-center gap-1.5 text-xs"><span class="px-1.5 py-0.5 rounded bg-red-500/15 text-red-400 font-semibold">2 passos</span> ${preTag}<strong class="text-white">${getAlgShortName(r.k1)}</strong> → cai em <strong class="text-red-400">${getAlgShortName(r.to)}</strong></div>`;
-          }
-          const pre2Tag = r.pre2 ? `<span class="mono px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-200">${r.pre2}</span> + ` : '';
-          return `<div class="flex flex-wrap items-center gap-1.5 text-xs"><span class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 font-semibold">3 passos</span> ${preTag}<strong class="text-white">${getAlgShortName(r.k1)}</strong> → ${getAlgShortName(r.mid)} → ${pre2Tag}<strong class="text-white">${getAlgShortName(r.k2)}</strong> → <strong class="text-red-400">${getAlgShortName(r.to)}</strong></div>`;
-        }).join('');
-      }
-      rowsHtml += `
-        <tr class="border-t border-zinc-800/80">
-          <td class="py-3 px-4 font-semibold text-white whitespace-nowrap align-top">${getAlgShortName(cid)}</td>
-          <td class="py-3 px-4 space-y-1.5">${routeHtml}</td>
-          <td class="py-3 px-4 text-right align-top"><button type="button" data-openalg="${cid}" class="er-open-alg px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#121217] hover:bg-red-600 text-red-400 hover:text-white border border-zinc-700 transition">Ver 3D →</button></td>
-        </tr>`;
-    });
-
-    card.innerHTML = `
-      <div class="bg-[#050507] px-4 py-2.5 border-b border-zinc-800 flex items-center justify-between">
-        <span class="text-xs font-bold text-white">${g.label}</span>
-        <span class="text-[11px] text-zinc-400">${unknownInGroup.length} restante(s)</span>
-      </div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-left text-xs sm:text-sm border-collapse">
-          <tbody class="text-zinc-300">${rowsHtml}</tbody>
-        </table>
-      </div>`;
-    card.querySelectorAll('.er-open-alg').forEach(b => b.addEventListener('click', () => openAlgInVisualizer(b.getAttribute('data-openalg'))));
-    outEl.appendChild(card);
-  });
-}
-
-document.getElementById('btn-er-sync-learned').addEventListener('click', () => {
-  const validIds = new Set(ER_GROUPS.flatMap(g => g.ids));
-  escapeKnownSet = new Set([...learnedIds].filter(id => validIds.has(id)));
-  saveEscapeKnown();
-  renderEscapeRef();
-});
-document.getElementById('btn-er-preset-basic').addEventListener('click', () => {
-  escapeKnownSet = new Set(['i-shape', 'l-shape', 'sune', 'antisune', 't-oll', 'jb', 'ua-m']);
-  saveEscapeKnown();
-  renderEscapeRef();
-});
-document.getElementById('btn-er-clear').addEventListener('click', () => {
-  escapeKnownSet = new Set();
-  saveEscapeKnown();
-  renderEscapeRef();
-});
-renderEscapeRef();
-
-document.querySelectorAll('.ac-tab-btn').forEach(b => b.addEventListener('click', () => {
-  const t = b.getAttribute('data-ac');
-  document.querySelectorAll('.ac-tab-btn').forEach(x => x.className = x.getAttribute('data-ac')===t ? 'ac-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-red-600 text-white red-glow transition' : 'ac-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 transition');
-  ['oll-pll', 'escape-ref', 'f2l-guide'].forEach(k => {
-    const el = document.getElementById('ac-panel-' + k);
-    el.classList.toggle('hidden', t !== k);
-    el.classList.toggle('flex', t === k);
-  });
-  if (t === 'escape-ref') renderEscapeRef();
-}));
 document.querySelectorAll('.ac-open-alg').forEach(b => b.addEventListener('click', () => openAlgInVisualizer(b.getAttribute('data-openalg'))));
 
 // Visualizer listeners
 document.querySelectorAll('.cat-btn').forEach(btn => btn.addEventListener('click', () => {
   currentCat = btn.getAttribute('data-cat'); currentGroup = 'Todos'; searchTerm = '';
   const se = document.getElementById('alg-search'); if (se) se.value = '';
-  document.querySelectorAll('.cat-btn').forEach(b => b.className = b.getAttribute('data-cat')===currentCat ? 'cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-red-600 text-white red-glow transition' : 'cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 transition');
+  document.querySelectorAll('.cat-btn').forEach(b => b.className = b.getAttribute('data-cat')===currentCat ? 'cat-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-red-600 text-white red-glow transition' : 'cat-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 transition');
   const first = pickFirstInQueue(currentCat);
   if (first) { currentAlg = first; currentAltIdx = 0; }
   renderGroupPills(); renderAlgButtons(); setupCubeAtStep(0);
@@ -3672,9 +2983,7 @@ function applyCamZoomPct(pct) {
   if (lb) lb.textContent = z + '%';
   updateCamera();
 }
-document.getElementById('btn-cam-default').addEventListener('click', () => { camTheta = 0.62; camPhi = 0.92; updateCamera(); });
-document.getElementById('btn-cam-top').addEventListener('click', () => { camTheta = 0.0; camPhi = 0.28; updateCamera(); });
-document.getElementById('btn-cam-front').addEventListener('click', () => { camTheta = 0.25; camPhi = 1.22; updateCamera(); });
+
 document.getElementById('hand-opacity-slider').addEventListener('input', e => {
   const v = (parseFloat(e.target.value) || 50) / 100;
   applyHandOpacity(v);
@@ -3693,7 +3002,7 @@ document.getElementById('st-tm-session-select').addEventListener('change', e => 
 // Recognition Guide tabs
 document.querySelectorAll('.guide-cat-btn').forEach(b => b.addEventListener('click', () => {
   guideCat = b.getAttribute('data-gcat');
-  document.querySelectorAll('.guide-cat-btn').forEach(x => x.className = x.getAttribute('data-gcat')===guideCat ? 'guide-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-red-600 text-white red-glow transition' : 'guide-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 transition');
+  document.querySelectorAll('.guide-cat-btn').forEach(x => x.className = x.getAttribute('data-gcat')===guideCat ? 'guide-cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-red-600 text-white red-glow transition' : 'guide-cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 transition');
   renderRecognitionGuide();
 }));
 
@@ -3706,7 +3015,7 @@ document.getElementById('btn-f2l-orient').addEventListener('click', () => {
   trF2LWhiteTop = !trF2LWhiteTop;
   const b = document.getElementById('btn-f2l-orient');
   b.textContent = trF2LWhiteTop ? '⬜ Branco em cima' : '🟨 Amarelo em cima';
-  b.className = trF2LWhiteTop ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-zinc-100 text-zinc-950 border border-zinc-300 transition' : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-yellow-400 text-zinc-950 border border-yellow-300 transition';
+  b.className = trF2LWhiteTop ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-zinc-100 text-zinc-950 border border-zinc-300 transition' : 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-yellow-400 text-zinc-950 border border-yellow-300 transition';
   renderTrainerOptions(); if (trRunning) drawNextTrainerCase();
 });
 document.getElementById('btn-f2l-all').addEventListener('click', () => { trF2LSelectedIds = new Set(F2L_POOL.map(c=>c.id)); updateTrainerPoolButtons(); });
@@ -3739,24 +3048,6 @@ document.getElementById('btn-tr-start').addEventListener('click', startTrainerSe
 document.getElementById('btn-tr-peek').addEventListener('click', () => { camTheta += Math.PI; updateCamera(); });
 document.getElementById('btn-tr-goto-stats').addEventListener('click', () => switchView('stats'));
 
-// Scrambles listeners
-document.querySelectorAll('.sc-mode-btn').forEach(b => b.addEventListener('click', () => {
-  scMode = b.getAttribute('data-scmode');
-  document.querySelectorAll('.sc-mode-btn').forEach(x => x.className = x.getAttribute('data-scmode')===scMode ? 'sc-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-red-600 text-white transition' : 'sc-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 transition');
-  renderScramblePicker(); generateScrambles();
-}));
-document.querySelectorAll('.sc-qty-btn').forEach(b => b.addEventListener('click', () => {
-  scQty = parseInt(b.getAttribute('data-scqty'), 10);
-  document.querySelectorAll('.sc-qty-btn').forEach(x => x.className = parseInt(x.getAttribute('data-scqty'),10)===scQty ? 'sc-qty-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-red-600 text-white transition' : 'sc-qty-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 transition');
-}));
-document.getElementById('btn-sc-sel-all').addEventListener('click', () => { scSelectedByMode[scMode] = new Set(getScramblePoolForMode(scMode).map(a=>a.id)); renderScramblePicker(); });
-document.getElementById('btn-sc-sel-unlearned').addEventListener('click', () => { const u = getScramblePoolForMode(scMode).filter(a=>!learnedIds.has(a.id)).map(a=>a.id); scSelectedByMode[scMode] = new Set(u.length?u:getScramblePoolForMode(scMode).map(a=>a.id)); renderScramblePicker(); });
-document.getElementById('btn-sc-sel-none').addEventListener('click', () => { scSelectedByMode[scMode] = new Set(); renderScramblePicker(); });
-document.getElementById('btn-sc-auf').addEventListener('click', () => { scRandomAuf=!scRandomAuf; const b=document.getElementById('btn-sc-auf'); b.textContent=scRandomAuf?'AUF aleatório: ON':'AUF aleatório: OFF'; });
-document.getElementById('btn-sc-blind').addEventListener('click', () => { scBlindMode=!scBlindMode; const b=document.getElementById('btn-sc-blind'); b.textContent=scBlindMode?'Ocultar caso: ON':'Ocultar caso: OFF'; });
-document.getElementById('btn-sc-generate').addEventListener('click', generateScrambles);
-document.getElementById('btn-sc-reveal-all').addEventListener('click', () => { scRevealAll=!scRevealAll; document.getElementById('btn-sc-reveal-all').textContent=scRevealAll?'Ocultar gabarito':'👁 Revelar gabarito'; renderScramblesList(); });
-document.getElementById('btn-sc-copy-all').addEventListener('click', () => { navigator.clipboard?.writeText(scGenerated.map(x=>`${x.num}. ${x.scramble}`).join('\n')); });
 
 // Timer listeners
 document.getElementById('tm-scramble-type').addEventListener('change', generateTimerScramble);
@@ -3777,7 +3068,7 @@ document.getElementById('btn-tm-last-del').addEventListener('click', ()=>{const 
 document.getElementById('btn-tm-export').addEventListener('click', ()=>{
   const arr=tmData.sessions[tmData.activeSession]||[], lines=['No.;Time;Comment;Scramble;Date;P.1'];
   arr.forEach((s,i)=>{const t=fmtSolveObj(s),d=new Date(s.ts).toISOString().replace('T',' ').slice(0,19);lines.push(`${i+1};${t};;${s.scramble};${d};${t}`);});
-  const u=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv;charset=utf-8;'})),a=document.createElement('a');a.href=u;a.download=`csTimer_${tmData.activeSession}.csv`;a.click();
+  const u=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv;charset=utf-8;'})),a=document.createElement('a');a.href=u;a.download=`cfop_coach_${tmData.activeSession}.csv`;a.click();
 });
 document.getElementById('btn-tm-clear').addEventListener('click', ()=>{tmData.sessions[tmData.activeSession]=[];saveTmData();renderTimerSessions();renderTimerStatsAndList();document.getElementById('tm-display').textContent='0.00';});
 const tmPad=document.getElementById('tm-touch-pad');
@@ -3785,15 +3076,7 @@ tmPad.addEventListener('touchstart', e => { if(e.target.tagName!=='BUTTON'&&e.ta
 tmPad.addEventListener('touchend', e => { if(e.target.tagName!=='BUTTON'&&e.target.tagName!=='INPUT')releaseHold(); });
 
 // Stats, Profile, Backup & Diagnóstico listeners
-document.getElementById('btn-profile-pill').addEventListener('click', () => switchView('stats'));
-document.getElementById('btn-save-profile-name').addEventListener('click', () => { setProfileName(document.getElementById('profile-name-input').value.trim()); updateProfileUI(); });
-document.getElementById('btn-toggle-guest').addEventListener('click', () => { if(!isGuestMode){isGuestMode=true;renderStatsView();}else document.getElementById('btn-unlock-profile').click(); });
-document.getElementById('btn-pin-action').addEventListener('click', () => { const i=document.getElementById('pin-input'),v=i.value.trim(); if(v.length===4&&/^\d{4}$/.test(v)){setSavedPin(v);i.value='';updateProfileUI();} });
-document.getElementById('btn-unlock-profile').addEventListener('click', () => {
-  const sp=getSavedPin(), err=document.getElementById('unlock-error');
-  if(!sp||document.getElementById('unlock-pin-input').value.trim()===sp){isGuestMode=false;err.classList.add('hidden');renderStatsView();}
-  else err.classList.remove('hidden');
-});
+
 document.getElementById('btn-backup-export').addEventListener('click', () => {
   const p={version:1,exportedAt:new Date().toISOString(),profileName:getProfileName(),pin:getSavedPin(),stats:loadStats(),learned:[...learnedIds],notes:loadAlgNotes(),assocPinned:[...assocPinnedSet],customTriggers:loadCustomTriggers(),customGroups:loadCustomAlgGroups(),customAlts:loadCustomAlts(),altPrefs:loadAltPrefs(),pool:{recon:[...trSelectedIds],escape:[...trEscapeSelectedIds]},timer:tmData};
   const u=URL.createObjectURL(new Blob([JSON.stringify(p,null,2)],{type:'application/json'})),a=document.createElement('a');
@@ -3896,10 +3179,7 @@ document.getElementById('btn-export-csv').addEventListener('click',()=>{const l=
 document.getElementById('btn-clear-stats').addEventListener('click',()=>{const b=document.getElementById('btn-clear-stats');if(!clearConfirmPending){clearConfirmPending=true;b.textContent='Confirmar?';setTimeout(()=>{clearConfirmPending=false;b.textContent='Limpar';},3000);return;}clearConfirmPending=false;b.textContent='Limpar';saveStats({records:[]});renderStatsView();});
 
 document.querySelectorAll('.diag-color-btn').forEach(b=>b.addEventListener('click',()=>{diagActiveColor=b.getAttribute('data-color');document.querySelectorAll('.diag-color-btn').forEach(x=>{const a=x.getAttribute('data-color')===diagActiveColor;x.classList.toggle('border-2',a);x.classList.toggle('border-white',a);});}));
-document.getElementById('btn-diag-reset').addEventListener('click',()=>{diagState=makeSolved54();renderDiagNet();document.getElementById('diag-result').innerHTML='<p class="text-xs text-zinc-400">Cubo resetado.</p>';});
-document.getElementById('btn-diag-analyze').addEventListener('click',analyzeDiagCube);
-document.getElementById('btn-diag-copy').addEventListener('click',()=>{navigator.clipboard?.writeText(`U:${diagState.slice(0,9).join('')} R:${diagState.slice(9,18).join('')} F:${diagState.slice(18,27).join('')} D:${diagState.slice(27,36).join('')} L:${diagState.slice(36,45).join('')} B:${diagState.slice(45,54).join('')}`);});
-document.querySelectorAll('.diag-preset-btn').forEach(b=>b.addEventListener('click',()=>{const p=MISTAKE_PATTERNS.find(x=>x.id===b.getAttribute('data-errpreset'));if(p){diagState=applySeq54(applySeq54(makeSolved54(),p.setup),p.wrong);renderDiagNet();analyzeDiagCube();}}));
+
 
 // Global Keyboard + Mouse Orbit
 window.addEventListener('keydown', e => {
@@ -4326,7 +3606,7 @@ function makeDynamicCaseSvg(alg) {
   if (alg.cat === '2look-oll' || alg.cat === 'full-oll') {
     const uMask = st.slice(0, 9).map(c => c === 'Y' ? 'Y' : '.').join('');
     const fMask = st.slice(18, 21).map(c => c === 'Y' ? 'Y' : '.').join('');
-    const rMask = [st[11], st[10], st[9]].map(c => c === 'Y' ? 'Y' : '.').join('');
+    const rMask = [st[9], st[10], st[11]].map(c => c === 'Y' ? 'Y' : '.').join('');
     const bMask = [st[45], st[46], st[47]].map(c => c === 'Y' ? 'Y' : '.').join('');
     const lMask = [st[36], st[37], st[38]].map(c => c === 'Y' ? 'Y' : '.').join('');
     return makeOllMiniSvg(uMask, fMask, rMask, bMask, lMask);
@@ -4391,31 +3671,35 @@ function renderAssocView() {
     if (savedPref >= allAlts.length) savedPref = 0;
     const activeMoves = allAlts[savedPref]?.moves || a.moves;
     const altSelHtml = allAlts.length > 1
-      ? `<select class="assoc-alt-sel bg-[#121217] border border-zinc-800 text-zinc-300 text-[10px] rounded px-1.5 py-0.5 max-w-[110px] focus:outline-none focus:border-red-500">${allAlts.map((al, i) => `<option value="${i}" ${i === savedPref ? 'selected' : ''}>${al.isCustom ? '★ ' + al.label : al.label}</option>`).join('')}</select>`
+      ? `<select class="assoc-alt-sel bg-[#121217] border border-zinc-800 text-zinc-200 text-xs rounded-lg px-2 py-1 max-w-[140px] focus:outline-none focus:border-red-500">${allAlts.map((al, i) => `<option value="${i}" ${i === savedPref ? 'selected' : ''}>${al.isCustom ? '★ ' + al.label : al.label}</option>`).join('')}</select>`
       : '';
     const card = document.createElement('div');
-    card.className = `rounded-xl bg-[#0A0A0D] border ${isLearned ? 'border-zinc-800/60 opacity-70' : 'border-zinc-800'} p-3 flex items-start gap-2.5 hover:border-zinc-700 transition`;
+    card.className = `rounded-2xl bg-[#0A0A0D] border ${isLearned ? 'border-zinc-800/60 opacity-75' : 'border-zinc-800'} p-4 flex flex-col gap-3 hover:border-zinc-700 transition`;
     card.innerHTML = `
-      <div class="shrink-0 pt-0.5 flex flex-col items-center gap-1">
-        <div class="transition-transform duration-150" style="transform: rotate(${deg}deg)">${makeDynamicCaseSvg(a)}</div>
-        ${canAuf ? `<button type="button" class="assoc-card-auf px-1.5 py-0.5 rounded text-[10px] font-semibold mono bg-[#121217] hover:bg-zinc-800 text-zinc-300 border border-zinc-800 transition" title="Girar AUF">↻ ${AUF_LABELS[deg] || '0°'}</button>` : ''}
-      </div>
-      <div class="flex-1 min-w-0 flex flex-col gap-1.5">
-        <div class="flex items-center justify-between gap-1.5">
-          <div class="flex items-center gap-1.5 min-w-0">
-            <span class="font-bold text-white text-xs sm:text-sm truncate">${a.name}</span>
-            <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/30 shrink-0">${a.badge}</span>
-          </div>
-          <div class="flex items-center gap-1 shrink-0">
-            ${altSelHtml}
-            <button type="button" class="assoc-pin-btn px-1.5 py-0.5 rounded-md text-[10px] font-semibold ${assocPinnedSet.has(a.id) ? 'bg-red-600 text-white border border-red-500' : 'bg-[#121217] hover:bg-zinc-800 text-zinc-400 border border-zinc-700'} transition" title="Fixar na aba Selecionados">📌</button>
-            <button type="button" class="assoc-add-alg px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-red-500/15 hover:bg-red-500/25 text-red-400 border border-red-500/30 transition" title="Adicionar algoritmo custom">+ Alg</button>
-            <button type="button" class="assoc-toggle-learned px-2 py-0.5 rounded-md text-[10px] font-semibold ${isLearned ? 'bg-red-500/15 text-red-400 border border-red-500/40' : 'bg-[#121217] hover:bg-zinc-800 text-zinc-300 border border-zinc-700'} transition">${isLearned ? 'Aprendido ✅' : 'Aprendido'}</button>
-            <button type="button" class="assoc-open-3d px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#121217] hover:bg-red-600 text-zinc-300 hover:text-white border border-zinc-700 transition">3D →</button>
-          </div>
+      <div class="flex items-start gap-3.5">
+        <div class="shrink-0 flex flex-col items-center gap-1.5">
+          <div class="transition-transform duration-150" style="transform: rotate(${deg}deg)">${makeDynamicCaseSvg(a)}</div>
+          ${canAuf ? `<button type="button" class="assoc-card-auf px-2 py-0.5 rounded-md text-xs font-semibold mono bg-[#121217] hover:bg-zinc-800 text-zinc-300 border border-zinc-800 transition" title="Girar AUF">↻ ${AUF_LABELS[deg] || '0°'}</button>` : ''}
         </div>
-        <code class="mono text-xs text-red-400 bg-black border border-zinc-800 rounded-lg px-2 py-1 block break-words">${activeMoves.join(' ')}</code>
-        <textarea rows="1" placeholder="Anotação / gatilho visual..." class="assoc-note-input w-full bg-black border border-zinc-800 rounded-lg px-2 py-1 text-xs text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-red-500 resize-y"></textarea>
+        <div class="flex-1 min-w-0 flex flex-col gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-bold text-white text-base sm:text-lg leading-snug">${a.name}</span>
+            <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/30 shrink-0">${a.badge}</span>
+          </div>
+          <code class="mono text-sm sm:text-base text-red-400 bg-black border border-zinc-800 rounded-xl px-3.5 py-2.5 block break-words leading-relaxed">${activeMoves.join(' ')}</code>
+        </div>
+      </div>
+      <textarea rows="2" placeholder="Anotação / gatilho visual..." class="assoc-note-input w-full bg-black border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-red-500 resize-y"></textarea>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-zinc-800/80">
+        <div class="flex flex-wrap items-center gap-1.5">
+          ${altSelHtml}
+          <button type="button" class="assoc-add-alg px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-red-500/15 hover:bg-red-500/25 text-red-400 border border-red-500/30 transition" title="Adicionar algoritmo custom">+ Alg</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" class="assoc-pin-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold ${assocPinnedSet.has(a.id) ? 'bg-red-600 text-white border border-red-500' : 'bg-[#121217] hover:bg-zinc-800 text-zinc-300 border border-zinc-700'} transition" title="Fixar na aba Selecionados">📌</button>
+          <button type="button" class="assoc-toggle-learned px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold ${isLearned ? 'bg-red-500/15 text-red-400 border border-red-500/40' : 'bg-[#121217] hover:bg-zinc-800 text-zinc-300 border border-zinc-700'} transition">${isLearned ? 'Aprendido ✅' : 'Aprendido'}</button>
+          <button type="button" class="assoc-open-3d px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-[#121217] hover:bg-red-600 text-zinc-200 hover:text-white border border-zinc-700 transition">View →</button>
+        </div>
       </div>
     `;
     if (canAuf) {
@@ -4462,8 +3746,8 @@ document.querySelectorAll('.assoc-cat-btn').forEach(b => b.addEventListener('cli
   document.querySelectorAll('.assoc-cat-btn').forEach(x => {
     const on = x.getAttribute('data-acat') === assocCat;
     x.className = on
-      ? 'assoc-cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-red-600 text-white red-glow transition'
-      : 'assoc-cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition';
+      ? 'assoc-cat-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-red-600 text-white red-glow transition'
+      : 'assoc-cat-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition';
   });
   renderAssocView();
 }));
@@ -4472,8 +3756,8 @@ document.querySelectorAll('.assoc-auf-btn').forEach(btn => btn.addEventListener(
   document.querySelectorAll('.assoc-auf-btn').forEach(b => {
     const on = parseInt(b.getAttribute('data-aauf'), 10) === deg;
     b.className = on
-      ? 'assoc-auf-btn px-2 py-1 rounded-lg text-[11px] font-semibold mono bg-red-600 text-white transition'
-      : 'assoc-auf-btn px-2 py-1 rounded-lg text-[11px] font-semibold mono bg-[#121217] text-zinc-300 border border-zinc-800 transition';
+      ? 'assoc-auf-btn px-2 py-1 rounded-lg text-xs font-semibold mono bg-red-600 text-white transition'
+      : 'assoc-auf-btn px-2 py-1 rounded-lg text-xs font-semibold mono bg-[#121217] text-zinc-300 border border-zinc-800 transition';
   });
   const cur = loadGuideAufMap();
   ALGORITHMS.filter(a => {
@@ -4525,8 +3809,8 @@ function renderDrillPoolPills() {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = on
-      ? 'px-2 py-1 rounded-md text-[11px] font-semibold bg-red-600 text-white transition'
-      : 'px-2 py-1 rounded-md text-[11px] font-medium bg-[#121217] text-zinc-400 border border-zinc-800 hover:text-zinc-200 transition';
+      ? 'px-2 py-1 rounded-md text-xs font-semibold bg-red-600 text-white transition'
+      : 'px-2 py-1 rounded-md text-xs font-medium bg-[#121217] text-zinc-400 border border-zinc-800 hover:text-zinc-200 transition';
     btn.textContent = a.name.replace(' (Adjacentes)', '').replace(' (Diagonal)', '');
     btn.addEventListener('click', () => {
       if (drillPoolIds.has(a.id)) drillPoolIds.delete(a.id);
@@ -4758,8 +4042,8 @@ document.getElementById('btn-drill-hint').addEventListener('click', e => {
   drillShowHint = !drillShowHint;
   e.target.textContent = drillShowHint ? 'Visível' : 'Oculto (Cego)';
   e.target.className = drillShowHint
-    ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-red-500/15 text-red-400 border border-red-500/40 transition'
-    : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 transition';
+    ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-red-500/15 text-red-400 border border-red-500/40 transition'
+    : 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 transition';
 });
 document.getElementById('btn-drill-preset-oll').addEventListener('click', () => {
   ALGORITHMS.filter(a => a.cat === '2look-oll').forEach(a => drillPoolIds.add(a.id));
@@ -4827,18 +4111,18 @@ document.getElementById('btn-export-index-html').addEventListener('click', () =>
     const el = clone.querySelector('#' + id);
     if (el) el.innerHTML = '';
   });
-  const views = { animator:'flex', academy:'flex', timer:'grid', guide:'flex', assoc:'flex', trainer:'grid', scrambles:'grid', stats:'flex', diag:'grid' };
+  const views = { timer:'grid', animator:'flex', guide:'flex', assoc:'flex', trainer:'grid', stats:'flex' };
   Object.entries(views).forEach(([vn, disp]) => {
     const el = clone.querySelector('#view-' + vn);
     if (!el) return;
-    el.classList.toggle('hidden', vn !== 'animator');
-    el.classList.toggle(disp, vn === 'animator');
+    el.classList.toggle('hidden', vn !== 'timer');
+    el.classList.toggle(disp, vn === 'timer');
   });
   clone.querySelectorAll('.nav-view-btn').forEach(btn => {
-    const on = btn.getAttribute('data-view') === 'animator';
+    const on = btn.getAttribute('data-view') === 'timer';
     btn.className = on
-      ? 'nav-view-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-600 text-white red-glow transition'
-      : 'nav-view-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition';
+      ? 'nav-view-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-red-600 text-white red-glow transition'
+      : 'nav-view-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-zinc-400 hover:text-white transition';
   });
   const blob = new Blob(['<!DOCTYPE html>\n' + clone.outerHTML], { type: 'text/html;charset=utf-8' });
   const u = URL.createObjectURL(blob);
@@ -4861,7 +4145,7 @@ function renderCustomTriggersList() {
   arr.forEach((ct, idx) => {
     const row = document.createElement('div');
     row.className = 'rounded-xl bg-black border border-zinc-800 px-3 py-2 flex items-center justify-between gap-2';
-    row.innerHTML = `<div class="min-w-0"><div class="text-xs font-bold text-white truncate">${ct.name}</div><div class="mono text-[11px] text-red-400 truncate">${ct.moves}</div></div><button type="button" class="ct-del px-2 py-1 rounded-md text-[11px] font-semibold bg-[#121217] text-zinc-400 hover:text-red-400 border border-zinc-800">Excluir</button>`;
+    row.innerHTML = `<div class="min-w-0"><div class="text-xs font-bold text-white truncate">${ct.name}</div><div class="mono text-xs text-red-400 truncate">${ct.moves}</div></div><button type="button" class="ct-del px-2 py-1 rounded-md text-xs font-semibold bg-[#121217] text-zinc-400 hover:text-red-400 border border-zinc-800">Excluir</button>`;
     row.querySelector('.ct-del').addEventListener('click', () => {
       const next = loadCustomTriggers();
       next.splice(idx, 1);
@@ -4987,10 +4271,9 @@ document.getElementById('btn-ca-save').addEventListener('click', () => {
 // Init
 currentAlg = pickFirstInQueue(currentCat);
 currentAltIdx = 0;
-updateProfileUI();
 renderAlgButtons();
-resizeRendererToHost();
 setupCubeAtStep(0);
+initTimerViewIfNeeded();
 requestAnimationFrame(animate);
 </script>
 </body>
