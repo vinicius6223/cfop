@@ -582,6 +582,13 @@
       <button data-acat="full-pll" class="assoc-cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">Full PLL (21)</button>
       <button data-acat="full-f2l" class="assoc-cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">Full F2L (41)</button>
       <button data-acat="all" class="assoc-cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">Todos</button>
+      <div id="assoc-auf-bar" class="flex items-center gap-1 ml-1 pl-2 border-l border-zinc-800">
+        <span class="text-[11px] text-zinc-400 mr-1">AUF:</span>
+        <button data-aauf="0" class="assoc-auf-btn px-2 py-1 rounded-lg text-[11px] font-semibold mono bg-red-600 text-white transition">0°</button>
+        <button data-aauf="90" class="assoc-auf-btn px-2 py-1 rounded-lg text-[11px] font-semibold mono bg-[#121217] text-zinc-300 border border-zinc-800 transition">U</button>
+        <button data-aauf="180" class="assoc-auf-btn px-2 py-1 rounded-lg text-[11px] font-semibold mono bg-[#121217] text-zinc-300 border border-zinc-800 transition">U2</button>
+        <button data-aauf="270" class="assoc-auf-btn px-2 py-1 rounded-lg text-[11px] font-semibold mono bg-[#121217] text-zinc-300 border border-zinc-800 transition">U'</button>
+      </div>
     </div>
 
     <div id="assoc-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5"></div>
@@ -4374,8 +4381,11 @@ function renderAssocView() {
     return;
   }
 
+  const aufMap = loadGuideAufMap();
   items.forEach(a => {
     const isLearned = learnedIds.has(a.id);
+    const canAuf = a.cat === '2look-oll' || a.cat === '2look-pll' || a.cat === 'full-oll' || a.cat === 'full-pll';
+    const deg = canAuf ? (aufMap[a.id] || 0) : 0;
     const allAlts = getAlgAlternatives(a);
     let savedPref = getSavedAltIdx(a.id);
     if (savedPref >= allAlts.length) savedPref = 0;
@@ -4386,8 +4396,9 @@ function renderAssocView() {
     const card = document.createElement('div');
     card.className = `rounded-xl bg-[#0A0A0D] border ${isLearned ? 'border-zinc-800/60 opacity-70' : 'border-zinc-800'} p-3 flex items-start gap-2.5 hover:border-zinc-700 transition`;
     card.innerHTML = `
-      <div class="shrink-0 pt-0.5">
-        ${makeDynamicCaseSvg(a)}
+      <div class="shrink-0 pt-0.5 flex flex-col items-center gap-1">
+        <div class="transition-transform duration-150" style="transform: rotate(${deg}deg)">${makeDynamicCaseSvg(a)}</div>
+        ${canAuf ? `<button type="button" class="assoc-card-auf px-1.5 py-0.5 rounded text-[10px] font-semibold mono bg-[#121217] hover:bg-zinc-800 text-zinc-300 border border-zinc-800 transition" title="Girar AUF">↻ ${AUF_LABELS[deg] || '0°'}</button>` : ''}
       </div>
       <div class="flex-1 min-w-0 flex flex-col gap-1.5">
         <div class="flex items-center justify-between gap-1.5">
@@ -4407,6 +4418,14 @@ function renderAssocView() {
         <textarea rows="1" placeholder="Anotação / gatilho visual..." class="assoc-note-input w-full bg-black border border-zinc-800 rounded-lg px-2 py-1 text-xs text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-red-500 resize-y"></textarea>
       </div>
     `;
+    if (canAuf) {
+      card.querySelector('.assoc-card-auf').addEventListener('click', () => {
+        const cur = loadGuideAufMap();
+        cur[a.id] = ((cur[a.id] || 0) + 90) % 360;
+        saveGuideAufMap(cur);
+        renderAssocView();
+      });
+    }
     const altSel = card.querySelector('.assoc-alt-sel');
     if (altSel) altSel.addEventListener('change', e => {
       setSavedAltIdx(a.id, parseInt(e.target.value, 10) || 0);
@@ -4446,6 +4465,24 @@ document.querySelectorAll('.assoc-cat-btn').forEach(b => b.addEventListener('cli
       ? 'assoc-cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-red-600 text-white red-glow transition'
       : 'assoc-cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#121217] text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition';
   });
+  renderAssocView();
+}));
+document.querySelectorAll('.assoc-auf-btn').forEach(btn => btn.addEventListener('click', () => {
+  const deg = parseInt(btn.getAttribute('data-aauf'), 10) || 0;
+  document.querySelectorAll('.assoc-auf-btn').forEach(b => {
+    const on = parseInt(b.getAttribute('data-aauf'), 10) === deg;
+    b.className = on
+      ? 'assoc-auf-btn px-2 py-1 rounded-lg text-[11px] font-semibold mono bg-red-600 text-white transition'
+      : 'assoc-auf-btn px-2 py-1 rounded-lg text-[11px] font-semibold mono bg-[#121217] text-zinc-300 border border-zinc-800 transition';
+  });
+  const cur = loadGuideAufMap();
+  ALGORITHMS.filter(a => {
+    if (a.cat !== '2look-oll' && a.cat !== '2look-pll' && a.cat !== 'full-oll' && a.cat !== 'full-pll') return false;
+    if (assocCat === 'pinned') return assocPinnedSet.has(a.id);
+    if (assocCat === 'all') return true;
+    return a.cat === assocCat;
+  }).forEach(a => { cur[a.id] = deg; });
+  saveGuideAufMap(cur);
   renderAssocView();
 }));
 document.getElementById('assoc-search').addEventListener('input', e => { assocSearch = e.target.value; renderAssocView(); });
