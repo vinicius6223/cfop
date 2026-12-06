@@ -565,6 +565,17 @@
         <p class="text-sm text-zinc-400 mt-0.5">Salvo neste navegador. Use o backup .json para levar para outro dispositivo.</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-2 bg-black border border-zinc-800 rounded-lg px-2.5 py-1.5">
+          <label for="start-view-select" class="text-xs text-zinc-400 whitespace-nowrap">Tela inicial:</label>
+          <select id="start-view-select" class="bg-[#121217] border border-zinc-700 text-zinc-200 text-xs sm:text-sm rounded-md px-2 py-0.5 focus:outline-none focus:border-red-500">
+            <option value="timer">Timer</option>
+            <option value="animator">View</option>
+            <option value="guide">Reconhecimento</option>
+            <option value="assoc">Associações</option>
+            <option value="trainer">Trainer</option>
+            <option value="stats">Stats</option>
+          </select>
+        </div>
         <button id="btn-backup-export" type="button" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-red-500/15 text-red-400 border border-red-500/40 hover:bg-red-500/25 transition">↓ Backup (.json)</button>
         <label for="input-backup-import" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[#121217] hover:bg-zinc-800 text-zinc-200 border border-zinc-800 transition cursor-pointer">↑ Restaurar</label>
         <input id="input-backup-import" type="file" accept=".json,application/json" class="hidden" />
@@ -634,6 +645,41 @@
       <div class="rounded-2xl bg-[#0A0A0D] border border-zinc-800 p-5 flex flex-col gap-3">
         <h3 class="text-base font-bold text-white">Histórico Recente</h3>
         <div id="st-recent-list" class="max-h-64 overflow-y-auto scrollbar-thin divide-y divide-zinc-800/80 text-xs"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recognition 3D Popup Modal -->
+<div id="guide-3d-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm items-center justify-center p-4">
+  <div class="w-full max-w-lg rounded-2xl bg-[#0A0A0D] border border-zinc-800 overflow-hidden shadow-2xl flex flex-col">
+    <div class="bg-[#050507] border-b border-zinc-800 px-4 py-3 flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <h3 id="g3d-title" class="text-base font-bold text-white truncate">Caso</h3>
+          <span id="g3d-badge" class="text-xs px-2 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/30"></span>
+        </div>
+        <code id="g3d-moves" class="mono text-xs sm:text-sm text-red-400 block mt-0.5 break-words"></code>
+      </div>
+      <button id="btn-g3d-close" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#121217] text-zinc-400 hover:text-white border border-zinc-800 shrink-0">✕</button>
+    </div>
+    <div id="guide-3d-container" class="w-full h-[300px] sm:h-[340px] bg-[#050507]"></div>
+    <div class="bg-[#050507] border-t border-zinc-800 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5">
+        <button id="btn-g3d-reset" type="button" class="px-3 py-1.5 rounded-lg bg-[#121217] hover:bg-zinc-800 text-zinc-200 border border-zinc-800 text-xs font-semibold transition">↺</button>
+        <button id="btn-g3d-prev" type="button" class="px-3 py-1.5 rounded-lg bg-[#121217] hover:bg-zinc-800 text-zinc-200 border border-zinc-800 text-xs font-semibold transition">◀</button>
+        <button id="btn-g3d-play" type="button" class="px-4 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-bold transition red-glow">▶ Play</button>
+        <button id="btn-g3d-next" type="button" class="px-3 py-1.5 rounded-lg bg-[#121217] hover:bg-zinc-800 text-zinc-200 border border-zinc-800 text-xs font-semibold transition">▶</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button id="btn-g3d-arrows" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-zinc-800 text-zinc-200 border border-zinc-700 hover:border-zinc-500 transition">➜ Setas: ON</button>
+        <select id="g3d-speed-select" class="bg-[#121217] border border-zinc-800 text-zinc-200 text-xs rounded-lg px-2 py-1.5 focus:outline-none focus:border-red-500">
+          <option value="0.45">0.45×</option>
+          <option value="0.75" selected>0.75×</option>
+          <option value="1.15">1.15×</option>
+          <option value="1.8">1.8×</option>
+        </select>
+        <button id="btn-g3d-full" type="button" class="px-3 py-1.5 rounded-lg bg-[#121217] hover:bg-red-600 text-zinc-200 hover:text-white border border-zinc-700 text-xs font-semibold transition">Abrir em View →</button>
       </div>
     </div>
   </div>
@@ -1240,6 +1286,7 @@ const FINGER_TRICKS = {
 // 4. THREE.JS 3D CUBE + ARTICULATED 3D HANDS ENGINE
 // ============================================================
 let activeView = 'timer';
+let guidePopupOpen = false;
 const animContainer = document.getElementById('cube-container');
 const trainerContainer = document.getElementById('trainer-cube-container');
 
@@ -1263,7 +1310,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 animContainer.appendChild(renderer.domElement);
 
 function resizeRendererToHost() {
-  const host = activeView === 'trainer' ? trainerContainer : animContainer;
+  const host = guidePopupOpen ? document.getElementById('guide-3d-container') : (activeView === 'trainer' ? trainerContainer : animContainer);
   const w = host.clientWidth, h = host.clientHeight;
   if (w > 0 && h > 0) {
     camera.aspect = w / h;
@@ -1592,6 +1639,7 @@ function stopPlayback() {
   isPlaying = false;
   if (playTimer) { clearTimeout(playTimer); playTimer = null; }
   document.getElementById('btn-play').textContent = '▶ Play';
+  const gp = document.getElementById('btn-g3d-play'); if (gp) gp.textContent = '▶ Play';
 }
 
 function cancelActiveAnim() {
@@ -1696,7 +1744,7 @@ function computeInitialArrowTargets() {
 
 function refreshPieceHighlightsAndArrows() {
   clearArrowsAndGlow();
-  if (activeView !== 'animator' || (!highlightEnabled && !arrowsEnabled)) return;
+  if ((activeView !== 'animator' && !guidePopupOpen) || (!highlightEnabled && !arrowsEnabled)) return;
   const isF2L = currentAlg.cat === 'f2l' || currentAlg.cat === 'full-f2l';
   const showArrowsNow = arrowsEnabled && currentStep === 0 && !animState;
   const movePairs = [];
@@ -1807,6 +1855,7 @@ function togglePlay() {
   if (currentStep >= mvs.length) setupCubeAtStep(0);
   isPlaying = true;
   document.getElementById('btn-play').textContent = '⏸ Pausar';
+  const gp = document.getElementById('btn-g3d-play'); if (gp) gp.textContent = '⏸ Pausar';
   stepForward(true);
 }
 
@@ -2283,26 +2332,31 @@ function renderTrainerOptions() {
 
   qLabel.textContent = 'Qual algoritmo resolve este caso?';
   const pool = getActiveTrainerPool();
-  const buildRow = (label, items) => {
+  const activeType = (trRunning && trCurrentCase) ? trCurrentCase.type : null;
+  const buildRow = (label, items, groupType) => {
     if (!items.length) return;
-    const row = document.createElement('div'); row.className = 'flex flex-col gap-1.5';
-    row.innerHTML = `<span class="text-xs font-medium text-zinc-400">${label}</span>`;
-    const wrap = document.createElement('div'); wrap.className = 'flex flex-wrap gap-2';
+    const isGroupActive = trRunning && (!activeType || activeType === groupType);
+    const row = document.createElement('div'); row.className = 'flex flex-col gap-2';
+    row.innerHTML = `<span class="text-xs sm:text-sm font-medium ${isGroupActive ? 'text-zinc-300' : 'text-zinc-600'}">${label}</span>`;
+    const wrap = document.createElement('div'); wrap.className = 'flex flex-col gap-1.5';
     items.forEach(item => {
+      const algObj = ALGORITHMS.find(a => a.id === item.id);
+      const movesStr = (algObj ? getPreferredAlgMoves(algObj) : item.moves).join(' ');
       const btn = document.createElement('button');
-      btn.type = 'button'; btn.disabled = !trRunning;
-      btn.textContent = item.name;
-      btn.className = trRunning
-        ? 'px-3 py-2 rounded-xl text-xs font-semibold bg-[#121217] hover:bg-zinc-800 text-white border border-zinc-700 hover:border-red-500 transition cursor-pointer'
-        : 'px-3 py-2 rounded-xl text-xs font-semibold bg-black text-zinc-600 border border-zinc-900 cursor-not-allowed';
+      btn.type = 'button';
+      btn.disabled = !isGroupActive;
+      btn.className = isGroupActive
+        ? 'w-full px-3.5 py-2.5 rounded-xl flex flex-wrap items-center justify-between gap-2 text-left bg-[#121217] hover:bg-zinc-800 text-white border border-zinc-700 hover:border-red-500 transition cursor-pointer'
+        : 'w-full px-3.5 py-2.5 rounded-xl flex flex-wrap items-center justify-between gap-2 text-left bg-black text-zinc-600 border border-zinc-900 opacity-45 cursor-not-allowed';
+      btn.innerHTML = `<span class="text-xs sm:text-sm font-semibold">${item.name}</span><code class="mono text-xs sm:text-sm ${isGroupActive ? 'text-red-400' : 'text-zinc-600'}">${movesStr}</code>`;
       btn.addEventListener('click', () => handleTrainerAnswer(item));
       wrap.appendChild(btn);
     });
     row.appendChild(wrap);
     grid.appendChild(row);
   };
-  buildRow('2-Look OLL', pool.filter(c => c.type === 'oll'));
-  buildRow('2-Look PLL', pool.filter(c => c.type === 'pll'));
+  buildRow('2-Look OLL', pool.filter(c => c.type === 'oll'), 'oll');
+  buildRow('2-Look PLL', pool.filter(c => c.type === 'pll'), 'pll');
 }
 
 function drawNextTrainerCase() {
@@ -2333,6 +2387,7 @@ function drawNextTrainerCase() {
     trCurrentAuf = auf;
     if (auf) applyMoveInstant(auf);
     camTheta = 0.48; camPhi = 0.72; updateCamera();
+    if (trMode === 'recon') renderTrainerOptions();
   }
   trCaseStartTime = performance.now();
 }
@@ -2659,6 +2714,8 @@ function renderRecognitionGuide() {
     const deg = canAuf ? (aufMap[item.algId] || 0) : 0;
     const card = document.createElement('div');
     card.className = 'rounded-2xl bg-[#0A0A0D] border border-zinc-800 hover:border-red-500/50 p-4 flex flex-col justify-between gap-3 transition';
+    const algObj = ALGORITHMS.find(a => a.id === item.algId);
+    const algMovesStr = algObj ? getPreferredAlgMoves(algObj).join(' ') : '';
     card.innerHTML = `
       <div class="flex flex-col gap-3">
         <div class="flex items-start gap-3">
@@ -2666,17 +2723,21 @@ function renderRecognitionGuide() {
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex flex-wrap items-center gap-2">
-                <h3 class="text-sm sm:text-base font-bold text-white">${item.title}</h3>
+                <h3 class="text-base font-bold text-white">${item.title}</h3>
                 <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-[#121217] text-red-400 border border-zinc-800">${item.badge}</span>
               </div>
               ${canAuf ? `<button type="button" class="guide-card-auf px-2 py-0.5 rounded-md text-xs font-semibold mono bg-[#121217] hover:bg-zinc-800 text-zinc-300 border border-zinc-700 transition" title="Girar AUF">↻ ${AUF_LABELS[deg] || '0°'}</button>` : ''}
             </div>
-            <p class="text-xs text-zinc-300 mt-1.5 leading-relaxed"><strong class="text-white">Visual:</strong> ${item.look}</p>
+            <p class="text-xs sm:text-sm text-zinc-300 mt-1.5 leading-relaxed"><strong class="text-white">Visual:</strong> ${item.look}</p>
           </div>
         </div>
-        <div class="bg-black border border-zinc-800 rounded-xl p-3 flex flex-col gap-1 text-xs"><p class="text-zinc-300"><strong class="text-red-400">Posição:</strong> ${item.hold}</p><p class="text-zinc-400"><strong class="text-zinc-200">Nota:</strong> ${item.tip}</p></div>
+        ${algMovesStr ? `<code class="mono text-xs sm:text-sm text-red-400 bg-black border border-zinc-800 rounded-xl px-3 py-2 block break-words">${algMovesStr}</code>` : ''}
+        <div class="bg-black border border-zinc-800 rounded-xl p-3 flex flex-col gap-1 text-xs sm:text-sm"><p class="text-zinc-300"><strong class="text-red-400">Posição:</strong> ${item.hold}</p><p class="text-zinc-400"><strong class="text-zinc-200">Nota:</strong> ${item.tip}</p></div>
       </div>
-      <button type="button" class="guide-open-3d w-full py-2 rounded-xl text-xs font-semibold bg-[#121217] hover:bg-red-600 hover:text-white text-red-400 border border-zinc-800 transition">Abrir em View →</button>`;
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" class="guide-popup-3d py-2 rounded-xl text-xs sm:text-sm font-semibold bg-red-500/15 hover:bg-red-600 hover:text-white text-red-400 border border-red-500/40 transition">👁 Popup 3D</button>
+        <button type="button" class="guide-open-3d py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#121217] hover:bg-zinc-800 text-zinc-200 border border-zinc-800 transition">Abrir em View →</button>
+      </div>`;
     if (canAuf) {
       card.querySelector('.guide-card-auf').addEventListener('click', () => {
         const cur = loadGuideAufMap();
@@ -2686,6 +2747,7 @@ function renderRecognitionGuide() {
         renderRecognitionGuide();
       });
     }
+    card.querySelector('.guide-popup-3d').addEventListener('click', () => openGuide3DPopup(item.algId));
     card.querySelector('.guide-open-3d').addEventListener('click', () => openAlgInVisualizer(item.algId));
     grid.appendChild(card);
   });
@@ -2877,6 +2939,7 @@ function initTimerViewIfNeeded(){if(!tmInitialized){tmInitialized=true;renderTim
 // 11. VIEW SWITCHING & EVENT LISTENERS
 // ============================================================
 function switchView(viewName) {
+  if (guidePopupOpen) closeGuide3DPopup();
   if (trRunning && viewName !== 'trainer') stopTrainerSession(false);
   stopPlayback();
   activeView = viewName;
@@ -3078,7 +3141,7 @@ tmPad.addEventListener('touchend', e => { if(e.target.tagName!=='BUTTON'&&e.targ
 // Stats, Profile, Backup & Diagnóstico listeners
 
 document.getElementById('btn-backup-export').addEventListener('click', () => {
-  const p={version:1,exportedAt:new Date().toISOString(),profileName:getProfileName(),pin:getSavedPin(),stats:loadStats(),learned:[...learnedIds],notes:loadAlgNotes(),assocPinned:[...assocPinnedSet],customTriggers:loadCustomTriggers(),customGroups:loadCustomAlgGroups(),customAlts:loadCustomAlts(),altPrefs:loadAltPrefs(),pool:{recon:[...trSelectedIds],escape:[...trEscapeSelectedIds]},timer:tmData};
+  const p={version:1,exportedAt:new Date().toISOString(),profileName:getProfileName(),pin:getSavedPin(),stats:loadStats(),learned:[...learnedIds],notes:loadAlgNotes(),assocPinned:[...assocPinnedSet],customTriggers:loadCustomTriggers(),customGroups:loadCustomAlgGroups(),customAlts:loadCustomAlts(),altPrefs:loadAltPrefs(),startView:getSavedStartView(),pool:{recon:[...trSelectedIds],escape:[...trEscapeSelectedIds]},timer:tmData};
   const u=URL.createObjectURL(new Blob([JSON.stringify(p,null,2)],{type:'application/json'})),a=document.createElement('a');
   a.href=u; a.download=`${(p.profileName||'cfop_coach').toLowerCase().replace(/[^a-z0-9_-]/g,'_')}_backup.json`; a.click();
 });
@@ -3134,6 +3197,7 @@ document.getElementById('btn-rst-apply').addEventListener('click', () => {
     if (d.customGroups && typeof d.customGroups === 'object') saveCustomAlgGroups(d.customGroups);
     if (d.customAlts && typeof d.customAlts === 'object') saveCustomAlts(d.customAlts);
     if (d.altPrefs && typeof d.altPrefs === 'object') try { localStorage.setItem(ALT_PREFS_KEY, JSON.stringify(d.altPrefs)); } catch (e) {}
+    if (typeof d.startView === 'string') setSavedStartView(d.startView);
   }
   if (document.getElementById('rst-chk-timer').checked && d.timer?.sessions) {
     tmData = d.timer;
@@ -3240,8 +3304,8 @@ function animateMoveBtFast(token, startAt) {
   pivot.updateMatrixWorld(true);
   active.forEach(c => pivot.attach(c));
   const qLen = btMoveQueue.length;
-  const baseDur = token.endsWith('2') ? 105 : 78;
-  const dur = qLen > 0 ? Math.max(38, baseDur - qLen * 14) : baseDur;
+  const baseDur = token.endsWith('2') ? 62 : 44;
+  const dur = qLen > 0 ? Math.max(18, baseDur - qLen * 12) : baseDur;
   animState = {
     activeCubies: active,
     axis,
@@ -3290,7 +3354,7 @@ function animate(now) {
       if (!wasBt) reset3DHandsPose();
       const cb = animState.onComplete;
       animState = null;
-      if (!wasBt && activeView === 'animator') refreshPieceHighlightsAndArrows();
+      if (!wasBt && (activeView === 'animator' || guidePopupOpen)) refreshPieceHighlightsAndArrows();
       if (wasBt && btMoveQueue.length > 0) {
         animateMoveBtFast(btMoveQueue.shift(), Math.min(now, nextStart));
       } else if (cb) {
@@ -3298,7 +3362,7 @@ function animate(now) {
       }
     }
   }
-  if (activeView === 'animator' && highlightEnabled && highlightedCubies.length > 0) {
+  if ((activeView === 'animator' || guidePopupOpen) && highlightEnabled && highlightedCubies.length > 0) {
     const wave = 0.5 + 0.5 * Math.sin(now * 0.005);
     const pulse = 0.10 + 0.28 * wave;
     highlightedCubies.forEach(({ cubie, auraMat, rimMat }) => {
@@ -3824,24 +3888,25 @@ function renderDrillPoolPills() {
 
 let drillExpectedMoves = [];
 let drillStepIdx = 0;
-let drillHalfPending = null; // for 180° moves like U2 / R2 / M2
+let drillHalfPending = null;
 let drillWrongMove = null;
-let drillCoreMap = { U:'U', R:'R', F:'F', D:'D', L:'L', B:'B' }; // physical face -> virtual face
+let drillSliceBuffer = null; // { mv, timer } for pairing M / M' / M2 from R+L'
+let drillCoreMap = { U:'U', R:'R', F:'F', D:'D', L:'L', B:'B' };
 
 function resetDrillCoreMap() {
   drillCoreMap = { U:'U', R:'R', F:'F', D:'D', L:'L', B:'B' };
 }
 function rotateDrillCoreX(dir) {
   const m = { ...drillCoreMap };
-  if (dir > 0) { // x: F->U->B->D->F
+  if (dir > 0) {
     drillCoreMap.U = m.F; drillCoreMap.B = m.U; drillCoreMap.D = m.B; drillCoreMap.F = m.D;
-  } else { // x': U->F->D->B->U
+  } else {
     drillCoreMap.F = m.U; drillCoreMap.D = m.F; drillCoreMap.B = m.D; drillCoreMap.U = m.B;
   }
 }
 function rotateDrillCoreZ(dir) {
   const m = { ...drillCoreMap };
-  if (dir > 0) { // z: L->U->R->D->L
+  if (dir > 0) {
     drillCoreMap.U = m.L; drillCoreMap.R = m.U; drillCoreMap.D = m.R; drillCoreMap.L = m.D;
   } else {
     drillCoreMap.R = m.U; drillCoreMap.D = m.R; drillCoreMap.L = m.D; drillCoreMap.U = m.L;
@@ -3856,7 +3921,7 @@ function mapPhysicalToVirtualMove(physMv) {
 
 function isDrillCaseSolved() {
   if (!drillActiveAlg) return false;
-  // makeSolved54() uses: U=Y, R=O, F=G, D=W, L=R, B=B
+  // Check F2L integrity (any y-rotation of solved F2L is valid too, here standard home orientation)
   const f2lOk =
     drillState54.slice(27, 36).every(x => x === 'W') &&
     drillState54.slice(21, 27).every(x => x === 'G') &&
@@ -3880,11 +3945,11 @@ function renderDrillMoveStrip() {
   const strip = document.getElementById('drill-move-strip');
   if (!strip) return;
   if (!drillShowHint && !drillWrongMove) {
-    strip.innerHTML = `<span class="text-xs text-zinc-500">Progresso: <strong class="mono text-zinc-300">${drillStepIdx} / ${drillExpectedMoves.length}</strong> passos (modo cego)</span>`;
+    strip.innerHTML = `<span class="text-xs sm:text-sm text-zinc-400">Progresso: <strong class="mono text-white">${drillStepIdx} / ${drillExpectedMoves.length}</strong> passos</span>`;
     return;
   }
   strip.innerHTML = drillExpectedMoves.map((tok, i) => {
-    let cls = 'px-2 py-1 rounded-md text-xs mono border ';
+    let cls = 'px-2.5 py-1 rounded-lg text-xs sm:text-sm mono border ';
     if (i < drillStepIdx) cls += 'bg-green-500/15 text-green-400 border-green-500/40';
     else if (i === drillStepIdx) cls += drillWrongMove ? 'bg-red-600 text-white border-red-400' : 'bg-red-500/20 text-red-300 border-red-500/60 font-bold';
     else cls += 'bg-[#121217] text-zinc-400 border-zinc-800';
@@ -3896,6 +3961,8 @@ function loadNextDrillCase() {
   drillAdvancing = false;
   drillWrongMove = null;
   drillHalfPending = null;
+  if (drillSliceBuffer?.timer) { clearTimeout(drillSliceBuffer.timer); }
+  drillSliceBuffer = null;
   resetDrillCoreMap();
   const eligible = ALGORITHMS.filter(a => drillPoolIds.has(a.id));
   if (!eligible.length) {
@@ -3928,19 +3995,19 @@ function loadNextDrillCase() {
 
   document.getElementById('tr-case-timer').textContent = '0.00s';
   document.getElementById('tr-question-label').textContent = drillShowHint
-    ? `${drillActiveAlg.name} — execute a sequência no GAN i4`
+    ? `${drillActiveAlg.name} — execute no GAN i4`
     : 'Reconheça o caso na tela e execute no GAN i4';
   document.getElementById('tr-feedback-pill').textContent = btConn ? 'Aguardando 1º giro no GAN' : 'Conecte o GAN i4';
   document.getElementById('tr-feedback-pill').className = 'text-xs font-semibold px-3 py-1 rounded-full bg-[#121217] text-zinc-300 border border-zinc-800';
 
   const grid = document.getElementById('tr-options-grid');
   grid.innerHTML = `
-    <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-zinc-400">
+    <div class="flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-zinc-400">
       <span>Movimentos: <strong id="drill-mv-count" class="mono text-white">0</strong> · TPS: <strong id="drill-tps" class="mono text-red-400">0.0</strong></span>
-      <span id="drill-step-status" class="mono text-zinc-400"></span>
+      <span id="drill-step-status" class="mono text-zinc-300"></span>
     </div>
     <div id="drill-move-strip" class="flex flex-wrap gap-1.5"></div>
-    ${btConn ? '' : '<button id="btn-drill-open-bt" type="button" class="self-start px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold transition">Conectar Cubo BT</button>'}`;
+    ${btConn ? '' : '<button id="btn-drill-open-bt" type="button" class="self-start px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs sm:text-sm font-bold transition">Conectar Cubo BT</button>'}`;
   const openBt = document.getElementById('btn-drill-open-bt');
   if (openBt) openBt.addEventListener('click', () => document.getElementById('btn-bt-cube').click());
   renderDrillMoveStrip();
@@ -3948,6 +4015,8 @@ function loadNextDrillCase() {
 
 function completeDrillCase(elapsedMs) {
   drillAdvancing = true;
+  if (drillSliceBuffer?.timer) { clearTimeout(drillSliceBuffer.timer); }
+  drillSliceBuffer = null;
   const tps = (drillMoveCount / Math.max(0.1, elapsedMs / 1000)).toFixed(1);
   const pill = document.getElementById('tr-feedback-pill');
   pill.textContent = `✓ ${drillActiveAlg.name} · ${fmtSec(elapsedMs)} (${tps} TPS)`;
@@ -3957,32 +4026,17 @@ function completeDrillCase(elapsedMs) {
 
   const rec = { ts: Date.now(), caseId: drillActiveAlg.id, caseName: drillActiveAlg.name, type: drillActiveAlg.cat.includes('pll') ? 'pll' : 'oll', correct: true, ms: Math.round(elapsedMs) };
   trSessionRecords.push(rec);
-  if (!isGuestMode) { const db = loadStats(); db.records.push(rec); saveStats(db); }
+  const db = loadStats(); db.records.push(rec); saveStats(db);
   updateTrainerSessionUI();
 
   setTimeout(() => {
     if (trRunning && trMode === 'drill') loadNextDrillCase();
-  }, 450);
+  }, 240);
 }
 
-function handleDrillMove(physMv) {
+function processVirtualDrillMove(mv) {
   if (!trRunning || trMode !== 'drill' || drillAdvancing || !drillActiveAlg) return;
-  if (!drillCaseStarted) {
-    drillCaseStarted = true;
-    drillStartPerf = performance.now();
-  }
   drillMoveCount++;
-
-  // Map physical move through core frame, with smart wide-move translation when expected
-  let mv = mapPhysicalToVirtualMove(physMv);
-  const exp = drillExpectedMoves[drillStepIdx] || '';
-
-  // Handle wide moves (r, r', f, f') reported as opposite-face turns by GAN core
-  if (exp === 'r' && mv === 'L') { mv = 'r'; rotateDrillCoreX(1); }
-  else if (exp === "r'" && mv === "L'") { mv = "r'"; rotateDrillCoreX(-1); }
-  else if (exp === 'f' && mv === 'B') { mv = 'f'; rotateDrillCoreZ(1); }
-  else if (exp === "f'" && mv === "B'") { mv = "f'"; rotateDrillCoreZ(-1); }
-
   enqueueBtMove(mv);
   drillState54 = applySeq54(drillState54, mv);
 
@@ -3993,7 +4047,7 @@ function handleDrillMove(physMv) {
   if (mvEl) mvEl.textContent = String(drillMoveCount);
   if (tpEl) tpEl.textContent = (drillMoveCount / Math.max(0.1, elapsedMs / 1000)).toFixed(1);
 
-  // Move-by-move validation (CubeStation / acubemy style)
+  const exp = drillExpectedMoves[drillStepIdx] || '';
   if (exp) {
     if (exp === mv) {
       drillWrongMove = null;
@@ -4011,12 +4065,10 @@ function handleDrillMove(physMv) {
         drillStepIdx++;
         if (stEl) stEl.textContent = `✓ ${exp}`;
       } else {
-        // Turned back (e.g. U then U') -> canceled out
         drillHalfPending = null;
         if (stEl) stEl.textContent = `Aguardando ${exp}`;
       }
     } else if (drillWrongMove && mv === invertToken(drillWrongMove)) {
-      // User undid the wrong move
       drillWrongMove = null;
       if (stEl) stEl.textContent = 'Corrigido';
     } else {
@@ -4032,6 +4084,73 @@ function handleDrillMove(physMv) {
   if (drillStepIdx >= drillExpectedMoves.length || isDrillCaseSolved()) {
     completeDrillCase(elapsedMs);
   }
+}
+
+function handleDrillMove(physMv) {
+  if (!trRunning || trMode !== 'drill' || drillAdvancing || !drillActiveAlg) return;
+  if (!drillCaseStarted) {
+    drillCaseStarted = true;
+    drillStartPerf = performance.now();
+  }
+
+  let mv = mapPhysicalToVirtualMove(physMv);
+  const exp = drillExpectedMoves[drillStepIdx] || '';
+
+  // 1. Handle M / M' / M2 slice moves (GAN core reports R + L' + x' or R' + L + x)
+  if (exp === 'M' || exp === "M'" || exp === 'M2') {
+    const isRorL = (mv[0] === 'R' || mv[0] === 'L');
+    if (isRorL) {
+      if (!drillSliceBuffer) {
+        drillSliceBuffer = {
+          mv,
+          timer: setTimeout(() => {
+            if (drillSliceBuffer) {
+              const lone = drillSliceBuffer.mv;
+              drillSliceBuffer = null;
+              processVirtualDrillMove(lone);
+            }
+          }, 140)
+        };
+        return;
+      } else {
+        const first = drillSliceBuffer.mv;
+        clearTimeout(drillSliceBuffer.timer);
+        drillSliceBuffer = null;
+        const pair = [first, mv].sort().join('+');
+        if (pair === "L'+R") {
+          rotateDrillCoreX(-1);
+          processVirtualDrillMove('M');
+          return;
+        }
+        if (pair === "L+R'") {
+          rotateDrillCoreX(1);
+          processVirtualDrillMove("M'");
+          return;
+        }
+        if (pair === "L+R" || pair === "L'+R'") {
+          // Two half-turns of M2 (e.g. R + L' twice) or simultaneous -> flush both
+          processVirtualDrillMove(first);
+          processVirtualDrillMove(mv);
+          return;
+        }
+        processVirtualDrillMove(first);
+      }
+    }
+  }
+  if (drillSliceBuffer) {
+    clearTimeout(drillSliceBuffer.timer);
+    const prev = drillSliceBuffer.mv;
+    drillSliceBuffer = null;
+    processVirtualDrillMove(prev);
+  }
+
+  // 2. Handle wide moves (r, r', f, f') reported as opposite-face turns by GAN core
+  if (exp === 'r' && mv === 'L') { mv = 'r'; rotateDrillCoreX(1); }
+  else if (exp === "r'" && mv === "L'") { mv = "r'"; rotateDrillCoreX(-1); }
+  else if (exp === 'f' && mv === 'B') { mv = 'f'; rotateDrillCoreZ(1); }
+  else if (exp === "f'" && mv === "B'") { mv = "f'"; rotateDrillCoreZ(-1); }
+
+  processVirtualDrillMove(mv);
 }
 
 document.getElementById('btn-drill-order').addEventListener('click', e => {
@@ -4268,12 +4387,98 @@ document.getElementById('btn-ca-save').addEventListener('click', () => {
   closeCustomAlgModal();
 });
 
+let guidePopupAlgId = null;
+function openGuide3DPopup(algId) {
+  const target = ALGORITHMS.find(a => a.id === algId);
+  if (!target) return;
+  guidePopupAlgId = algId;
+  guidePopupOpen = true;
+  currentAlg = target;
+  currentAltIdx = getSavedAltIdx(target.id);
+
+  document.getElementById('g3d-title').textContent = target.name;
+  document.getElementById('g3d-badge').textContent = target.badge;
+  document.getElementById('g3d-moves').textContent = getPreferredAlgMoves(target).join(' ');
+  const gArr = document.getElementById('btn-g3d-arrows');
+  if (gArr) gArr.textContent = arrowsEnabled ? '➜ Setas: ON' : '➜ Setas: OFF';
+  const gSpd = document.getElementById('g3d-speed-select');
+  const mSpd = document.getElementById('speed-select');
+  if (gSpd && mSpd) gSpd.value = mSpd.value;
+
+  const modal = document.getElementById('guide-3d-modal');
+  modal.classList.remove('hidden'); modal.classList.add('flex');
+
+  const gContainer = document.getElementById('guide-3d-container');
+  gContainer.appendChild(renderer.domElement);
+  handsGroup.visible = false;
+  if (target.cat === 'f2l' || target.cat === 'full-f2l') {
+    camTheta = target.back ? 1.05 : 0.56; camPhi = 0.88;
+  } else {
+    camTheta = 0.62; camPhi = 0.92;
+  }
+  updateCamera();
+  resizeRendererToHost();
+  setupCubeAtStep(0);
+}
+function closeGuide3DPopup() {
+  if (!guidePopupOpen) return;
+  stopPlayback();
+  cancelActiveAnim();
+  clearArrowsAndGlow();
+  guidePopupOpen = false;
+  const modal = document.getElementById('guide-3d-modal');
+  modal.classList.add('hidden'); modal.classList.remove('flex');
+}
+document.getElementById('btn-g3d-close').addEventListener('click', closeGuide3DPopup);
+document.getElementById('guide-3d-modal').addEventListener('click', e => { if (e.target.id === 'guide-3d-modal') closeGuide3DPopup(); });
+document.getElementById('btn-g3d-play').addEventListener('click', togglePlay);
+document.getElementById('btn-g3d-reset').addEventListener('click', () => setupCubeAtStep(0));
+document.getElementById('btn-g3d-prev').addEventListener('click', stepBackward);
+document.getElementById('btn-g3d-next').addEventListener('click', () => { stopPlayback(); stepForward(false); });
+document.getElementById('btn-g3d-arrows').addEventListener('click', () => {
+  arrowsEnabled = !arrowsEnabled;
+  const label = arrowsEnabled ? '➜ Setas: ON' : '➜ Setas: OFF';
+  document.getElementById('btn-g3d-arrows').textContent = label;
+  const mainArr = document.getElementById('btn-toggle-arrows');
+  if (mainArr) mainArr.textContent = label;
+  refreshPieceHighlightsAndArrows();
+});
+document.getElementById('g3d-speed-select').addEventListener('change', e => {
+  const mainSpd = document.getElementById('speed-select');
+  if (mainSpd) mainSpd.value = e.target.value;
+});
+document.getElementById('btn-g3d-full').addEventListener('click', () => {
+  const id = guidePopupAlgId;
+  closeGuide3DPopup();
+  if (id) openAlgInVisualizer(id);
+});
+
+const START_VIEW_KEY = 'cfop_coach_start_view_v1';
+const VALID_START_VIEWS = new Set(['timer', 'animator', 'guide', 'assoc', 'trainer', 'stats']);
+function getSavedStartView() {
+  try {
+    const v = localStorage.getItem(START_VIEW_KEY);
+    return VALID_START_VIEWS.has(v) ? v : 'timer';
+  } catch (e) { return 'timer'; }
+}
+function setSavedStartView(v) {
+  const safe = VALID_START_VIEWS.has(v) ? v : 'timer';
+  try { localStorage.setItem(START_VIEW_KEY, safe); } catch (e) {}
+  const sel = document.getElementById('start-view-select');
+  if (sel) sel.value = safe;
+}
+const startViewSel = document.getElementById('start-view-select');
+if (startViewSel) {
+  startViewSel.value = getSavedStartView();
+  startViewSel.addEventListener('change', e => setSavedStartView(e.target.value));
+}
+
 // Init
 currentAlg = pickFirstInQueue(currentCat);
 currentAltIdx = 0;
 renderAlgButtons();
 setupCubeAtStep(0);
-initTimerViewIfNeeded();
+switchView(getSavedStartView());
 requestAnimationFrame(animate);
 </script>
 </body>
