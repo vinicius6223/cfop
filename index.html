@@ -544,6 +544,23 @@ THE SOFTWARE.
       #slotC {
         display: grid;
       }
+      #slotTimer {
+        width: min(100%, 380px);
+      }
+      #slotTimer #stage {
+        height: clamp(150px, 24vh, 230px);
+      }
+      .scr .completed {
+        color: var(--mut);
+      }
+      .scr .partial {
+        color: var(--amb);
+      }
+      #dGuide {
+        margin: 12px auto;
+        max-width: 48ch;
+        text-align: left;
+      }
       #slotA #stage {
         height: min(52vh, 480px);
       }
@@ -703,6 +720,7 @@ THE SOFTWARE.
             aria-label="Cronômetro: segure para preparar, solte para iniciar"
           >
             <div class="scr" id="scr" aria-label="Scramble"></div>
+            <div id="slotTimer"></div>
             <div id="t" role="timer">
               <span id="tm">0</span><span id="cs">.00</span>
             </div>
@@ -895,6 +913,11 @@ THE SOFTWARE.
                 id="dSteps"
                 style="justify-content: center"
               ></div>
+              <section id="dGuide" aria-label="Movimento das peças" hidden>
+                <strong id="dGuideTitle"></strong>
+                <p id="dGuideDetail"></p>
+                <p class="f2l-cue" id="dGuidePieces"></p>
+              </section>
               <div class="row" id="dBtns"></div>
             </div>
           </div>
@@ -924,8 +947,8 @@ THE SOFTWARE.
               o cubo conectado</label
             >
             <label class="sw"
-              ><input type="checkbox" id="dHints" /> Mostrar os movimentos
-              durante o treino</label
+              ><input type="checkbox" id="dHints" checked /> Mostrar movimentos
+              e dicas durante o treino</label
             >
             <div class="tiles" id="dTiles" style="margin: 0"></div>
             <div class="card"><ol id="dLog"></ol></div>
@@ -3417,17 +3440,25 @@ THE SOFTWARE.
       const root = new THREE.Group(),
         pivot = new THREE.Group();
       scene.add(root, pivot);
-      const mats = {
-        U: 0xf8fafc,
-        D: 0xfacc15,
-        B: 0x16a34a,
-        F: 0x2563eb,
-        L: 0xf97316,
-        R: 0xdc2626,
+      const COL = {
+        U: "#facc15",
+        D: "#f8fafc",
+        F: "#16a34a",
+        B: "#2563eb",
+        R: "#f97316",
+        L: "#dc2626",
       };
-      for (const k in mats)
-        mats[k] = new THREE.MeshStandardMaterial({
-          color: mats[k],
+      const CUBE_COL = {
+        ...COL,
+        U: COL.D,
+        D: COL.U,
+        R: COL.L,
+        L: COL.R,
+      };
+      const mats = {};
+      for (const face of Object.keys(COL))
+        mats[face] = new THREE.MeshStandardMaterial({
+          color: COL[face],
           roughness: 0.35,
           metalness: 0.03,
         });
@@ -3544,7 +3575,7 @@ THE SOFTWARE.
           end();
           if (queue.length) begin(queue.shift(), now);
         }
-        if (view === "cube" || view === "algs" || view === "trainer") {
+        if (["timer", "cube", "algs", "trainer"].includes(view)) {
           if (renderer) renderer.render(scene, cam);
           else if (!anim) drawCubeNet();
         }
@@ -3644,13 +3675,16 @@ THE SOFTWARE.
         }
         return s;
       }
-      let scr = [];
-      const newScr = () => {
-        scr = scramble();
-        $("#scr").textContent = scr.join(" ");
+      let timerScramble;
+      function newScr() {
+        timerScramble = makeScrambleProgress(scramble());
+        refreshTimerCube();
+      }
+      $("#newScr").onclick = () => {
+        if (T.s === "running") return;
+        cancelTimer();
+        newScr();
       };
-      $("#newScr").onclick = newScr;
-      newScr();
 
       /* ---------- Timer state machine ---------- */
       const T = { s: "idle", t0: 0, first: null, moves: 0, hold: 0, raf: 0 };
@@ -3666,7 +3700,9 @@ THE SOFTWARE.
         insp: "Inspeção. Segure para preparar.",
         hold: "Segure…",
         ready: "Solte para iniciar.",
-        armed: "Pronto. Gire o cubo para iniciar.",
+        armed: "Scramble completo. Aguardando o primeiro giro.",
+        sync: "Sincronizando o cubo…",
+        scramble: "Siga o scramble no cubo conectado.",
         running: "Resolvendo…",
       };
       function set(s) {
@@ -3680,13 +3716,14 @@ THE SOFTWARE.
                 ? "insp"
                 : "";
         $("#hint").textContent = HINT[s] || "";
+        $("#newScr").disabled = s === "running";
       }
       set("idle");
       show(0);
       function tick() {
         const now = performance.now();
         if (T.s === "running") show(now - T.t0);
-        else if (T.fromInsp) {
+        else if (T.fromInsp || (T.s === "armed" && T.inspecting)) {
           const elapsed = now - T.i0;
           $("#tm").textContent =
             elapsed >= 17000
@@ -3697,7 +3734,7 @@ THE SOFTWARE.
           $("#cs").textContent = "";
         }
         if (
-          ["running", "insp", "hold", "ready"].includes(T.s) &&
+          ["running", "insp", "hold", "ready", "armed"].includes(T.s) &&
           ((T.s !== "hold" && T.s !== "ready") || T.fromInsp)
         )
           T.raf = requestAnimationFrame(tick);
@@ -3723,14 +3760,15 @@ THE SOFTWARE.
           $("#tm").textContent = "DNF";
           $("#cs").textContent = "";
         } else if (T.penalty === "+2") $("#cs").textContent += " +2";
-        await storeSolve({
+        const record = {
           ms,
           moves,
           date: Date.now(),
           penalty: T.penalty || "OK",
-        });
-        renderStats();
+        };
         newScr();
+        await storeSolve(record);
+        renderStats();
       }
       async function storeSolve(record) {
         record.id =
@@ -3742,6 +3780,7 @@ THE SOFTWARE.
         persistFallback();
       }
       function press() {
+        if (btConn) return;
         if (T.s === "running") {
           finish(performance.now() - T.t0, T.moves);
           return;
@@ -3775,10 +3814,7 @@ THE SOFTWARE.
           T.penalty = T.inspecting ? inspectionPenalty() : "OK";
           T.fromInsp = false;
           cancelAnimationFrame(T.raf);
-          if (btConn) {
-            show(0);
-            set("armed");
-          } else startTimer();
+          startTimer();
         }
       }
       const hero = $("#hero");
@@ -3787,7 +3823,7 @@ THE SOFTWARE.
         if (
           e.button !== 0 ||
           timerPointer !== null ||
-          e.target.closest("button,label,input")
+          e.target.closest("button,label,input,#slotTimer")
         )
           return;
         timerPointer = e.pointerId;
@@ -3806,6 +3842,7 @@ THE SOFTWARE.
       addEventListener("keydown", (e) => {
         if (e.code === "Escape" && view === "timer" && !$("#macDlg").open) {
           cancelTimer();
+          refreshTimerCube();
           return;
         }
         if (
@@ -3825,6 +3862,8 @@ THE SOFTWARE.
         clearTimeout(T.hold);
         cancelAnimationFrame(T.raf);
         T.fromInsp = false;
+        T.inspecting = false;
+        T.auto = false;
         set("idle");
         show(0);
       }
@@ -3907,6 +3946,10 @@ THE SOFTWARE.
           btConn = await btMod.connectGanCube(macProvider);
           btSub = btConn.events$.subscribe(onGan);
           setBt("on");
+          if (view === "timer") {
+            cancelTimer();
+            refreshTimerCube();
+          }
           wakeOn();
           requestFacelets();
           if (view === "cube") updateCubeControls();
@@ -3932,7 +3975,10 @@ THE SOFTWARE.
         physical = null;
         wakeOff();
         setBt(lost ? "lost" : "off");
-        if (T.s === "armed") cancelTimer();
+        if (view === "timer") {
+          cancelTimer();
+          refreshTimerCube();
+        }
         if (view === "trainer" && D.bt) {
           D.bt = false;
           D.cur = null;
@@ -3958,6 +4004,13 @@ THE SOFTWARE.
       function onGan(ev) {
         if (ev.type === "FACELETS" && /^[URFDLB]{54}$/.test(ev.facelets)) {
           physical = [...ev.facelets];
+          if (view === "timer") {
+            showPhysical();
+            if (T.s === "running" && T.auto) {
+              if (ev.facelets === SOLVED)
+                finish(elapsedGan(T.t0, T.first), T.moves);
+            } else updateTimerScramble();
+          }
           if (view === "cube" || (view === "trainer" && D.bt)) showPhysical();
           if (view === "trainer" && D.phase === "setup") trainerSettled(null);
           return;
@@ -3966,21 +4019,26 @@ THE SOFTWARE.
           const mv = ev.move,
             ts = ev.cubeTimestamp;
           if (physical) physical = ganPerm(mv).map((i) => physical[i]);
-          if (T.s === "armed") {
-            if (T.inspecting) T.penalty = inspectionPenalty();
-            startTimer(true);
-            T.first = ts;
-          }
-          if (T.s === "running" && T.auto) {
-            T.moves++;
-            if (physical?.join("") === SOLVED)
-              finish(elapsedGan(T.t0, T.first, ts), T.moves);
+          if (view === "timer" && physical) {
+            enqueue({ mv });
+            if (T.s === "armed") {
+              T.penalty = T.inspecting ? inspectionPenalty() : "OK";
+              startTimer(true);
+              T.first = ts;
+            }
+            if (T.s === "running" && T.auto) {
+              T.moves++;
+              if (physical.join("") === SOLVED)
+                finish(elapsedGan(T.t0, T.first, ts), T.moves);
+            } else if (T.s !== "running") {
+              updateTimerScramble(mv);
+            }
           }
           $("#last").textContent = mv;
           trainerMove(mv, ts);
           if (physical && (view === "cube" || (view === "trainer" && D.bt)))
             enqueue({ mv });
-          if (view === "trainer" && D.bt) trainerSettled(ts);
+          if (view === "trainer" && D.bt) trainerSettled(ts, mv);
         } else if (ev.type === "BATTERY") {
           battery = ev.batteryLevel;
           setBt("on");
@@ -3993,14 +4051,6 @@ THE SOFTWARE.
           /[&<>"]/g,
           (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
         );
-      const COL = {
-        U: "#facc15",
-        D: "#f8fafc",
-        F: "#16a34a",
-        B: "#2563eb",
-        R: "#f97316",
-        L: "#dc2626",
-      };
       const faceOf = (n) =>
         n[0]
           ? n[0] > 0
@@ -4114,13 +4164,137 @@ THE SOFTWARE.
         permCache.set(move, result);
         return result;
       }
-      function applyFacelets(moves) {
-        return moves
-          .reduce(
-            (state, move) => ganPerm(move).map((i) => state[i]),
-            [...SOLVED],
-          )
+      function turnFacelets(state, move) {
+        return ganPerm(move)
+          .map((i) => state[i])
           .join("");
+      }
+      function makeScrambleProgress(moves) {
+        const states = [SOLVED];
+        for (const move of moves)
+          states.push(turnFacelets(states.at(-1), move));
+        const halves = moves.map((move, i) =>
+          move.endsWith("2")
+            ? [
+                turnFacelets(states[i], move[0]),
+                turnFacelets(states[i], move[0] + "'"),
+              ]
+            : [],
+        );
+        return {
+          moves,
+          states,
+          halves,
+          index: 0,
+          corrections: [],
+          waiting: true,
+        };
+      }
+      function matchScramble(progress, state, move) {
+        const { states, halves, corrections } = progress;
+        const index = states.lastIndexOf(state);
+        const half =
+          index < 0 ? halves.findIndex((pair) => pair.includes(state)) : -1;
+        if (index >= 0 || half >= 0) {
+          progress.index = index >= 0 ? index : half;
+          progress.half = half >= 0 ? halves[half].indexOf(state) : null;
+          progress.waiting = false;
+          corrections.length = 0;
+        } else if (!move && state !== progress.state) {
+          progress.index = 0;
+          progress.half = null;
+          progress.waiting = true;
+          corrections.length = 0;
+        } else if (move && !progress.waiting) {
+          const last = corrections.at(-1);
+          const turns = (token) =>
+            token.endsWith("2") ? 2 : token.endsWith("'") ? 3 : 1;
+          if (last && last[0] === move[0]) {
+            corrections.pop();
+            const total = (turns(last) + turns(move)) % 4;
+            if (total) corrections.push(move[0] + ["", "", "2", "'"][total]);
+          } else corrections.push(move);
+        }
+        progress.state = state;
+      }
+      function paintScramble(element, progress) {
+        element.innerHTML = progress.moves
+          .map((move, i) => {
+            const completed = !progress.waiting && i < progress.index;
+            const partial = i === progress.index && progress.half != null;
+            return (
+              '<span class="' +
+              (completed ? "completed" : partial ? "partial" : "") +
+              '"' +
+              (!progress.waiting && i === progress.index
+                ? ' aria-current="step"'
+                : "") +
+              ">" +
+              move +
+              "</span>"
+            );
+          })
+          .join(" ");
+      }
+      function scrambleHint(progress) {
+        if (progress.waiting) return "Resolva o cubo para começar o scramble.";
+        if (progress.corrections.length)
+          return (
+            "Para voltar ao scramble, faça " +
+            [...progress.corrections].reverse().map(inv).join(" ") +
+            "."
+          );
+        if (progress.half != null)
+          return (
+            "Complete o giro de 180° com " +
+            progress.moves[progress.index][0] +
+            (progress.half ? "'" : "") +
+            "."
+          );
+        return "Siga o scramble no cubo conectado.";
+      }
+      function refreshTimerCube() {
+        if (view !== "timer") return;
+        if (btConn) {
+          resetCube();
+          showPhysical();
+          updateTimerScramble();
+        } else {
+          resetCube();
+          timerScramble.moves.forEach(now);
+          paintScramble($("#scr"), {
+            ...timerScramble,
+            waiting: true,
+            half: null,
+          });
+          if (T.s !== "running") set("idle");
+        }
+        reqRender();
+      }
+      function updateTimerScramble(move) {
+        const progress = timerScramble;
+        if (!physical) {
+          paintScramble($("#scr"), { ...progress, waiting: true, half: null });
+          set("sync");
+          return;
+        }
+        matchScramble(progress, physical.join(""), move);
+        paintScramble($("#scr"), progress);
+        if (progress.index === progress.moves.length && !progress.waiting) {
+          if (T.s !== "armed") {
+            T.inspecting = $("#insp").checked;
+            T.i0 = performance.now();
+            show(0);
+            set("armed");
+            if (T.inspecting) {
+              cancelAnimationFrame(T.raf);
+              tick();
+            }
+          }
+        } else {
+          set("scramble");
+          $("#hint").textContent = scrambleHint(progress);
+        }
       }
       const orientations = new Map();
       for (let x = 0; x < 4; x++)
@@ -4167,6 +4341,7 @@ THE SOFTWARE.
         }
       }
       function drawCubeNet() {
+        const colors = view === "cube" || view === "timer" ? CUBE_COL : COL;
         const state = [...SOLVED];
         for (const c of cubies) {
           const p = c.position.toArray().map(Math.round);
@@ -4194,7 +4369,7 @@ THE SOFTWARE.
           state
             .map((color, i) => {
               const [x, y] = positions[Math.floor(i / 9)];
-              return `<rect x="${x * 32 + (i % 3) * 10 + 2}" y="${y * 32 + Math.floor((i % 9) / 3) * 10 + 2}" width="9" height="9" rx="1" fill="${COL[color]}"/>`;
+              return `<rect x="${x * 32 + (i % 3) * 10 + 2}" y="${y * 32 + Math.floor((i % 9) / 3) * 10 + 2}" width="9" height="9" rx="1" fill="${colors[color]}"/>`;
             })
             .join("") +
           "</svg>";
@@ -4902,22 +5077,29 @@ THE SOFTWARE.
             "Selecione Espelho guiado ou Padrão para acompanhar o plano em etapas.";
           return;
         }
-        const z = A.cur.id.startsWith("anim-f2l-br") ? -1 : 1;
+        $("#f2lCue").textContent = f2lPieceCue(A.cur, moves, A.step);
+      }
+      function piecePosition(position) {
+        return [1, 2, 0]
+          .flatMap((i) =>
+            position[i]
+              ? [faceOf(position.map((v, j) => (i === j ? v : 0)))]
+              : [],
+          )
+          .join("");
+      }
+      function f2lPieceCue(c, moves, step) {
+        const z = c.id.startsWith("anim-f2l-br") ? -1 : 1;
         const pieces = simulate(
-          [...moves].reverse().map(inv).concat(moves.slice(0, A.step)),
+          [...moves].reverse().map(inv).concat(moves.slice(0, step)),
         );
         const locate = (y) => {
           const { p } = pieces.find(
             (c) => c.h[0] === 1 && c.h[1] === y && c.h[2] === z,
           );
-          return [1, 2, 0]
-            .flatMap((i) =>
-              p[i] ? [faceOf(p.map((v, j) => (i === j ? v : 0)))] : [],
-            )
-            .join("");
+          return piecePosition(p);
         };
-        $("#f2lCue").textContent =
-          `Após ${A.step} de ${moves.length} movimentos · Canto em ${locate(-1)} · Aresta em ${locate(0)}`;
+        return `Após ${step} de ${moves.length} movimentos · Canto em ${locate(-1)} · Aresta em ${locate(0)}`;
       }
       $("#f2lGuide").onclick = (e) => {
         const b = e.target.closest("button");
@@ -5122,7 +5304,7 @@ THE SOFTWARE.
         cat: "full-oll",
         onlyNew: false,
         force: false,
-        hints: false,
+        hints: true,
         cur: null,
         phase: "idle",
         rev: false,
@@ -5136,7 +5318,7 @@ THE SOFTWARE.
         t0: 0,
         rms: 0,
         ms: 0,
-        target: "",
+        setupProgress: null,
         setup: [],
         tm: 0,
         nx: 0,
@@ -5222,7 +5404,10 @@ THE SOFTWARE.
           drawD();
           return;
         }
-        D.cur = c;
+        const guide =
+          !D.focus && familyByCase.has(c.id) ? practiceVariant(c) : c;
+        D.cur =
+          btConn && !D.force && faceOnly(c) && !faceOnly(guide) ? c : guide;
         D.rev = false;
         D.i = 0;
         D.err = 0;
@@ -5230,13 +5415,13 @@ THE SOFTWARE.
         D.wrong = null;
         D.moves = 0;
         D.first = null;
-        const setup = [...c.m].reverse().map(inv);
+        const setup = [...D.cur.m].reverse().map(inv);
+        D.bt = !!btConn && !D.force && faceOnly(D.cur);
         D.setup = setup;
-        D.bt = !!btConn && !D.force && faceOnly(c);
+        D.setupProgress = D.bt ? makeScrambleProgress(setup) : null;
         resetCube();
         setup.forEach(now);
         if (D.bt) {
-          D.target = applyFacelets(setup);
           resetCube();
           showPhysical();
           D.phase = "setup";
@@ -5259,7 +5444,15 @@ THE SOFTWARE.
           if (k >= m.length || D.phase !== "card") return;
           const t = m[k++];
           enqueue({ mv: t, dur: dur(t) });
-          D.tm = setTimeout(go, dur(t) + 120);
+          D.tm = setTimeout(
+            () => {
+              D.i = k;
+              drawTrainerSteps();
+              drawTrainerGuide();
+              go();
+            },
+            dur(t) + 120,
+          );
         };
         go();
         drawD();
@@ -5304,10 +5497,12 @@ THE SOFTWARE.
           drawD();
         }
       }
-      function trainerSettled(ts) {
-        if (view !== "trainer" || !D.bt) return;
-        if (D.phase === "setup" && physical?.join("") === D.target) {
-          D.phase = "ready";
+      function trainerSettled(ts, move) {
+        if (view !== "trainer" || !D.bt || !physical) return;
+        if (D.phase === "setup") {
+          const state = physical.join("");
+          matchScramble(D.setupProgress, state, move);
+          if (state === D.setupProgress.states.at(-1)) D.phase = "ready";
           drawD();
         } else if (
           D.phase === "run" &&
@@ -5319,9 +5514,6 @@ THE SOFTWARE.
           D.phase = "done";
           rec(D.cur, D.err === 0, ms);
           drawD();
-          D.nx = setTimeout(() => {
-            if (view === "trainer" && D.phase === "done") dStart();
-          }, 2200);
         }
       }
       function dPrimary() {
@@ -5344,6 +5536,84 @@ THE SOFTWARE.
           D.nx = setTimeout(() => {
             if (view === "trainer" && D.phase === "recon-fb") dStart();
           }, 1100);
+      }
+      function drawTrainerSteps() {
+        const p = D.phase;
+        const following = p === "run" || p === "ready" || p === "card";
+        const show =
+          p === "done" ||
+          p === "recon-fb" ||
+          (p === "card" && D.rev) ||
+          (D.hints && (p === "ready" || p === "run"));
+        $("#dSteps").innerHTML = show
+          ? D.cur.m
+              .map((move, index) => {
+                const state =
+                  following && index < D.i
+                    ? "done"
+                    : following && index === D.i
+                      ? "next"
+                      : "";
+                return '<span class="mv ' + state + '">' + move + "</span>";
+              })
+              .join("")
+          : "";
+      }
+      function drawTrainerGuide() {
+        const c = D.cur;
+        const p = D.phase;
+        const visible =
+          c &&
+          (p === "done" ||
+            p === "recon-fb" ||
+            (p === "card" && D.rev) ||
+            (D.hints && (p === "ready" || p === "run")));
+        $("#dGuide").hidden = !visible;
+        if (!visible) return;
+        const info = familyByCase.get(c.id);
+        const step = p === "done" ? c.m.length : p === "recon-fb" ? 0 : D.i;
+        const annotated = info && info.moves.join(" ") === c.m.join(" ");
+        const phase = annotated && info.phases.find(([end]) => step < end);
+        $("#dGuideTitle").textContent =
+          phase?.[1] || info?.title || "Movimento das peças";
+        $("#dGuideDetail").textContent =
+          phase?.[2] ||
+          [c.s, c.t].filter(Boolean).join(" ") ||
+          (c.c.includes("oll")
+            ? "Oriente as peças até os adesivos amarelos ficarem voltados para cima."
+            : "Acompanhe como os cantos e as arestas da última camada trocam de posição.");
+        $("#dGuidePieces").textContent = info
+          ? f2lPieceCue(c, c.m, step)
+          : lastLayerCue(c, step);
+      }
+      function lastLayerCue(c, step) {
+        if (!isLL(c) || step >= c.m.length) return "";
+        const prefix = [...c.m].reverse().map(inv).concat(c.m.slice(0, step));
+        const before = simulate(prefix);
+        const after = simulate([...prefix, c.m[step]]);
+        const changes = before.flatMap((piece, i) => {
+          const next = after[i];
+          if (piece.h[1] !== 1 || (!piece.h[0] && !piece.h[2])) return [];
+          const from = piecePosition(piece.p),
+            to = piecePosition(next.p);
+          const yellow = faceOf(mvec(piece.R, [0, 1, 0]));
+          const newYellow = faceOf(mvec(next.R, [0, 1, 0]));
+          if (from === to && yellow === newYellow) return [];
+          return [
+            from +
+              " → " +
+              to +
+              (yellow === newYellow ? "" : " (amarelo para " + newYellow + ")"),
+          ];
+        });
+        return changes.length ? c.m[step] + " · " + changes.join(" · ") : "";
+      }
+      function setTrainerStep(step) {
+        clearTimeout(D.tm);
+        D.i = Math.max(0, Math.min(step, D.cur.m.length));
+        resetCube();
+        D.setup.concat(D.cur.m.slice(0, D.i)).forEach(now);
+        drawD();
       }
       function drawD(msg) {
         $("#dFocus").hidden = !D.focus;
@@ -5388,21 +5658,17 @@ THE SOFTWARE.
               ? "Você acertou?"
               : "Identifique o caso e lembre o algoritmo. Depois toque em Mostrar.",
             setup:
-              "Com o cubo resolvido, faça este embaralhamento no cubo real.",
+              physical && D.setupProgress
+                ? scrambleHint(D.setupProgress)
+                : "Sincronizando o cubo…",
             ready: "Caso montado. Execute o algoritmo.",
-            run: `Resolvendo… ${D.moves} movs${D.err ? ", " + D.err + " erro" + (D.err > 1 ? "s" : "") : ""}${D.wrong ? ". Desfaça " + D.wrong : ""}`,
+            run: `Resolvendo… ${D.moves} movs${D.err ? ", " + D.err + " erro" + (D.err > 1 ? "s" : "") : ""}${D.wrong ? ". Para corrigir, faça " + inv(D.wrong) : ""}`,
             done: `${fmt(D.ms)} s, ${D.moves} movs, ${(D.moves / (D.ms / 1000)).toFixed(1)} TPS${D.err ? ", " + D.err + " erro" + (D.err > 1 ? "s" : "") : ", sem erros"}`,
           }[p];
-        $("#dScr").textContent = p === "setup" ? D.setup.join(" ") : "";
-        const show = known || (D.hints && (p === "ready" || p === "run"));
-        $("#dSteps").innerHTML = show
-          ? c.m
-              .map(
-                (t, k) =>
-                  `<span class="mv ${p === "run" && k < D.i ? "done" : p === "run" && k === D.i ? "next" : ""}">${t}</span>`,
-              )
-              .join("")
-          : "";
+        if (p === "setup") paintScramble($("#dScr"), D.setupProgress);
+        else $("#dScr").textContent = "";
+        drawTrainerGuide();
+        drawTrainerSteps();
         const opts =
           D.opts
             .map(
@@ -5416,7 +5682,10 @@ THE SOFTWARE.
           recon: opts,
           ["recon-fb"]: B("start", "Próximo", "pri"),
           card: D.rev
-            ? B("ok", "Acertei", "pri") + B("no", "Errei")
+            ? B("back", "Voltar um giro") +
+              B("next", "Avançar um giro") +
+              B("ok", "Acertei", "pri") +
+              B("no", "Errei")
             : B("rev", "Mostrar algoritmo", "pri") + B("skip", "Pular"),
           setup: B("sync", "Sincronizar GAN") + B("skip", "Pular"),
           ready: B("skip", "Pular"),
@@ -5446,6 +5715,8 @@ THE SOFTWARE.
         else if (a === "rev") dReveal();
         else if (a === "ok") dRate(true);
         else if (a === "no") dRate(false);
+        else if (a === "back" || a === "next")
+          setTrainerStep(D.i + (a === "next" ? 1 : -1));
         else if (a === "opt") dAnswer(e.target.dataset.name);
         else if (a === "sync") requestFacelets();
       };
@@ -5800,12 +6071,19 @@ THE SOFTWARE.
               : b.removeAttribute("aria-current"),
           );
         VIEWS.forEach((k) => ($("#v-" + k).hidden = k !== v));
-        if (v === "cube" || v === "algs" || v === "trainer") {
-          ({ algs: $("#slotA"), trainer: $("#slotT"), cube: $("#slotC") })[
-            v
-          ].appendChild(stage);
+        if (["timer", "cube", "algs", "trainer"].includes(v)) {
+          const colors = v === "cube" || v === "timer" ? CUBE_COL : COL;
+          for (const face of Object.keys(mats))
+            mats[face].color.set(colors[face]);
+          ({
+            timer: $("#slotTimer"),
+            algs: $("#slotA"),
+            trainer: $("#slotT"),
+            cube: $("#slotC"),
+          })[v].appendChild(stage);
           reqRender();
         }
+        if (v === "timer" && T.s !== "running") refreshTimerCube();
         if (v === "assoc") drawQ();
         if (v === "cube") {
           updateCubeControls();
@@ -5816,7 +6094,6 @@ THE SOFTWARE.
           D.bt = false;
           D.phase = "idle";
           D.cur = null;
-          D.bt = false;
           resetCube();
           drawD();
         }
@@ -5834,6 +6111,7 @@ THE SOFTWARE.
         }
       };
       renderStats();
+      timerScramble = makeScrambleProgress(scramble());
       setView(
         VIEWS.includes(ls.get("cfop_view")) ? ls.get("cfop_view") : "timer",
       );
