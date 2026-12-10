@@ -60,11 +60,29 @@ svg.spark{width:100%;height:150px;display:block}
 dialog{background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:22px;padding:22px;max-width:min(420px,92vw)}
 dialog::backdrop{background:#000a}dialog h2{font-size:1.05rem;margin-bottom:6px}dialog p{color:var(--mut);margin-bottom:12px;font-size:14px}
 dialog input{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--tx);font:15px ui-monospace,monospace;margin-bottom:14px}
+.pill{padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--panel);font-size:12px;font-weight:600;color:var(--mut)}
+.pill[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.search{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--tx);font:inherit}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;max-height:48vh;overflow:auto;padding:10px;align-content:start}
+.list .btn{text-align:left;font-size:12.5px;padding:8px 10px}.list .btn[aria-pressed=true]{border-color:var(--red);background:#ff4d4f1f}
+.list .btn.ok::after{content:" \2713";color:var(--grn)}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+.mv{font:700 15px ui-monospace,Menlo,monospace;padding:5px 9px;border-radius:9px;background:var(--panel2);border:1px solid var(--line)}
+.mv.done{color:var(--mut);opacity:.55}.mv.next{background:var(--red);border-color:var(--red);color:#fff}
+.tag{display:inline-block;padding:1px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mut);font-size:12px;font-weight:600;vertical-align:middle}
+.diag{display:block;width:100%;height:auto}
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.acard{display:grid;grid-template-columns:112px minmax(0,1fr);gap:8px 14px;align-content:start}
+.acard>.full{grid-column:1/-1}
+.alg{font:600 14px/1.5 ui-monospace,Menlo,monospace;color:var(--tx);word-break:break-word;margin-top:6px}
+.acard textarea{width:100%;min-height:64px;resize:vertical;padding:9px 11px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--tx);font:inherit;font-size:14px}
+.btn[aria-pressed=true]{border-color:var(--red)}
+#slotC{display:grid}#slotA #stage{height:min(52vh,480px)}
 @media(max-width:820px){
 body{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
 nav{order:2;flex-direction:row;justify-content:space-around;border:0;border-top:1px solid var(--line);padding:6px 0 calc(6px + env(safe-area-inset-bottom))}.logo{display:none}
 main{padding-top:calc(14px + env(safe-area-inset-top))}
-.tgrid,.cgrid{grid-template-columns:1fr}.cgrid{height:auto}#stage{height:52vh}}
+nav button{flex:1;width:auto}.tgrid,.cgrid{grid-template-columns:1fr}.cgrid{height:auto}#stage{height:52vh}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -73,6 +91,9 @@ main{padding-top:calc(14px + env(safe-area-inset-top))}
   <svg class="logo" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 5h6v6H5zM21 5h6v6h-6zM13 13h6v6h-6zM5 21h6v6H5zM21 21h6v6h-6z" fill="#FF4D4F"/></svg>
   <button data-v="timer" aria-current="page"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg>Timer</button>
   <button data-v="cube"><svg viewBox="0 0 24 24"><path d="M12 2.5l8.5 4.7v9.6L12 21.5l-8.5-4.7V7.2zM3.5 7.2L12 12l8.5-4.8M12 12v9.5"/></svg>Cubo</button>
+  <button data-v="algs"><svg viewBox="0 0 24 24"><path d="M4 6h9M4 12h16M4 18h11"/><circle cx="18.5" cy="6" r="1.6"/><circle cx="19" cy="18" r="1.6"/></svg>Algos</button>
+  <button data-v="trainer"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/></svg>Treino</button>
+  <button data-v="assoc"><svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="7" height="7" rx="1.5"/><path d="M14 6h6.5M14 9.5h4M3.5 16h17M3.5 20h11"/></svg>Casos</button>
   <button data-v="stats"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Stats</button>
 </nav>
 <main>
@@ -99,7 +120,7 @@ main{padding-top:calc(14px + env(safe-area-inset-top))}
 
   <section class="view" id="v-cube" hidden>
     <div class="cgrid">
-      <div id="stage" aria-label="Cubo 3D. Arraste para girar a câmera."></div>
+      <div id="slotC"><div id="stage" aria-label="Cubo 3D. Arraste para girar a câmera."></div></div>
       <div class="side">
         <div class="card"><div class="row" style="justify-content:space-between"><span style="color:var(--mut)">Último movimento</span><b id="last" style="font:700 1.4rem ui-monospace,monospace">—</b></div></div>
         <div class="row" style="justify-content:stretch"><button class="btn" id="vScr" style="flex:1">Embaralhar</button><button class="btn" id="vRst" style="flex:1">Resolvido</button></div>
@@ -111,8 +132,69 @@ main{padding-top:calc(14px + env(safe-area-inset-top))}
   <section class="view" id="v-stats" hidden>
     <div class="tiles" id="tiles2" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))"></div>
     <div class="card" style="margin-bottom:16px"><div id="spark"></div><p style="color:var(--mut);font-size:13px">Últimas 60 resoluções. Quanto mais baixa a linha, mais rápido.</p></div>
-    <div class="row" style="justify-content:flex-start;margin-bottom:12px"><button class="btn" id="exp">Exportar JSON</button><button class="btn" id="clr">Apagar tudo</button></div>
+    <div class="row" style="justify-content:flex-start;margin-bottom:12px"><button class="btn" id="exp">Exportar JSON</button><button class="btn" id="clr">Apagar tudo</button><button class="btn" id="imp">Importar backup antigo</button><input type="file" id="impF" accept=".json,application/json" hidden><span class="sw" id="impMsg" role="status"></span></div>
     <div class="card"><ol id="all"></ol></div>
+  </section>
+
+  <section class="view" id="v-algs" hidden>
+    <div class="cgrid">
+      <div style="display:grid;gap:14px;align-content:start;min-width:0">
+        <div id="slotA"></div>
+        <div class="card">
+          <div class="row" style="justify-content:space-between;align-items:flex-start">
+            <div style="text-align:left;display:flex;gap:14px;align-items:flex-start"><div id="aDiag" style="width:96px;flex:none"></div><div><b id="cName" style="font-size:1.1rem">Escolha um caso</b> <span class="tag" id="cBadge"></span><p id="cNote" style="color:var(--mut);font-size:14px"></p></div></div>
+            <button class="btn" id="aLearn">Marcar aprendido</button>
+          </div>
+          <div class="steps" id="steps" aria-live="polite"></div>
+          <div class="row" style="justify-content:flex-start">
+            <button class="btn" id="aRst">Reiniciar</button><button class="btn" id="aPrev">Anterior</button><button class="btn pri" id="aPlay">Reproduzir</button><button class="btn" id="aNext">Próximo</button>
+            <select class="btn" id="aSpd" aria-label="Velocidade"><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+            <select class="btn" id="aAlt" aria-label="Variação" hidden></select>
+          </div>
+        </div>
+      </div>
+      <div class="side" style="min-width:0">
+        <div class="row" id="cats" style="justify-content:flex-start"></div>
+        <input class="search" id="aq" placeholder="Buscar caso (ex.: Ga, OLL 33, Sune)" autocomplete="off">
+        <div class="card list" id="alist"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-trainer" hidden>
+    <div class="cgrid">
+      <div style="display:grid;gap:14px;align-content:start;min-width:0">
+        <div id="slotT"></div>
+        <div class="card" style="text-align:center">
+          <span class="tag" id="dTag" hidden></span>
+          <div id="dDiag" style="width:min(230px,62%);margin:10px auto 0"></div>
+          <h2 id="dName" style="font-size:1.45rem;margin:6px 0">Treino de casos</h2>
+          <p id="dHint" style="color:var(--mut);min-height:1.5em" aria-live="polite"></p>
+          <div class="scr" id="dScr" style="margin:10px auto;font-size:1rem"></div>
+          <div class="steps" id="dSteps" style="justify-content:center"></div>
+          <div class="row" id="dBtns"></div>
+        </div>
+      </div>
+      <div class="side" style="min-width:0">
+        <div class="row" id="dmode" style="justify-content:flex-start"><button class="pill" data-m="run" aria-pressed="true">Execução</button><button class="pill" data-m="recon" aria-pressed="false">Reconhecimento</button></div>
+        <div class="row" id="dcats" style="justify-content:flex-start"></div>
+        <label class="sw"><input type="checkbox" id="dNew"> Só casos não aprendidos</label>
+        <label class="sw"><input type="checkbox" id="dForce"> Usar modo cartão mesmo com o cubo conectado</label>
+        <label class="sw"><input type="checkbox" id="dHints"> Mostrar os movimentos durante o treino</label>
+        <div class="tiles" id="dTiles" style="margin:0"></div>
+        <div class="card"><ol id="dLog"></ol></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-assoc" hidden>
+    <div class="row" style="justify-content:flex-start;margin-bottom:12px">
+      <input class="search" id="qa" placeholder="Buscar caso ou anotação…" style="max-width:340px">
+      <label class="sw"><input type="checkbox" id="qNotes"> Só com comentário</label>
+      <span class="sw">AUF</span><span class="row" id="qauf"></span>
+    </div>
+    <div class="row" id="qcats" style="justify-content:flex-start;margin-bottom:14px"></div>
+    <div class="agrid" id="qlist"></div>
   </section>
 </main>
 
@@ -126,6 +208,7 @@ main{padding-top:calc(14px + env(safe-area-inset-top))}
 <script type="module">
 const $=s=>document.querySelector(s);
 const ls={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
+const ALGS=[{"id":"jb","c":"2look-pll","n":"Jb Perm (Adjacentes)","b":"Cantos","m":["R","U","R'","F'","R","U","R'","U'","R'","F","R2","U'","R'","U'"],"a":[{"l":"Jb Perm (Padrão)","m":["R","U","R'","F'","R","U","R'","U'","R'","F","R2","U'","R'","U'"]},{"l":"T Perm","m":["R","U","R'","U'","R'","F","R2","U'","R'","U'","R","U","R'","F'"]},{"l":"Aa Perm","m":["x","R'","U","R'","D2","R","U'","R'","D2","R2","x'"]}],"s":"Headlights na ESQUERDA. Sem headlights? Execute 1× em qualquer lado para criar headlights.","t":"Permuta dois cantos adjacentes à direita mantendo os headlights da esquerda alinhados. Executar 2× resolve casos sem headlights."},{"id":"y-perm","c":"2look-pll","n":"Y Perm (Diagonal)","b":"Cantos","m":["F","R","U'","R'","U'","R","U","R'","F'","R","U","R'","U'","R'","F","R","F'"],"a":[{"l":"Y Perm (Padrão)","m":["F","R","U'","R'","U'","R","U","R'","F'","R","U","R'","U'","R'","F","R","F'"]},{"l":"V Perm","m":["R'","U","R'","U'","y","R'","F'","R2","U'","R'","U","R'","F","R","F","y'"]}],"s":"Nenhum headlight nos 4 lados. Qualquer ângulo.","t":"Troca cantos diagonais. A segunda metade é Sexy Move + Sledgehammer."},{"id":"ua-m","c":"2look-pll","n":"Ua Perm","b":"Edges","m":["M2","U","M","U2","M'","U","M2"],"a":[{"l":"M2 (Padrão)","m":["M2","U","M","U2","M'","U","M2"]},{"l":"R U (2-gen)","m":["R","U'","R","U","R","U","R","U'","R'","U'","R2"]},{"l":"R U (Barra frente)","m":["R2","U'","R'","U'","R","U","R","U","R","U'","R"]}],"s":"Barra pronta ATRÁS (ou na frente na 3ª opção). Edge da frente vai para a DIREITA.","t":"Cicla 3 edges levando a peça frontal para a direita. Ambos os giros de U na versão M2 seguem o mesmo sentido."},{"id":"ub-m","c":"2look-pll","n":"Ub Perm","b":"Edges","m":["M2","U'","M","U2","M'","U'","M2"],"a":[{"l":"M2 (Padrão)","m":["M2","U'","M","U2","M'","U'","M2"]},{"l":"R U (2-gen)","m":["R2","U","R","U","R'","U'","R'","U'","R'","U","R'"]}],"s":"Barra pronta ATRÁS. Edge da frente vai para a ESQUERDA.","t":"Espelho do Ua Perm: cicla 3 edges levando a peça frontal para a esquerda."},{"id":"h-pll","c":"2look-pll","n":"H Perm","b":"Edges","m":["M2","U","M2","U2","M2","U","M2"],"a":[{"l":"M2 (Padrão)","m":["M2","U","M2","U2","M2","U","M2"]},{"l":"R2 U2 (2-gen)","m":["R2","U2","R","U2","R2","U2","R2","U2","R","U2","R2"]}],"s":"Todas as 4 edges têm a cor oposta aos cantos. Qualquer ângulo.","t":"Alterna M2 com U/U2 para trocar os dois pares de edges opostas."},{"id":"z-pll","c":"2look-pll","n":"Z Perm","b":"Edges","m":["M'","U","M2","U","M2","U","M'","U2","M2","U'"],"a":[{"l":"M-slice (Padrão)","m":["M'","U","M2","U","M2","U","M'","U2","M2","U'"]},{"l":"M-slice (Sem U' final)","m":["M2","U","M2","U","M'","U2","M2","U2","M'"]},{"l":"R U (2-gen)","m":["R'","U'","R","U'","R","U","R","U'","R'","U","R","U","R2","U'","R'"]}],"s":"Sem barra; segure para que a edge da FRENTE troque com a ESQUERDA.","t":"Troca dois pares de edges adjacentes sem alterar os cantos."},{"id":"dot","c":"2look-oll","n":"Dot Shape","b":"Cruz","m":["F","R","U","R'","U'","F'","f","R","U","R'","U'","f'"],"s":"Apenas o centro amarelo no topo. Qualquer ângulo.","t":"A primeira parte orienta duas edges formando o L; a segunda usa wide f para fechar a cruz amarela."},{"id":"i-shape","c":"2look-oll","n":"I-Shape","b":"Cruz","m":["F","R","U","R'","U'","F'"],"s":"Linha amarela na HORIZONTAL (esquerda–direita).","t":"F + Sexy Move + F' orienta duas edges opostas."},{"id":"l-shape","c":"2look-oll","n":"L-Shape","b":"Cruz","m":["f","R","U","R'","U'","f'"],"a":[{"l":"f (Wide · 1 passo)","m":["f","R","U","R'","U'","f'"]},{"l":"F (Sexy 2×)","m":["F","R","U","R'","U'","R","U","R'","U'","F'"]}],"s":"L amarelo apontando para FRENTE e DIREITA (ou trás-esquerda na 2ª opção).","t":"Wide f + Sexy Move + f' orienta duas edges adjacentes de uma vez."},{"id":"sune","c":"2look-oll","n":"Sune","b":"OCLL","m":["R","U","R'","U","R","U2","R'"],"a":[{"l":"Mão Direita (Padrão)","m":["R","U","R'","U","R","U2","R'"]},{"l":"Back-Sune (L')","m":["L'","U'","L","U'","L'","U2","L"]}],"s":"1 canto pronto em frente-esquerda + amarelo olhando pra frente em frente-direita.","t":"Orienta 3 cantos no sentido horário preservando o F2L."},{"id":"antisune","c":"2look-oll","n":"Antisune","b":"OCLL","m":["R","U2","R'","U'","R","U'","R'"],"a":[{"l":"Mão Direita (Padrão)","m":["R","U2","R'","U'","R","U'","R'"]},{"l":"Frente-esquerda (R')","m":["R'","U'","R","U'","R'","U2","R"]}],"s":"1 canto pronto atrás-direita + amarelo olhando pra frente em frente-esquerda.","t":"Desfaz exatamente o Sune: orienta 3 cantos no sentido anti-horário sem afetar o F2L."},{"id":"h-oll","c":"2look-oll","n":"H (OLL)","b":"OCLL","m":["R","U","R'","U","R","U'","R'","U","R","U2","R'"],"a":[{"l":"2-gen (Padrão)","m":["R","U","R'","U","R","U'","R'","U","R","U2","R'"]},{"l":"F (Sexy 3×) F'","m":["F","R","U","R'","U'","R","U","R'","U'","R","U","R'","U'","F'"]}],"s":"0 cantos prontos; 2 pares de headlights amarelos na Esquerda e Direita.","t":"Orienta os 4 cantos simultaneamente sem rotações."},{"id":"pi","c":"2look-oll","n":"Pi","b":"OCLL","m":["R","U2","R2","U'","R2","U'","R2","U2","R"],"s":"0 cantos prontos; 1 par de headlights amarelos na ESQUERDA.","t":"Orienta os 4 cantos usando apenas R e U através de giros de R2 alternados com U'."},{"id":"t-oll","c":"2look-oll","n":"T (OLL)","b":"OCLL","m":["r","U","R'","U'","r'","F","R","F'"],"a":[{"l":"Wide r (Padrão)","m":["r","U","R'","U'","r'","F","R","F'"]},{"l":"Comutador D (Sem F)","m":["R","U","R","D","R'","U'","R","D'","R2"]}],"s":"2 cantos prontos na direita; amarelos da esquerda apontando para frente e trás.","t":"Inicia com wide r no Sexy Move e fecha com Sledgehammer modificado (r' F R F')."},{"id":"u-oll","c":"2look-oll","n":"U (OLL)","b":"OCLL","m":["R2","D","R'","U2","R","D'","R'","U2","R'"],"a":[{"l":"D primeiro (Padrão)","m":["R2","D","R'","U2","R","D'","R'","U2","R'"]},{"l":"D' primeiro (Espelho)","m":["R2","D'","R","U2","R'","D","R","U2","R"]}],"s":"2 cantos prontos atrás; headlights amarelos na FRENTE.","t":"Usa a camada D para girar os dois cantos frontais em direções opostas mantendo as edges orientadas."},{"id":"l-oll","c":"2look-oll","n":"L (OLL)","b":"OCLL","m":["F","R'","F'","r","U","R","U'","r'"],"a":[{"l":"F R' F' r (J Perm)","m":["F","R'","F'","r","U","R","U'","r'"]},{"l":"F' r U R'","m":["F'","r","U","R'","U'","r'","F","R"]}],"s":"2 cantos prontos na diagonal.","t":"Espelho/inverso do caso T; executar T seguido de L retorna o cubo ao estado resolvido."},{"id":"anim-f2l-fr1","c":"f2l","n":"Par Pronto (FR)","b":"Frente-Direita","m":["U","R","U'","R'"],"s":"Slot alvo: Frente-Direita (4 giros).","t":"Par montado no topo; posiciona sobre o slot e encaixa em 4 giros."},{"id":"anim-f2l-fr2","c":"f2l","n":"Split Direto (FR)","b":"Frente-Direita","m":["R","U","R'"],"s":"Slot alvo: Frente-Direita (3 giros).","t":"Cores opostas no topo com edge alinhada: abre, conecta e fecha em 3 giros."},{"id":"anim-f2l-br1","c":"f2l","n":"Par Pronto (BR)","b":"Trás-Direita","m":["U'","R'","U","R"],"s":"Slot alvo: Trás-Direita (4 giros).","t":"Inserção direta no slot Trás-Direita sem rotação de cubo."},{"id":"anim-f2l-br2","c":"f2l","n":"Split Direto (BR)","b":"Trás-Direita","m":["R'","U'","R"],"s":"Slot alvo: Trás-Direita (3 giros).","t":"Inserção em 3 giros no slot de trás, mantendo os slots frontais livres."},{"id":"anim-f2l-fr3","c":"f2l","n":"Mesma Cor (FR)","b":"Frente-Direita","m":["U'","R","U'","R'","U","R","U","R'"],"s":"Slot alvo: Frente-Direita (8 giros).","t":"Esconde o canto no slot enquanto a edge gira para formar Split Direto."},{"id":"anim-f2l-fr4","c":"f2l","n":"Separar Par (FR)","b":"Frente-Direita","m":["R","U'","R'","U2","R","U","R'"],"s":"Slot alvo: Frente-Direita (7 giros).","t":"Trava o canto no slot para separar o par grudado errado e alinha com U2."},{"id":"anim-f2l-br3","c":"f2l","n":"Mesma Cor (BR)","b":"Trás-Direita","m":["U","R'","U","R","U'","R'","U'","R"],"s":"Slot alvo: Trás-Direita (8 giros).","t":"Esconde o canto atrás enquanto a edge gira no topo para o slot Trás-Direita."},{"id":"anim-f2l-fr5","c":"f2l","n":"Branco Topo (FR)","b":"Frente-Direita","m":["U","R","U2","R'","U","R","U'","R'"],"s":"Slot alvo: Frente-Direita (8 giros).","t":"Esconde a edge alinhada, gira o canto U2 por cima para montar Par Pronto e insere."},{"id":"anim-f2l-br4","c":"f2l","n":"Branco Topo (BR)","b":"Trás-Direita","m":["U'","R'","U2","R","U'","R'","U","R"],"s":"Slot alvo: Trás-Direita (8 giros).","t":"Espelho para o slot Trás-Direita sem rotacionar o cubo."},{"id":"anim-f2l-fr6","c":"f2l","n":"Canto Preso F","b":"Frente-Direita","m":["R","U'","R'","U","R","U'","R'"],"s":"Slot alvo: Frente-Direita (7 giros).","t":"Extrai o canto já conectando ao Par Pronto no topo."},{"id":"anim-f2l-fr7","c":"f2l","n":"Canto Preso R","b":"Frente-Direita","m":["R","U","R'","U'","R","U","R'"],"s":"Slot alvo: Frente-Direita (7 giros).","t":"Sexy Move extrai o canto armando o Split Direto."},{"id":"anim-f2l-fr8","c":"f2l","n":"Edge Invertida","b":"Frente-Direita","m":["R","U'","R'","U'","F'","U","F"],"s":"Slot alvo: Frente-Direita (7 giros).","t":"Extrai a edge presa e insere pelo slot frontal com F' U F sem rotação."},{"id":"full-f2l-1","c":"full-f2l","n":"F2L 1","b":"Básicos","m":["U","R","U'","R'"],"g":"Básicos","s":"Full F2L #1 · Básicos","t":"Resolve o slot Frente-Direita preservando a cruz e os outros três slots."},{"id":"full-f2l-2","c":"full-f2l","n":"F2L 2","b":"Básicos","m":["y'","U'","R'","U","R","y"],"g":"Básicos","s":"Full F2L #2 · Básicos","t":"Resolve o slot Frente-Direita preservando a cruz e os outros três slots."},{"id":"full-f2l-3","c":"full-f2l","n":"F2L 3","b":"Básicos","m":["y'","R'","U'","R","y"],"g":"Básicos","s":"Full F2L #3 · Básicos","t":"Resolve o slot Frente-Direita preservando a cruz e os outros três slots."},{"id":"full-f2l-4","c":"full-f2l","n":"F2L 4","b":"Básicos","m":["R","U","R'"],"g":"Básicos","s":"Full F2L #4 · Básicos","t":"Resolve o slot Frente-Direita preservando a cruz e os outros três slots."},{"id":"full-f2l-5","c":"full-f2l","n":"F2L 5","b":"Canto no Topo","m":["U'","R","U","R'","U2","R","U'","R'"],"g":"Canto no Topo","s":"Full F2L #5 · Canto no Topo","t":"Resolve o slot Frente-Direita preservando a cruz e os outros três slots."},{"id":"full-f2l-6","c":"full-f2l","n":"F2L 6","b":"Canto no Topo","m":["d","R'","U'","R","U2","R'","U","R","d'"],"g":"Canto no Topo","s":"Full F2L #6 · Canto no Topo","t":"Resolve o slot Frente-Direita preservando a cruz e os outros três slots."},{"id":"full-f2l-7","c":"full-f2l","n":"F2L 7","b":"Canto no Topo","m":["U'","R","U2","R'","U2","R","U'","R'"],"g":"Canto no Topo","s":"Full F2L #7 · Canto no Topo","t":"Resolve o slot Frente-Direita preservando a cruz e os outros três slots."},{"id":"full-f2l-8","c":"full-f2l","n":"F2L 8","b":"Canto no Topo","m":["d","R'","U2","R","U2","R'","U","R","d'"],"g":"Canto no Topo","s":"Full F2L #8 · Canto no Topo","t":"Resolve o slot Frente-Direita preservando a cruz e os outros três slots."},{"id":"full-f2l-9","c":"full-f2l","n":"F2L 9","b":"Canto no Topo","m":["U'","R","U'","R'","U","F'","U'","F"],"g":"Canto no Topo","s":"Full F2L #9 · Canto no Topo","t":"Resolve o slot Frente-Direita preservando a cruz e os outros três slots."},{"id":"full-f2l-10","c":"full-f2l","n":"F2L 10","b":"Canto no Topo","m":["U'","R","U","R'","U","R","U","R'"],"g":"Canto no Topo","s":"Full F2L #10 · Canto no Topo","t":"Resolve o slot Frente-Direita preservando a cruz e os outros três slots."},{"id":"full-f2l-11","c":"full-f2l","n":"F2L 11","b":"Canto no Topo","m":["U'","R","U2","R'","U","F'","U'","F"],"g":"Canto no Topo","s":"Full F2L #11 · Canto no Topo","t":"Resolve o slot Frente-Direita preservando a cruz e os outros três slots."},{"id":"full-f2l-12","c":"full-f2l","n":"F2L 12","b":"Canto no Topo","m":["R","U'","R'","U","R","U'","R'","U2","R","U'","R'"],"g":"Canto no Topo","s":"Full F2L #12 · Canto no Topo","t":"Resolve o slot Frente-Direita preservando a cruz e os outros três slots."},{"id":"full-f2l-13","c":"full-f2l","n":"F2L 13","b":"Canto no Topo","m":["y'","U","R'","U","R","U'","R'","U'","R","y"],"g":"Canto no Topo","s":"Full F2L #13 · Canto no Topo","t":"Resolve o slot Frente-Direita preservando a cruz e os outros três slots."},{"id":"full-f2l-14","c":"full-f2l","n":"F2L 14","b":"Canto no Topo","m":["U'","R","U'","R'","U","R","U","R'"],"g":"Canto no Topo","s":"Full F2L #14 · Canto no Topo","t":"Resolve o slot Frente-Direita preservando a cruz e os outros três slots."},{"id":"full-f2l-15","c":"full-f2l","n":"F2L 15","b":"Canto no Topo","m":["R'","D'","R","U'","R'","D","R","U","R","U'","R'"],"g":"Canto no Topo","s":"Full F2L #15 · Canto no Topo","t":"Resolve o slot Frente-Direita preservando a cruz e os outros três slots."},{"id":"full-f2l-16","c":"full-f2l","n":"F2L 16","b":"Canto no Topo","m":["R","U'","R'","U2","F'","U'","F"],"g":"Canto no Topo","s":"Full F2L #16 · Canto no Topo","t":"Resolve o slot Frente-Direita preservando a cruz e os outros três slots."},{"id":"full-f2l-17","c":"full-f2l","n":"F2L 17","b":"Branco no Topo","m":["R","U2","R'","U'","R","U","R'"],"g":"Branco no Topo","s":"Full F2L #17 · Branco no Topo","t":"Resolve o slot Frente-Direita preservando a cruz e os outros três slots."},{"id":"full-f2l-18","c":"full-f2l","n":"F2L 18","b":"Branco no Topo","m":["y'","R'","U2","R","U","R'","U'","R","y"],"g":"Branco no Topo","s":"Full F2L #18 · Branco no Topo","t":"Resolve o slot Frente-Direita preservando a cruz e os outros três slots."},{"id":"full-f2l-19","c":"full-f2l","n":"F2L 19","b":"Branco no Topo","m":["U","R","U2","R'","U","R","U'","R'"],"g":"Branco no Topo","s":"Full F2L #19 · Branco no Topo","t":"Resolve o slot Frente-Direita preservando a cruz e os outros três slots."},{"id":"full-f2l-20","c":"full-f2l","n":"F2L 20","b":"Branco no Topo","m":["y'","U'","R'","U2","R","U'","R'","U","R","y"],"g":"Branco no Topo","s":"Full F2L #20 · Branco no Topo","t":"Resolve o slot Frente-Direita preservando a cruz e os outros três slots."},{"id":"full-f2l-21","c":"full-f2l","n":"F2L 21","b":"Branco no Topo","m":["U2","R","U","R'","U","R","U'","R'"],"g":"Branco no Topo","s":"Full F2L #21 · Branco no Topo","t":"Resolve o slot Frente-Direita preservando a cruz e os outros três slots."},{"id":"full-f2l-22","c":"full-f2l","n":"F2L 22","b":"Branco no Topo","m":["F'","L'","U2","L","F"],"g":"Branco no Topo","s":"Full F2L #22 · Branco no Topo","t":"Resolve o slot Frente-Direita preservando a cruz e os outros três slots."},{"id":"full-f2l-23","c":"full-f2l","n":"F2L 23","b":"Branco no Topo","m":["U","R","U'","R'","U'","R","U'","R'","U","R","U'","R'"],"g":"Branco no Topo","s":"Full F2L #23 · Branco no Topo","t":"Resolve o slot Frente-Direita preservando a cruz e os outros três slots."},{"id":"full-f2l-24","c":"full-f2l","n":"F2L 24","b":"Branco no Topo","m":["F","U","R","U'","R'","F'","R","U'","R'"],"g":"Branco no Topo","s":"Full F2L #24 · Branco no Topo","t":"Resolve o slot Frente-Direita preservando a cruz e os outros três slots."},{"id":"full-f2l-25","c":"full-f2l","n":"F2L 25","b":"Canto no Slot","m":["R'","F'","R","U","R","U'","R'","F"],"g":"Canto no Slot","s":"Full F2L #25 · Canto no Slot","t":"Resolve o slot Frente-Direita preservando a cruz e os outros três slots."},{"id":"full-f2l-26","c":"full-f2l","n":"F2L 26","b":"Canto no Slot","m":["U","R","U'","R'","F","R'","F'","R"],"g":"Canto no Slot","s":"Full F2L #26 · Canto no Slot","t":"Resolve o slot Frente-Direita preservando a cruz e os outros três slots."},{"id":"full-f2l-27","c":"full-f2l","n":"F2L 27","b":"Canto no Slot","m":["R","U'","R'","U","R","U'","R'"],"g":"Canto no Slot","s":"Full F2L #27 · Canto no Slot","t":"Resolve o slot Frente-Direita preservando a cruz e os outros três slots."},{"id":"full-f2l-28","c":"full-f2l","n":"F2L 28","b":"Canto no Slot","m":["R","U","R'","U'","F","R'","F'","R"],"g":"Canto no Slot","s":"Full F2L #28 · Canto no Slot","t":"Resolve o slot Frente-Direita preservando a cruz e os outros três slots."},{"id":"full-f2l-29","c":"full-f2l","n":"F2L 29","b":"Canto no Slot","m":["R'","F","R","F'","U","R","U'","R'"],"g":"Canto no Slot","s":"Full F2L #29 · Canto no Slot","t":"Resolve o slot Frente-Direita preservando a cruz e os outros três slots."},{"id":"full-f2l-30","c":"full-f2l","n":"F2L 30","b":"Canto no Slot","m":["R","U","R'","U'","R","U","R'"],"g":"Canto no Slot","s":"Full F2L #30 · Canto no Slot","t":"Resolve o slot Frente-Direita preservando a cruz e os outros três slots."},{"id":"full-f2l-31","c":"full-f2l","n":"F2L 31","b":"Edge no Slot","m":["U'","R'","F","R","F'","R","U'","R'"],"g":"Edge no Slot","s":"Full F2L #31 · Edge no Slot","t":"Resolve o slot Frente-Direita preservando a cruz e os outros três slots."},{"id":"full-f2l-32","c":"full-f2l","n":"F2L 32","b":"Edge no Slot","m":["R","U","R'","U'","R","U","R'","U'","R","U","R'"],"g":"Edge no Slot","s":"Full F2L #32 · Edge no Slot","t":"Resolve o slot Frente-Direita preservando a cruz e os outros três slots."},{"id":"full-f2l-33","c":"full-f2l","n":"F2L 33","b":"Edge no Slot","m":["U'","R","U'","R'","U2","R","U'","R'"],"g":"Edge no Slot","s":"Full F2L #33 · Edge no Slot","t":"Resolve o slot Frente-Direita preservando a cruz e os outros três slots."},{"id":"full-f2l-34","c":"full-f2l","n":"F2L 34","b":"Edge no Slot","m":["U","R","U","R'","U2","R","U","R'"],"g":"Edge no Slot","s":"Full F2L #34 · Edge no Slot","t":"Resolve o slot Frente-Direita preservando a cruz e os outros três slots."},{"id":"full-f2l-35","c":"full-f2l","n":"F2L 35","b":"Edge no Slot","m":["U'","R","U","R'","U","F'","U'","F"],"g":"Edge no Slot","s":"Full F2L #35 · Edge no Slot","t":"Resolve o slot Frente-Direita preservando a cruz e os outros três slots."},{"id":"full-f2l-36","c":"full-f2l","n":"F2L 36","b":"Edge no Slot","m":["U","F'","U'","F","U'","R","U","R'"],"g":"Edge no Slot","s":"Full F2L #36 · Edge no Slot","t":"Resolve o slot Frente-Direita preservando a cruz e os outros três slots."},{"id":"full-f2l-37","c":"full-f2l","n":"F2L 37","b":"Ambos no Slot","m":["R","U'","R'","U2","F'","U2","F","U'","R","U","R'"],"g":"Ambos no Slot","s":"Full F2L #37 · Ambos no Slot","t":"Resolve o slot Frente-Direita preservando a cruz e os outros três slots."},{"id":"full-f2l-38","c":"full-f2l","n":"F2L 38","b":"Ambos no Slot","m":["R","U'","R'","U'","R","U","R'","U2","R","U'","R'"],"g":"Ambos no Slot","s":"Full F2L #38 · Ambos no Slot","t":"Resolve o slot Frente-Direita preservando a cruz e os outros três slots."},{"id":"full-f2l-39","c":"full-f2l","n":"F2L 39","b":"Ambos no Slot","m":["R","U'","R'","U","R","U2","R'","U","R","U'","R'"],"g":"Ambos no Slot","s":"Full F2L #39 · Ambos no Slot","t":"Resolve o slot Frente-Direita preservando a cruz e os outros três slots."},{"id":"full-f2l-40","c":"full-f2l","n":"F2L 40","b":"Ambos no Slot","m":["R","U'","R'","F'","L'","U2","L","F"],"g":"Ambos no Slot","s":"Full F2L #40 · Ambos no Slot","t":"Resolve o slot Frente-Direita preservando a cruz e os outros três slots."},{"id":"full-f2l-41","c":"full-f2l","n":"F2L 41","b":"Ambos no Slot","m":["R","U'","R'","U'","R","U'","R'","U","F'","U'","F"],"g":"Ambos no Slot","s":"Full F2L #41 · Ambos no Slot","t":"Resolve o slot Frente-Direita preservando a cruz e os outros três slots."},{"id":"trig-sexy","c":"triggers","n":"Sexy Move","b":"4 giros","m":["R","U","R'","U'"],"s":"Trigger oficial (R U R' U')","t":"Home Grip: R sobe no punho direito, U no indicador direito, R' desce no punho e U' no indicador esquerdo."},{"id":"trig-inv-sexy","c":"triggers","n":"Inverse Sexy","b":"4 giros","m":["U","R","U'","R'"],"s":"Trigger oficial (U R U' R')","t":"Fluxo alternado entre mãos: indicador direito (U), punho direito (R), indicador esquerdo (U') e punho direito (R')."},{"id":"trig-rev-sexy","c":"triggers","n":"Reverse Sexy","b":"4 giros","m":["R'","U'","R","U"],"s":"Trigger oficial (R' U' R U)","t":"Inicia descendo R' no punho direito e alternando com U' esquerdo, R direito e U direito."},{"id":"trig-lefty-sexy","c":"triggers","n":"Lefty Sexy","b":"4 giros","m":["L'","U'","L","U"],"s":"Trigger oficial (L' U' L U)","t":"Espelho exato do Sexy Move na mão esquerda."},{"id":"trig-sledge","c":"triggers","n":"Sledgehammer","b":"4 giros","m":["R'","F","R","F'"],"s":"Trigger oficial (R' F R F')","t":"R' desce no punho, F empurra com indicador direito, R sobe no punho e F' sobe com polegar direito."},{"id":"trig-left-sledge","c":"triggers","n":"Left Sledgehammer","b":"4 giros","m":["L","F'","L'","F"],"s":"Trigger oficial (L F' L' F)","t":"Espelho do Sledgehammer na mão esquerda."},{"id":"trig-hedge","c":"triggers","n":"Hedgeslammer","b":"4 giros","m":["F","R'","F'","R"],"s":"Trigger oficial (F R' F' R)","t":"Inverso do Sledgehammer: F com indicador direito, R' punho, F' polegar direito e R punho."},{"id":"trig-niklas","c":"triggers","n":"Niklas","b":"8 giros","m":["R","U'","L'","U","R'","U'","L","U"],"s":"Trigger oficial (R U' L' U R' U' L U)","t":"Alterna punho direito e esquerdo com flicks de indicador em U' e U."},{"id":"full-pll-ua","c":"full-pll","n":"Ua Perm","b":"Edges","m":["M2","U","M","U2","M'","U","M2"],"g":"Edges","a":[{"l":"M2","m":["M2","U","M","U2","M'","U","M2"]},{"l":"R U","m":["R","U'","R","U","R","U","R","U'","R'","U'","R2"]}],"s":"Barra atrás; edge frontal vai para a direita.","t":"Permuta a última camada em 1 passo preservando o F2L e o topo orientado."},{"id":"full-pll-ub","c":"full-pll","n":"Ub Perm","b":"Edges","m":["M2","U'","M","U2","M'","U'","M2"],"g":"Edges","a":[{"l":"M2","m":["M2","U'","M","U2","M'","U'","M2"]},{"l":"R U","m":["R2","U","R","U","R'","U'","R'","U'","R'","U","R'"]}],"s":"Barra atrás; edge frontal vai para a esquerda.","t":"Permuta a última camada em 1 passo preservando o F2L e o topo orientado."},{"id":"full-pll-h","c":"full-pll","n":"H Perm","b":"Edges","m":["M2","U","M2","U2","M2","U","M2"],"g":"Edges","a":[{"l":"M2","m":["M2","U","M2","U2","M2","U","M2"]},{"l":"R2 U2","m":["R2","U2","R","U2","R2","U2","R2","U2","R","U2","R2"]}],"s":"Edges opostas trocam entre si.","t":"Permuta a última camada em 1 passo preservando o F2L e o topo orientado."},{"id":"full-pll-z","c":"full-pll","n":"Z Perm","b":"Edges","m":["M'","U","M2","U","M2","U","M'","U2","M2","U'"],"g":"Edges","a":[{"l":"M-slice","m":["M'","U","M2","U","M2","U","M'","U2","M2","U'"]},{"l":"R U","m":["R'","U'","R","U'","R","U","R","U'","R'","U","R","U","R2","U'","R'"]}],"s":"Edges adjacentes trocam em pares.","t":"Permuta a última camada em 1 passo preservando o F2L e o topo orientado."},{"id":"full-pll-aa","c":"full-pll","n":"Aa Perm","b":"Cantos","m":["x","R'","U","R'","D2","R","U'","R'","D2","R2","x'"],"g":"Cantos","s":"Ciclo de 3 cantos.","t":"Permuta a última camada em 1 passo preservando o F2L e o topo orientado."},{"id":"full-pll-ab","c":"full-pll","n":"Ab Perm","b":"Cantos","m":["x","R2","D2","R","U","R'","D2","R","U'","R","x'"],"g":"Cantos","s":"Inverso do Aa Perm.","t":"Permuta a última camada em 1 passo preservando o F2L e o topo orientado."},{"id":"full-pll-e","c":"full-pll","n":"E Perm","b":"Cantos","m":["x'","R","U'","R'","D","R","U","R'","D'","R","U","R'","D","R","U'","R'","D'","x"],"g":"Cantos","s":"Troca dois pares de cantos adjacentes.","t":"Permuta a última camada em 1 passo preservando o F2L e o topo orientado."},{"id":"full-pll-t","c":"full-pll","n":"T Perm","b":"Adjacentes","m":["R","U","R'","U'","R'","F","R2","U'","R'","U'","R","U","R'","F'"],"g":"Adjacentes","s":"Headlights na esquerda; troca cantos direitos + edges L↔R.","t":"Permuta a última camada em 1 passo preservando o F2L e o topo orientado."},{"id":"full-pll-jb","c":"full-pll","n":"Jb Perm","b":"Adjacentes","m":["R","U","R'","F'","R","U","R'","U'","R'","F","R2","U'","R'","U'"],"g":"Adjacentes","s":"Barra na esquerda; troca cantos e edges adjacentes.","t":"Permuta a última camada em 1 passo preservando o F2L e o topo orientado."},{"id":"full-pll-ja","c":"full-pll","n":"Ja Perm","b":"Adjacentes","m":["x","R2","F","R","F'","R","U2","r'","U","r","U2","x'"],"g":"Adjacentes","s":"Espelho do Jb Perm.","t":"Permuta a última camada em 1 passo preservando o F2L e o topo orientado."},{"id":"full-pll-f","c":"full-pll","n":"F Perm","b":"Adjacentes","m":["R'","U'","F'","R","U","R'","U'","R'","F","R2","U'","R'","U'","R","U","R'","U","R"],"g":"Adjacentes","s":"Barra completa na esquerda.","t":"Permuta a última camada em 1 passo preservando o F2L e o topo orientado."},{"id":"full-pll-ra","c":"full-pll","n":"Ra Perm","b":"Adjacentes","m":["R","U'","R'","U'","R","U","R","D","R'","U'","R","D'","R'","U2","R'","U'"],"g":"Adjacentes","s":"Headlights na frente + bloco 2×1 à esquerda.","t":"Permuta a última camada em 1 passo preservando o F2L e o topo orientado."},{"id":"full-pll-rb","c":"full-pll","n":"Rb Perm","b":"Adjacentes","m":["R'","U2","R","U2","R'","F","R","U","R'","U'","R'","F'","R2","U'"],"g":"Adjacentes","s":"Headlights atrás + bloco 2×1 à direita.","t":"Permuta a última camada em 1 passo preservando o F2L e o topo orientado."},{"id":"full-pll-y","c":"full-pll","n":"Y Perm","b":"Diagonais","m":["F","R","U'","R'","U'","R","U","R'","F'","R","U","R'","U'","R'","F","R","F'"],"g":"Diagonais","s":"Troca diagonal de cantos + 2 edges.","t":"Permuta a última camada em 1 passo preservando o F2L e o topo orientado."},{"id":"full-pll-v","c":"full-pll","n":"V Perm","b":"Diagonais","m":["R'","U","R'","U'","y","R'","F'","R2","U'","R'","U","R'","F","R","F","y'"],"g":"Diagonais","s":"Bloco 2×2 resolvido em frente-esquerda.","t":"Permuta a última camada em 1 passo preservando o F2L e o topo orientado."},{"id":"full-pll-na","c":"full-pll","n":"Na Perm","b":"Diagonais","m":["R","U","R'","U","R","U","R'","F'","R","U","R'","U'","R'","F","R2","U'","R'","U2","R","U'","R'"],"g":"Diagonais","s":"Setup com Jb Perm.","t":"Permuta a última camada em 1 passo preservando o F2L e o topo orientado."},{"id":"full-pll-nb","c":"full-pll","n":"Nb Perm","b":"Diagonais","m":["R'","U","R","U'","R'","F'","U'","F","R","U","R'","F","R'","F'","R","U'","R"],"g":"Diagonais","s":"Espelho do Na Perm.","t":"Permuta a última camada em 1 passo preservando o F2L e o topo orientado."},{"id":"full-pll-ga","c":"full-pll","n":"Ga Perm","b":"G-Perms","m":["R2","U","R'","U","R'","U'","R","U'","R2","D","U'","R'","U","R","D'"],"g":"G-Perms","s":"Headlights na esquerda; bloco frente-direita.","t":"Permuta a última camada em 1 passo preservando o F2L e o topo orientado."},{"id":"full-pll-gb","c":"full-pll","n":"Gb Perm","b":"G-Perms","m":["R'","U'","R","U","D'","R2","U","R'","U","R","U'","R","U'","R2","D"],"g":"G-Perms","s":"Headlights na esquerda; bloco atrás-direita.","t":"Permuta a última camada em 1 passo preservando o F2L e o topo orientado."},{"id":"full-pll-gc","c":"full-pll","n":"Gc Perm","b":"G-Perms","m":["R2","U'","R","U'","R","U","R'","U","R2","D'","U","R","U'","R'","D"],"g":"G-Perms","s":"Headlights na esquerda; bloco atrás-esquerda.","t":"Permuta a última camada em 1 passo preservando o F2L e o topo orientado."},{"id":"full-pll-gd","c":"full-pll","n":"Gd Perm","b":"G-Perms","m":["R","U","R'","U'","D","R2","U'","R","U'","R'","U","R'","U","R2","D'"],"g":"G-Perms","s":"Headlights na esquerda; bloco frente-esquerda.","t":"Permuta a última camada em 1 passo preservando o F2L e o topo orientado."},{"id":"full-oll-1","c":"full-oll","n":"OLL 1","b":"Ponto","m":["R","U2","R2","F","R","F'","U2","R'","F","R","F'"],"g":"Ponto","s":"Full OLL #1 · Ponto","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-2","c":"full-oll","n":"OLL 2","b":"Ponto","m":["r","U","r'","U2","r","U2","R'","U2","R","U'","r'"],"g":"Ponto","s":"Full OLL #2 · Ponto","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-3","c":"full-oll","n":"OLL 3","b":"Ponto","m":["f","R","U","R'","U'","f'","U'","F","R","U","R'","U'","F'"],"g":"Ponto","s":"Full OLL #3 · Ponto","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-4","c":"full-oll","n":"OLL 4","b":"Ponto","m":["f","R","U","R'","U'","f'","U","F","R","U","R'","U'","F'"],"g":"Ponto","s":"Full OLL #4 · Ponto","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-5","c":"full-oll","n":"OLL 5","b":"Quadrado","m":["l'","U2","L","U","L'","U","l"],"g":"Quadrado","s":"Full OLL #5 · Quadrado","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-6","c":"full-oll","n":"OLL 6","b":"Quadrado","m":["r","U2","R'","U'","R","U'","r'"],"g":"Quadrado","s":"Full OLL #6 · Quadrado","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-7","c":"full-oll","n":"OLL 7","b":"Raio","m":["r","U","R'","U","R","U2","r'"],"g":"Raio","s":"Full OLL #7 · Raio","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-8","c":"full-oll","n":"OLL 8","b":"Raio","m":["l'","U'","L","U'","L'","U2","l"],"g":"Raio","s":"Full OLL #8 · Raio","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-9","c":"full-oll","n":"OLL 9","b":"Peixe","m":["R","U","R'","U'","R'","F","R2","U","R'","U'","F'"],"g":"Peixe","s":"Full OLL #9 · Peixe","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-10","c":"full-oll","n":"OLL 10","b":"Peixe","m":["R","U","R'","U","R'","F","R","F'","R","U2","R'"],"g":"Peixe","s":"Full OLL #10 · Peixe","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-11","c":"full-oll","n":"OLL 11","b":"Raio","m":["r","U","R'","U","R'","F","R","F'","R","U2","r'"],"g":"Raio","s":"Full OLL #11 · Raio","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-12","c":"full-oll","n":"OLL 12","b":"Raio","m":["M'","R'","U'","R","U'","R'","U2","R","U'","R","r'"],"g":"Raio","s":"Full OLL #12 · Raio","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-13","c":"full-oll","n":"OLL 13","b":"Cavalo","m":["F","U","R","U'","R2","F'","R","U","R","U'","R'"],"g":"Cavalo","s":"Full OLL #13 · Cavalo","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-14","c":"full-oll","n":"OLL 14","b":"Cavalo","m":["R'","F","R","U","R'","F'","R","F","U'","F'"],"g":"Cavalo","s":"Full OLL #14 · Cavalo","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-15","c":"full-oll","n":"OLL 15","b":"Cavalo","m":["l'","U'","l","L'","U'","L","U","l'","U","l"],"g":"Cavalo","s":"Full OLL #15 · Cavalo","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-16","c":"full-oll","n":"OLL 16","b":"Cavalo","m":["r","U","r'","R","U","R'","U'","r","U'","r'"],"g":"Cavalo","s":"Full OLL #16 · Cavalo","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-17","c":"full-oll","n":"OLL 17","b":"Ponto","m":["F","R'","F'","R2","r'","U","R","U'","R'","U'","M'"],"g":"Ponto","s":"Full OLL #17 · Ponto","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-18","c":"full-oll","n":"OLL 18","b":"Ponto","m":["r","U","R'","U","R","U2","r2","U'","R","U'","R'","U2","r"],"g":"Ponto","s":"Full OLL #18 · Ponto","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-19","c":"full-oll","n":"OLL 19","b":"Ponto","m":["r'","R","U","R","U","R'","U'","M'","R'","F","R","F'"],"g":"Ponto","s":"Full OLL #19 · Ponto","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-20","c":"full-oll","n":"OLL 20","b":"Ponto","m":["r","U","R'","U'","M2","U","R","U'","R'","U'","M'"],"g":"Ponto","s":"Full OLL #20 · Ponto","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-21","c":"full-oll","n":"OLL 21","b":"Cruz (OCLL)","m":["R","U","R'","U","R","U'","R'","U","R","U2","R'"],"g":"Cruz (OCLL)","s":"Full OLL #21 · Cruz (OCLL)","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-22","c":"full-oll","n":"OLL 22","b":"Cruz (OCLL)","m":["R","U2","R2","U'","R2","U'","R2","U2","R"],"g":"Cruz (OCLL)","s":"Full OLL #22 · Cruz (OCLL)","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-23","c":"full-oll","n":"OLL 23","b":"Cruz (OCLL)","m":["R2","D","R'","U2","R","D'","R'","U2","R'"],"g":"Cruz (OCLL)","s":"Full OLL #23 · Cruz (OCLL)","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-24","c":"full-oll","n":"OLL 24","b":"Cruz (OCLL)","m":["r","U","R'","U'","r'","F","R","F'"],"g":"Cruz (OCLL)","s":"Full OLL #24 · Cruz (OCLL)","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-25","c":"full-oll","n":"OLL 25","b":"Cruz (OCLL)","m":["F","R'","F'","r","U","R","U'","r'"],"g":"Cruz (OCLL)","s":"Full OLL #25 · Cruz (OCLL)","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-26","c":"full-oll","n":"OLL 26","b":"Cruz (OCLL)","m":["R","U2","R'","U'","R","U'","R'"],"g":"Cruz (OCLL)","s":"Full OLL #26 · Cruz (OCLL)","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-27","c":"full-oll","n":"OLL 27","b":"Cruz (OCLL)","m":["R","U","R'","U","R","U2","R'"],"g":"Cruz (OCLL)","s":"Full OLL #27 · Cruz (OCLL)","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-28","c":"full-oll","n":"OLL 28","b":"Cantos Prontos","m":["r","U","R'","U'","r'","R","U","R","U'","R'"],"g":"Cantos Prontos","s":"Full OLL #28 · Cantos Prontos","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-29","c":"full-oll","n":"OLL 29","b":"Awkward","m":["R","U","R'","U'","R","U'","R'","F'","U'","F","R","U","R'"],"g":"Awkward","s":"Full OLL #29 · Awkward","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-30","c":"full-oll","n":"OLL 30","b":"Awkward","m":["F","R'","F","R2","U'","R'","U'","R","U","R'","F2"],"g":"Awkward","s":"Full OLL #30 · Awkward","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-31","c":"full-oll","n":"OLL 31","b":"P","m":["R'","U'","F","U","R","U'","R'","F'","R"],"g":"P","s":"Full OLL #31 · P","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-32","c":"full-oll","n":"OLL 32","b":"P","m":["L","U","F'","U'","L'","U","L","F","L'"],"g":"P","s":"Full OLL #32 · P","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-33","c":"full-oll","n":"OLL 33","b":"T","m":["R","U","R'","U'","R'","F","R","F'"],"g":"T","s":"Full OLL #33 · T","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-34","c":"full-oll","n":"OLL 34","b":"C","m":["R","U","R2","U'","R'","F","R","U","R","U'","F'"],"g":"C","s":"Full OLL #34 · C","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-35","c":"full-oll","n":"OLL 35","b":"Peixe","m":["R","U2","R2","F","R","F'","R","U2","R'"],"g":"Peixe","s":"Full OLL #35 · Peixe","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-36","c":"full-oll","n":"OLL 36","b":"W","m":["L'","U'","L","U'","L'","U","L","U","L","F'","L'","F"],"g":"W","s":"Full OLL #36 · W","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-37","c":"full-oll","n":"OLL 37","b":"Peixe","m":["F","R'","F'","R","U","R","U'","R'"],"g":"Peixe","s":"Full OLL #37 · Peixe","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-38","c":"full-oll","n":"OLL 38","b":"W","m":["R","U","R'","U","R","U'","R'","U'","R'","F","R","F'"],"g":"W","s":"Full OLL #38 · W","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-39","c":"full-oll","n":"OLL 39","b":"Raio","m":["L","F'","L'","U'","L","U","F","U'","L'"],"g":"Raio","s":"Full OLL #39 · Raio","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-40","c":"full-oll","n":"OLL 40","b":"Raio","m":["R'","F","R","U","R'","U'","F'","U","R"],"g":"Raio","s":"Full OLL #40 · Raio","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-41","c":"full-oll","n":"OLL 41","b":"Awkward","m":["R","U","R'","U","R","U2","R'","F","R","U","R'","U'","F'"],"g":"Awkward","s":"Full OLL #41 · Awkward","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-42","c":"full-oll","n":"OLL 42","b":"Awkward","m":["R'","U'","R","U'","R'","U2","R","F","R","U","R'","U'","F'"],"g":"Awkward","s":"Full OLL #42 · Awkward","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-43","c":"full-oll","n":"OLL 43","b":"P","m":["F'","U'","L'","U","L","F"],"g":"P","s":"Full OLL #43 · P","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-44","c":"full-oll","n":"OLL 44","b":"P","m":["F","U","R","U'","R'","F'"],"g":"P","s":"Full OLL #44 · P","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-45","c":"full-oll","n":"OLL 45","b":"T","m":["F","R","U","R'","U'","F'"],"g":"T","s":"Full OLL #45 · T","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-46","c":"full-oll","n":"OLL 46","b":"C","m":["R'","U'","R'","F","R","F'","U","R"],"g":"C","s":"Full OLL #46 · C","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-47","c":"full-oll","n":"OLL 47","b":"L","m":["R'","U'","R'","F","R","F'","R'","F","R","F'","U","R"],"g":"L","s":"Full OLL #47 · L","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-48","c":"full-oll","n":"OLL 48","b":"L","m":["F","R","U","R'","U'","R","U","R'","U'","F'"],"g":"L","s":"Full OLL #48 · L","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-49","c":"full-oll","n":"OLL 49","b":"L","m":["r","U'","r2","U","r2","U","r2","U'","r"],"g":"L","s":"Full OLL #49 · L","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-50","c":"full-oll","n":"OLL 50","b":"L","m":["r'","U","r2","U'","r2","U'","r2","U","r'"],"g":"L","s":"Full OLL #50 · L","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-51","c":"full-oll","n":"OLL 51","b":"Linha","m":["f","R","U","R'","U'","R","U","R'","U'","f'"],"g":"Linha","s":"Full OLL #51 · Linha","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-52","c":"full-oll","n":"OLL 52","b":"Linha","m":["R","U","R'","U","R","U'","B","U'","B'","R'"],"g":"Linha","s":"Full OLL #52 · Linha","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-53","c":"full-oll","n":"OLL 53","b":"L","m":["l'","U2","L","U","L'","U'","L","U","L'","U","l"],"g":"L","s":"Full OLL #53 · L","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-54","c":"full-oll","n":"OLL 54","b":"L","m":["r","U2","R'","U'","R","U","R'","U'","R","U'","r'"],"g":"L","s":"Full OLL #54 · L","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-55","c":"full-oll","n":"OLL 55","b":"Linha","m":["R'","F","R","U","R","U'","R2","F'","R2","U'","R'","U","R","U","R'"],"g":"Linha","s":"Full OLL #55 · Linha","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-56","c":"full-oll","n":"OLL 56","b":"Linha","m":["r'","U'","r","U'","R'","U","R","U'","R'","U","R","r'","U","r"],"g":"Linha","s":"Full OLL #56 · Linha","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."},{"id":"full-oll-57","c":"full-oll","n":"OLL 57","b":"Cantos Prontos","m":["R","U","R'","U'","M'","U","R","U'","r'"],"g":"Cantos Prontos","s":"Full OLL #57 · Cantos Prontos","t":"Orienta todas as peças amarelas do topo em 1 passo preservando o F2L."}];
 const fmt=ms=>{const s=ms/1000;return s>=60?`${Math.floor(s/60)}:${(s%60).toFixed(2).padStart(5,'0')}`:s.toFixed(2)};
 
 /* ---------- Storage: IndexedDB with in-memory cache ---------- */
@@ -163,7 +246,7 @@ scene.add(new THREE.AmbientLight(0xffffff,.85));const dl=new THREE.DirectionalLi
 let th=.62,ph=.95,dist=12.5;
 const updCam=()=>{cam.position.set(dist*Math.sin(ph)*Math.sin(th),dist*Math.cos(ph),dist*Math.sin(ph)*Math.cos(th));cam.lookAt(0,0,0)};updCam();
 const root=new THREE.Group(),pivot=new THREE.Group();scene.add(root,pivot);
-const mats={U:0xf4f4f4,D:0xffd500,F:0x1fb84f,B:0x2563eb,R:0xe11d2e,L:0xff7a1a};
+const mats={U:0xfacc15,D:0xf8fafc,F:0x16a34a,B:0x2563eb,R:0xf97316,L:0xdc2626};
 for(const k in mats)mats[k]=new THREE.MeshStandardMaterial({color:mats[k],roughness:.35,metalness:.03});
 const core=new THREE.MeshStandardMaterial({color:0x0b0c12,roughness:.6});
 const geo=new THREE.BoxGeometry(.96,.96,.96),pg=new THREE.PlaneGeometry(.82,.82);
@@ -172,24 +255,25 @@ const cubies=[];
 for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){
   const g=new THREE.Group();g.add(new THREE.Mesh(geo,core));
   for(const [ax,sg,f,rot] of FACES)if({x,y,z}[ax]===sg){const m=new THREE.Mesh(pg,mats[f]);m.position[ax]=sg*.485;m.rotation.set(...rot);g.add(m)}
-  g.position.set(x,y,z);g.userData.h=g.position.clone();cubies.push(g);root.add(g);
+  g.position.set(x,y,z);g.userData.h=g.position.clone();g.userData.ctr=Math.abs(x)+Math.abs(y)+Math.abs(z)<=1;cubies.push(g);root.add(g);
 }
 let view='timer',raf=0,anim=null,settled=false,lastTs=null;const queue=[];
-const MV={U:['y',1,-1],D:['y',-1,1],R:['x',1,-1],L:['x',-1,1],F:['z',1,-1],B:['z',-1,1]};
-const parse=t=>{const [ax,l,d]=MV[t[0]],k=t.endsWith('2')?2:t.endsWith("'")?-1:1;return{ax,l,ang:d*k*Math.PI/2}};
+const MV={U:['y',[1],-1],D:['y',[-1],1],R:['x',[1],-1],L:['x',[-1],1],F:['z',[1],-1],B:['z',[-1],1],u:['y',[0,1],-1],d:['y',[-1,0],1],r:['x',[0,1],-1],l:['x',[-1,0],1],f:['z',[0,1],-1],b:['z',[-1,0],1],M:['x',[0],1],E:['y',[0],1],S:['z',[0],-1],x:['x',[-1,0,1],-1],y:['y',[-1,0,1],-1],z:['z',[-1,0,1],-1]};
+const parse=t=>{const [ax,ls,d]=MV[t[0]],k=t.endsWith('2')?2:t.endsWith("'")?-1:1;return{ax,ls,ang:d*k*Math.PI/2}};
 const reqRender=()=>{if(!raf)raf=requestAnimationFrame(frame)};
-function begin(it,now){const p=parse(it.mv),act=cubies.filter(c=>Math.round(c.position[p.ax])===p.l);act.forEach(c=>pivot.attach(c));anim={p,act,it,t0:now,dur:it.dur||(queue.length>2?28:(it.mv.endsWith('2')?90:64))}}
+function begin(it,now){const p=parse(it.mv),act=cubies.filter(c=>p.ls.includes(Math.round(c.position[p.ax])));act.forEach(c=>pivot.attach(c));anim={p,act,it,t0:now,dur:it.dur||(queue.length>2?28:(it.mv.endsWith('2')?90:64))}}
 function snap(c){c.position.set(Math.round(c.position.x),Math.round(c.position.y),Math.round(c.position.z));const m=new THREE.Matrix4().makeRotationFromQuaternion(c.quaternion);for(let i=0;i<16;i++)m.elements[i]=Math.round(m.elements[i]);c.quaternion.setFromRotationMatrix(m)}
 function end(){const{p,act,it}=anim;pivot.rotation[p.ax]=p.ang;pivot.updateMatrixWorld(true);act.forEach(c=>{root.attach(c);snap(c)});pivot.rotation.set(0,0,0);if(it.ts!=null)lastTs=it.ts;anim=null;settled=true}
 function frame(now){
   raf=0;if(!anim&&queue.length)begin(queue.shift(),now);
   while(anim){const t=(now-anim.t0)/anim.dur;if(t<1){pivot.rotation[anim.p.ax]=anim.p.ang*(1-Math.pow(1-t,3));break}end();if(queue.length)begin(queue.shift(),now)}
-  if(view==='cube')renderer.render(scene,cam);
+  if(view==='cube'||view==='algs'||view==='trainer')renderer.render(scene,cam);
   if(anim||queue.length)reqRender();else if(settled){settled=false;onSettled()}
 }
 function drain(keep=0){while(queue.length>keep){begin(queue.shift(),0);end()}if(!queue.length&&!anim&&settled){settled=false;onSettled()}}
 function enqueue(it){queue.push(it);if(document.hidden)return drain();if(queue.length>8)drain(2);reqRender()}
-const isSolved=()=>cubies.every(c=>c.position.distanceTo(c.userData.h)<.01&&Math.abs(c.quaternion.w)>.999);
+const pieceOk=c=>c.position.distanceTo(c.userData.h)<.01&&(c.userData.ctr?c.userData.h.clone().applyQuaternion(c.quaternion).distanceTo(c.userData.h)<.01:Math.abs(c.quaternion.w)>.999);
+const isSolved=()=>cubies.every(pieceOk);
 function resetCube(){queue.length=0;if(anim){anim.act.forEach(c=>root.attach(c));pivot.rotation.set(0,0,0);anim=null}cubies.forEach(c=>{c.position.copy(c.userData.h);c.quaternion.identity()});reqRender()}
 new ResizeObserver(()=>{const w=host.clientWidth,h=host.clientHeight;if(w&&h){renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();reqRender()}}).observe(host);
 let drag=null;const cv=renderer.domElement;
@@ -238,7 +322,7 @@ addEventListener('keydown',e=>{
   if(e.code==='Escape'){clearTimeout(T.hold);cancelAnimationFrame(T.raf);T.fromInsp=false;set('idle');show(0);return}
   if(e.code!=='Space'||e.repeat||view!=='timer'||e.target.closest('button,input,dialog'))return;e.preventDefault();press()});
 addEventListener('keyup',e=>{if(e.code==='Space'&&view==='timer')release()});
-function onSettled(){
+function onSettled(){trainerSettled();
   if(T.s==='running'&&T.moves>0&&isSolved()){
     const local=performance.now()-T.t0;let ms=local;
     if(T.first!=null&&lastTs!=null){const c=lastTs-T.first;if(c>0&&Math.abs(c-local)<1500)ms=c}
@@ -279,22 +363,238 @@ function onGan(ev){
     const mv=String(ev.move).trim(),ts=ev.cubeTimestamp??null;
     if(T.s==='armed'){startTimer();T.first=ts}
     if(T.s==='running')T.moves++;
-    $('#last').textContent=mv;enqueue({mv,ts});
+    $('#last').textContent=mv;trainerMove(mv,ts);enqueue({mv,ts});
   }else if(ev.type==='BATTERY'){battery=ev.batteryLevel;setBt('on')}
   else if(ev.type==='DISCONNECT'){btDrop(true)} /* a running solve keeps its clock; reconnect resumes it */
 }
 
+/* ---------- Case diagrams: pure maths, independent of the 3D cube ---------- */
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const COL={U:'#facc15',D:'#f8fafc',F:'#16a34a',B:'#2563eb',R:'#f97316',L:'#dc2626'};
+const faceOf=n=>n[0]?(n[0]>0?'R':'L'):n[1]?(n[1]>0?'U':'D'):(n[2]>0?'F':'B');
+const mmul=(A,B)=>[0,1,2].map(i=>[0,1,2].map(j=>A[i][0]*B[0][j]+A[i][1]*B[1][j]+A[i][2]*B[2][j]));
+const mvec=(A,v)=>A.map(r=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]);
+const rotM=(ax,k)=>{const q=(k%4+4)%4,c=[1,0,-1,0][q],s=[0,1,0,-1][q];return ax==='x'?[[1,0,0],[0,c,-s],[0,s,c]]:ax==='y'?[[c,0,s],[0,1,0],[-s,0,c]]:[[c,-s,0],[s,c,0],[0,0,1]]};
+function simulate(tokens){
+  const P=[];for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++)P.push({h:[x,y,z],p:[x,y,z],R:[[1,0,0],[0,1,0],[0,0,1]]});
+  for(const t of tokens){const m=parse(t),M=rotM(m.ax,Math.round(m.ang/(Math.PI/2))),i='xyz'.indexOf(m.ax);for(const c of P)if(m.ls.includes(c.p[i])){c.p=mvec(M,c.p);c.R=mmul(M,c.R)}}
+  return P;
+}
+const dcache=new Map(),isLL=c=>/oll|pll/.test(c.c);
+function diag(c,auf=0,arrows=false){
+  if(!isLL(c))return'';const key=c.id+'|'+auf+'|'+arrows;if(dcache.has(key))return dcache.get(key);
+  const P=simulate([...[...c.m].reverse().map(inv),...[[],['U'],['U2'],["U'"]][auf]]),oll=c.c.includes('oll'),W=24,O=24;
+  const fill=f=>oll?(f==='U'?'#facc15':'#3b4056'):COL[f];let g='';
+  const rect=(x,y,w,h,f)=>{g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${fill(f)}"/>`};
+  for(const q of P){if(q.p[1]!==1)continue;
+    for(let i=0;i<3;i++){if(!q.h[i])continue;const nv=[0,0,0];nv[i]=Math.sign(q.h[i]);const f=faceOf(nv),m=mvec(q.R,nv),cx=O+(q.p[0]+1)*W+1.5,cy=O+(q.p[2]+1)*W+1.5;
+      if(m[1]===1)rect(cx,cy,W-3,W-3,f);else if(m[2]===1)rect(cx,O+3*W+2,W-3,8,f);else if(m[2]===-1)rect(cx,O-10,W-3,8,f);
+      else if(m[0]===1)rect(O+3*W+2,cy,8,W-3,f);else if(m[0]===-1)rect(O-10,cy,8,W-3,f)}}
+  if(arrows){
+    const ctr=a=>[O+(a[0]+1)*W+W/2,O+(a[1]+1)*W+W/2],list=[];
+    for(const q of P){if(q.h[1]!==1||(!q.h[0]&&!q.h[2]))continue;const a=[q.p[0],q.p[2]],b=[q.h[0],q.h[2]];if(a[0]!==b[0]||a[1]!==b[1])list.push([a,b])}
+    const has=(a,b)=>list.some(([x,y])=>String(x)===String(b)&&String(y)===String(a));
+    for(const [a,b] of list){const two=has(a,b);if(two&&String(a)>String(b))continue;
+      const[p1,p2]=[ctr(a),ctr(b)],dx=p2[0]-p1[0],dy=p2[1]-p1[1],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,H=7;
+      const head=(x,y,vx,vy)=>`<polygon points="${x},${y} ${x-vx*H-vy*3.6},${y-vy*H+vx*3.6} ${x-vx*H+vy*3.6},${y-vy*H-vx*3.6}" fill="#fff" stroke="#0b0c12" stroke-width="1.3" stroke-linejoin="round"/>`;
+      const tip2=[p2[0]-ux*5,p2[1]-uy*5],tip1=[p1[0]+ux*5,p1[1]+uy*5],e2=[tip2[0]-ux*H*.6,tip2[1]-uy*H*.6],e1=two?[tip1[0]+ux*H*.6,tip1[1]+uy*H*.6]:tip1;
+      g+=`<line x1="${e1[0]}" y1="${e1[1]}" x2="${e2[0]}" y2="${e2[1]}" stroke="#0b0c12" stroke-width="5" stroke-linecap="round"/><line x1="${e1[0]}" y1="${e1[1]}" x2="${e2[0]}" y2="${e2[1]}" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>`+head(tip2[0],tip2[1],ux,uy)+(two?head(tip1[0],tip1[1],-ux,-uy):'')}
+  }
+  const svg=`<svg class="diag" viewBox="0 0 120 120" role="img" aria-label="Diagrama do caso ${esc(c.n)}">${g}</svg>`;
+  dcache.set(key,svg);return svg;
+}
+
+/* ---------- Algorithms ---------- */
+const CATS=[['2look-oll','2-Look OLL'],['2look-pll','2-Look PLL'],['f2l','F2L'],['triggers','Triggers'],['full-f2l','F2L completo'],['full-oll','OLL completo'],['full-pll','PLL completo']];
+const A={cat:'2look-oll',q:'',cur:null,alt:0,step:0,on:0,tm:0,learned:new Set(JSON.parse(ls.get('cubecoach_learned_v1')||'[]'))};
+const inv=t=>t.endsWith("'")?t.slice(0,-1):t.endsWith('2')?t:t+"'";
+const seq=()=>A.alt>0?A.cur.a[A.alt-1].m:A.cur.m;
+const spd=()=>+$('#aSpd').value,dur=m=>Math.round((m.endsWith('2')?520:380)/spd());
+function drawCats(){$('#cats').innerHTML=CATS.map(([k,n])=>`<button class="pill" data-cat="${k}" aria-pressed="${k===A.cat}">${n} (${ALGS.filter(a=>a.c===k).length})</button>`).join('')}
+function drawList(){
+  const q=A.q.trim().toLowerCase(),l=ALGS.filter(a=>a.c===A.cat&&(!q||(a.n+' '+(a.g||a.b||'')).toLowerCase().includes(q)));
+  $('#alist').innerHTML=l.length?l.map(a=>`<button class="btn${A.learned.has(a.id)?' ok':''}" data-id="${a.id}" aria-pressed="${A.cur?.id===a.id}">${a.n}</button>`).join(''):'<p class="empty">Nenhum caso encontrado.</p>';
+}
+function drawSteps(){
+  const m=seq();$('#steps').innerHTML=m.map((t,i)=>`<span class="mv ${i<A.step?'done':i===A.step?'next':''}">${t}</span>`).join('');
+  $('#aPlay').textContent=A.on?'Pausar':'Reproduzir';
+}
+function stopPlay(){A.on=0;clearTimeout(A.tm);$('#aPlay').textContent='Reproduzir'}
+function resetCase(){
+  if(!A.cur)return;stopPlay();resetCube();
+  [...seq()].reverse().forEach(t=>{begin({mv:inv(t),dur:1},0);end()});settled=false;A.step=0;drawSteps();reqRender();
+}
+function pick(id){
+  A.cur=ALGS.find(a=>a.id===id);A.alt=0;const c=A.cur;
+  $('#cName').textContent=c.n;$('#cBadge').textContent=c.g||c.b||'';$('#cNote').textContent=[c.s,c.t].filter(Boolean).join(' ');
+  const sel=$('#aAlt');sel.hidden=!c.a;sel.innerHTML=c.a?'<option value="0">Padrão</option>'+c.a.map((x,i)=>`<option value="${i+1}">${x.l}</option>`).join(''):'';
+  $('#aLearn').textContent=A.learned.has(c.id)?'Aprendido ✓':'Marcar aprendido';
+  $('#aDiag').innerHTML=diag(c,0,c.c.includes('pll'));
+  drawList();resetCase();
+}
+function nextStep(){const m=seq();if(A.step>=m.length)return false;const t=m[A.step++];enqueue({mv:t,dur:dur(t)});drawSteps();return true}
+function prevStep(){if(!A.cur||A.step<=0)return;stopPlay();const t=seq()[--A.step];enqueue({mv:inv(t),dur:dur(t)});drawSteps()}
+function loop(){if(!A.on)return;const m=seq(),t=m[A.step];if(!nextStep()){stopPlay();return}A.tm=setTimeout(loop,dur(t)+Math.round(160/spd()))}
+function togglePlay(){if(!A.cur)return;if(A.on){stopPlay();return}if(A.step>=seq().length)resetCase();A.on=1;drawSteps();loop()}
+$('#cats').onclick=e=>{const k=e.target.dataset.cat;if(k){A.cat=k;drawCats();drawList()}};
+$('#aq').oninput=e=>{A.q=e.target.value;drawList()};
+$('#alist').onclick=e=>{const b=e.target.closest('[data-id]');if(b)pick(b.dataset.id)};
+$('#aRst').onclick=resetCase;$('#aPrev').onclick=prevStep;$('#aNext').onclick=()=>{stopPlay();nextStep()};$('#aPlay').onclick=togglePlay;
+$('#aAlt').onchange=e=>{A.alt=+e.target.value;resetCase()};
+$('#aLearn').onclick=()=>{if(!A.cur)return;A.learned.has(A.cur.id)?A.learned.delete(A.cur.id):A.learned.add(A.cur.id);ls.set('cubecoach_learned_v1',JSON.stringify([...A.learned]));$('#aLearn').textContent=A.learned.has(A.cur.id)?'Aprendido ✓':'Marcar aprendido';drawList()};
+addEventListener('keydown',e=>{if(view!=='algs'||e.target.closest('input,select,dialog'))return;
+  if(e.code==='ArrowRight'){e.preventDefault();stopPlay();nextStep()}else if(e.code==='ArrowLeft'){e.preventDefault();prevStep()}else if(e.code==='Space'&&!e.target.closest('button')){e.preventDefault();togglePlay()}});
+drawCats();drawList();
+
+/* ---------- Trainer: cube mode (timed on the real cube) or flashcard mode ---------- */
+const D={mode:'run',auf:0,opts:[],okLast:false,picked:'',cat:'full-oll',onlyNew:false,force:false,hints:false,cur:null,phase:'idle',rev:false,bt:false,i:0,err:0,half:null,wrong:null,moves:0,first:null,t0:0,rms:0,ms:0,target:'',setup:[],tm:0,nx:0,log:[],stats:JSON.parse(ls.get('cfop_drill')||'{}')};
+const now=m=>{begin({mv:m,dur:1},0);end();settled=false};
+const faceOnly=c=>c.m.every(t=>/^[URFDLB]['2]?$/.test(t));
+const sig=()=>cubies.map(c=>c.position.toArray().map(Math.round).join()+(c.userData.ctr?'':':'+[0,1,2,4,5,6,8,9,10].map(i=>Math.round(new THREE.Matrix4().makeRotationFromQuaternion(c.quaternion).elements[i])).join())).join('|');
+function pickCase(){
+  let pool=ALGS.filter(c=>c.c===D.cat&&(!D.onlyNew||!A.learned.has(c.id)));
+  if(pool.length>1&&D.cur)pool=pool.filter(c=>c.id!==D.cur.id);
+  if(!pool.length)return null;
+  const w=pool.map(c=>{const t=D.stats[c.id];return 1+(t?(t.miss/t.n)*3+(t.last&&t.best&&t.last>t.best*1.5?1:0):3)});
+  let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let k=0;k<pool.length;k++){r-=w[k];if(r<=0)return pool[k]}return pool[0];
+}
+function rec(c,ok,ms){
+  const t=D.stats[c.id]||={n:0,miss:0,best:0,last:0};t.n++;if(!ok)t.miss++;
+  if(ms){t.last=ms;if(ok&&(!t.best||ms<t.best))t.best=ms}
+  ls.set('cfop_drill',JSON.stringify(D.stats));D.log.push({n:c.n,ok,ms});
+}
+function dStop(){clearTimeout(D.tm);clearTimeout(D.nx)}
+function dStart(){
+  dStop();if(D.mode==='recon'&&!/oll|pll/.test(D.cat)){D.phase='idle';D.cur=null;drawD('Reconhecimento funciona com OLL e PLL. Escolha outro conjunto.');return}const c=pickCase();
+  if(!c){D.phase='idle';D.cur=null;drawD('Nenhum caso neste conjunto. Mude o filtro.');return}
+  if(D.mode==='recon'){
+    D.cur=c;D.phase='recon';D.t0=performance.now();D.auf=Math.random()*4|0;
+    const rnd=()=>Math.random()-.5;D.opts=[c,...ALGS.filter(x=>x.c===c.c&&x.id!==c.id).sort(rnd).slice(0,3)].sort(rnd);drawD();return;
+  }
+  D.cur=c;D.rev=false;D.i=0;D.err=0;D.half=null;D.wrong=null;D.moves=0;D.first=null;
+  const setup=[...c.m].reverse().map(inv);D.setup=setup;D.bt=!!btConn&&!D.force&&faceOnly(c);
+  resetCube();setup.forEach(now);
+  if(D.bt){D.target=sig();resetCube();D.phase='setup'}else{D.phase='card';D.t0=performance.now()}
+  reqRender();drawD();
+}
+function dReveal(){
+  if(D.phase!=='card'||D.rev)return;D.rev=true;D.rms=performance.now()-D.t0;
+  const m=D.cur.m;let k=0;const go=()=>{if(k>=m.length||D.phase!=='card')return;const t=m[k++];enqueue({mv:t,dur:dur(t)});D.tm=setTimeout(go,dur(t)+120)};go();drawD();
+}
+function dRate(ok){if(D.phase!=='card')return;dStop();rec(D.cur,ok,D.rms);dStart()}
+function track(mv){
+  const e=D.cur.m[D.i];if(!e)return;
+  if(mv===e){D.i++;D.half=null;D.wrong=null}
+  else if(e.endsWith('2')&&mv[0]===e[0]&&!mv.endsWith('2')){if(!D.half)D.half=mv;else if(D.half===mv){D.half=null;D.i++}else D.half=null}
+  else if(D.wrong&&mv===inv(D.wrong))D.wrong=null;
+  else{D.wrong=mv;D.err++}
+}
+function trainerMove(mv,ts){
+  if(view!=='trainer'||!D.bt)return;
+  if(D.phase==='ready'){D.phase='run';D.first=ts;D.t0=performance.now();D.moves=0;D.i=0}
+  if(D.phase==='run'){D.moves++;track(mv);drawD()}
+}
+function trainerSettled(){
+  if(view!=='trainer'||!D.bt)return;
+  if(D.phase==='setup'&&sig()===D.target){D.phase='ready';drawD()}
+  else if(D.phase==='run'&&D.moves>0&&isSolved()){
+    const local=performance.now()-D.t0;let ms=local;
+    if(D.first!=null&&lastTs!=null){const c=lastTs-D.first;if(c>0&&Math.abs(c-local)<1500)ms=c}
+    D.ms=ms;D.phase='done';rec(D.cur,D.err===0,ms);drawD();D.nx=setTimeout(()=>{if(view==='trainer'&&D.phase==='done')dStart()},2200);
+  }
+}
+function dPrimary(){const p=D.phase;if(p==='idle'||p==='done'||p==='recon-fb')dStart();else if(p==='card')D.rev?dRate(true):dReveal()}
+const B=(a,t,c='')=>`<button class="btn ${c}" data-act="${a}">${t}</button>`;
+function dAnswer(name){
+  if(D.phase!=='recon')return;const ok=name===D.cur.n;D.ms=performance.now()-D.t0;D.okLast=ok;D.picked=name;rec(D.cur,ok,D.ms);D.phase='recon-fb';drawD();
+  if(ok)D.nx=setTimeout(()=>{if(view==='trainer'&&D.phase==='recon-fb')dStart()},1100);
+}
+function drawD(msg){
+  const c=D.cur,p=D.phase,rc=p==='recon'||p==='recon-fb',known=p==='done'||p==='recon-fb'||(p==='card'&&D.rev);
+  const tg=$('#dTag');tg.hidden=!c;if(c)tg.textContent=rc?'Reconhecimento':D.bt?'Cubo real':'Cartão';
+  $('#slotT').hidden=rc;$('#dDiag').innerHTML=rc?diag(c,D.auf,p==='recon-fb'&&c.c.includes('pll')):'';
+  $('#dName').textContent=p==='idle'?(D.mode==='recon'?'Reconhecimento':'Treino de casos'):known?c.n:'Qual é este caso?';
+  $('#dHint').textContent=msg||({idle:D.mode==='recon'?'Veja o padrão da última camada e escolha o nome do caso.':'Escolha o conjunto e toque em Iniciar. Com o cubo conectado você executa cada caso no cubo real.',recon:'Veja o padrão e escolha o nome.',['recon-fb']:D.okLast?`Correto, ${fmt(D.ms)} s`:`Era ${c&&c.n}. Você escolheu ${D.picked}.`,card:D.rev?'Você acertou?':'Identifique o caso e lembre o algoritmo. Depois toque em Mostrar.',setup:'Com o cubo resolvido, faça este embaralhamento no cubo real.',ready:'Caso montado. Execute o algoritmo.',run:`Resolvendo… ${D.moves} movs${D.err?', '+D.err+' erro'+(D.err>1?'s':''):''}${D.wrong?'. Desfaça '+D.wrong:''}`,done:`${fmt(D.ms)} s, ${D.moves} movs, ${(D.moves/(D.ms/1000)).toFixed(1)} TPS${D.err?', '+D.err+' erro'+(D.err>1?'s':''):', sem erros'}`}[p]);
+  $('#dScr').textContent=p==='setup'?D.setup.join(' '):'';
+  const show=known||(D.hints&&(p==='ready'||p==='run'));
+  $('#dSteps').innerHTML=show?c.m.map((t,k)=>`<span class="mv ${p==='run'&&k<D.i?'done':p==='run'&&k===D.i?'next':''}">${t}</span>`).join(''):'';
+  const opts=D.opts.map(o=>`<button class="btn" data-act="opt" data-name="${esc(o.n)}">${esc(o.n)}</button>`).join('')+B('skip','Pular');
+  $('#dBtns').innerHTML=({idle:B('start','Iniciar','pri'),done:B('start','Próximo','pri'),recon:opts,['recon-fb']:B('start','Próximo','pri'),card:D.rev?B('ok','Acertei','pri')+B('no','Errei'):B('rev','Mostrar algoritmo','pri')+B('skip','Pular'),setup:B('solved','Cubo resolvido')+B('skip','Pular'),ready:B('skip','Pular'),run:B('skip','Pular')})[p];
+  const L=D.log,ok=L.filter(x=>x.ok).length,tm=L.filter(x=>x.ms&&x.ok),av=tm.length?tm.reduce((a,x)=>a+x.ms,0)/tm.length:null;
+  $('#dTiles').innerHTML=`<div class="tile"><small>Casos</small><b>${L.length}</b></div><div class="tile"><small>Acertos</small><b>${L.length?Math.round(ok/L.length*100)+'%':'–'}</b></div>`+tile('Tempo médio',av);
+  $('#dLog').innerHTML=L.length?L.slice(-8).reverse().map(x=>`<li><b style="font-size:.95rem">${esc(x.n)}</b><span>${x.ms?fmt(x.ms)+' s':''}</span><span style="color:${x.ok?'var(--grn)':'var(--red)'}">${x.ok?'certo':'errou'}</span></li>`).join(''):'<p class="empty">Os casos treinados aparecem aqui.</p>';
+}
+$('#dBtns').onclick=e=>{const a=e.target.dataset.act;if(!a)return;if(a==='start'||a==='skip')dStart();else if(a==='rev')dReveal();else if(a==='ok')dRate(true);else if(a==='no')dRate(false);else if(a==='opt')dAnswer(e.target.dataset.name);else if(a==='solved'){resetCube();trainerSettled();drawD()}};
+const drawModeBtns=()=>document.querySelectorAll('#dmode .pill').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===D.mode));
+$('#dmode').onclick=e=>{const m=e.target.dataset.m;if(!m)return;D.mode=m;dStop();D.phase='idle';D.cur=null;resetCube();if(m==='recon'&&!/oll|pll/.test(D.cat)){D.cat='full-oll';drawDCats()}drawModeBtns();drawD()};
+function drawDCats(){$('#dcats').innerHTML=CATS.map(([k,n])=>`<button class="pill" data-dcat="${k}" aria-pressed="${k===D.cat}">${n}</button>`).join('')}
+$('#dcats').onclick=e=>{const k=e.target.dataset.dcat;if(k){D.cat=k;drawDCats();dStop();D.phase='idle';D.cur=null;resetCube();drawD()}};
+$('#dNew').onchange=e=>{D.onlyNew=e.target.checked};$('#dForce').onchange=e=>{D.force=e.target.checked};$('#dHints').onchange=e=>{D.hints=e.target.checked;drawD()};
+addEventListener('keydown',e=>{if(view==='trainer'&&e.code==='Space'&&!e.target.closest('input,select,dialog,button')){e.preventDefault();dPrimary()}});
+drawDCats();drawD();
+
+/* ---------- Case cards (diagram, algorithm, personal notes) ---------- */
+const NK='cfop_coach_alg_notes_v1',PK='cfop_coach_assoc_pinned_v1';
+const jget=(k,d)=>{try{return JSON.parse(ls.get(k)||'')??d}catch{return d}};
+const notes=jget(NK,{}),pinned=new Set(jget(PK,[]));
+const Q={cat:'pinned',q:'',only:false,auf:0,t:0};
+const QCATS=[['pinned','Selecionados'],...CATS,['all','Todos']];
+const openCase=id=>{const c=ALGS.find(a=>a.id===id);if(!c)return;A.cat=c.c;drawCats();setView('algs');pick(id)};
+function drawQ(){
+  $('#qcats').innerHTML=QCATS.map(([k,n])=>`<button class="pill" data-qc="${k}" aria-pressed="${k===Q.cat}">${n}${k==='pinned'?' ('+pinned.size+')':''}</button>`).join('');
+  $('#qauf').innerHTML=[['0','0°'],['1','U'],['2','U2'],['3',"U'"]].map(([k,n])=>`<button class="pill" data-qa="${k}" aria-pressed="${+k===Q.auf}">${n}</button>`).join('');
+  const q=Q.q.trim().toLowerCase();
+  const l=ALGS.filter(c=>(Q.cat==='all'||(Q.cat==='pinned'?pinned.has(c.id):c.c===Q.cat))&&(!Q.only||(notes[c.id]||'').trim())&&(!q||(c.n+' '+(c.g||c.b||'')+' '+(notes[c.id]||'')).toLowerCase().includes(q)));
+  $('#qlist').innerHTML=l.length?l.map(c=>`<article class="card acard" data-id="${c.id}"><div>${diag(c,Q.auf,c.c.includes('pll'))}</div><div style="min-width:0"><b>${esc(c.n)}</b> ${c.g||c.b?`<span class="tag">${esc(c.g||c.b)}</span>`:''}<p class="alg">${c.m.join(' ')}</p></div><textarea class="full" data-note placeholder="Anotação: mnemônico, dica de reconhecimento…" aria-label="Anotação de ${esc(c.n)}">${esc(notes[c.id]||'')}</textarea><div class="row full" style="justify-content:flex-start"><button class="btn" data-open>Ver no cubo</button><button class="btn" data-pin aria-pressed="${pinned.has(c.id)}">${pinned.has(c.id)?'Fixado':'Fixar'}</button></div></article>`).join(''):'<p class="empty">Nenhum caso aqui. '+(Q.cat==='pinned'?'Use “Fixar” nos casos que você quer revisar.':'Ajuste a busca ou o filtro.')+'</p>';
+}
+$('#qcats').onclick=e=>{const k=e.target.dataset.qc;if(k){Q.cat=k;drawQ()}};
+$('#qauf').onclick=e=>{const k=e.target.dataset.qa;if(k!=null){Q.auf=+k;drawQ()}};
+$('#qa').oninput=e=>{Q.q=e.target.value;drawQ()};$('#qNotes').onchange=e=>{Q.only=e.target.checked;drawQ()};
+$('#qlist').addEventListener('click',e=>{const a=e.target.closest('.acard');if(!a)return;const id=a.dataset.id;
+  if(e.target.closest('[data-pin]')){pinned.has(id)?pinned.delete(id):pinned.add(id);ls.set(PK,JSON.stringify([...pinned]));drawQ()}
+  else if(e.target.closest('[data-open]'))openCase(id)});
+$('#qlist').addEventListener('input',e=>{const a=e.target.closest('.acard');if(!a||!e.target.matches('[data-note]'))return;notes[a.dataset.id]=e.target.value;clearTimeout(Q.t);Q.t=setTimeout(()=>ls.set(NK,JSON.stringify(notes)),300)});
+drawQ();
+
+/* ---------- Import a backup from the previous app ---------- */
+$('#imp').onclick=()=>$('#impF').click();
+$('#impF').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;const msg=t=>$('#impMsg').textContent=t;
+  try{
+    const d=JSON.parse(await f.text());let ns=0,nl=0,nn=0,nt=0;
+    const have=new Set(solves.map(x=>x.date+':'+x.ms));
+    for(const k in d.timer?.sessions||{})for(const x of d.timer.sessions[k]||[]){
+      if(!x||x.penalty==='DNF'||!(x.ms>0))continue;const ms=Math.round(x.ms+(x.penalty==='+2'?2000:0)),date=x.ts||Date.now();
+      if(have.has(date+':'+ms))continue;const r={ms,moves:0,date};r.id=await tx('readwrite',st=>st.add(r))??(Date.now()+ns);solves.push(r);ns++}
+    solves.sort((a,b)=>a.date-b.date);
+    for(const id of d.learned||[])if(!A.learned.has(id)){A.learned.add(id);nl++}
+    ls.set('cubecoach_learned_v1',JSON.stringify([...A.learned]));
+    for(const id in d.notes||{}){const t=String(d.notes[id]||'').trim();if(t&&!(notes[id]||'').trim()){notes[id]=t;nn++}}
+    ls.set(NK,JSON.stringify(notes));
+    for(const id of d.assocPinned||[])pinned.add(id);ls.set(PK,JSON.stringify([...pinned]));
+    for(const r of d.stats?.records||[]){if(!r.caseId||!ALGS.some(a=>a.id===r.caseId))continue;const t=D.stats[r.caseId]||={n:0,miss:0,best:0,last:0};t.n++;if(!r.correct)t.miss++;if(r.ms){t.last=r.ms;if(r.correct&&(!t.best||r.ms<t.best))t.best=r.ms}nt++}
+    ls.set('cfop_drill',JSON.stringify(D.stats));
+    renderStats();drawList();drawQ();drawD();
+    msg(`Importado: ${ns} resoluções, ${nl} casos aprendidos, ${nn} anotações, ${nt} treinos.`);
+  }catch{msg('Não consegui ler esse arquivo. Use o .json exportado pelo app antigo.')}
+};
+
 /* ---------- Views ---------- */
-const TITLES={timer:'Timer',cube:'Cubo',stats:'Estatísticas'};
+const TITLES={timer:'Timer',cube:'Cubo',algs:'Algoritmos',trainer:'Treino',assoc:'Casos',stats:'Estatísticas'},VIEWS=Object.keys(TITLES),stage=$('#stage');
 function setView(v){
+  if(view==='algs'&&v!=='algs')stopPlay();
+  if(view==='trainer'&&v!=='trainer')dStop();
   view=v;$('#title').textContent=TITLES[v];
-  document.querySelectorAll('nav button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.v===v)||b.removeAttribute('aria-current'));
-  document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.v===v)b.setAttribute('aria-current','page')});
-  ['timer','cube','stats'].forEach(k=>$('#v-'+k).hidden=k!==v);
-  ls.set('cfop_view',v);if(v==='cube')reqRender();
+  document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  VIEWS.forEach(k=>$('#v-'+k).hidden=k!==v);
+  if(v==='cube'||v==='algs'||v==='trainer'){({algs:$('#slotA'),trainer:$('#slotT'),cube:$('#slotC')})[v].appendChild(stage);reqRender()}
+  if(v==='assoc')drawQ();
+  if(v==='trainer'){D.phase='idle';D.cur=null;resetCube();drawD()}
+  if(v==='algs'){if(!A.cur)pick(ALGS.find(a=>a.c===A.cat).id);else resetCase()}
+  ls.set('cfop_view',v);
 }
 document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)};
-renderStats();setView(['timer','cube','stats'].includes(ls.get('cfop_view'))?ls.get('cfop_view'):'timer');
+renderStats();setView(VIEWS.includes(ls.get('cfop_view'))?ls.get('cfop_view'):'timer');
 </script>
 </body>
 </html>
