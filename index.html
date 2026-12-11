@@ -550,6 +550,9 @@ THE SOFTWARE.
       #slotTimer #stage {
         height: clamp(150px, 24vh, 230px);
       }
+      #scr .correction {
+        color: var(--red);
+      }
       .scr .completed {
         color: var(--mut);
       }
@@ -4035,10 +4038,13 @@ THE SOFTWARE.
             }
           }
           $("#last").textContent = mv;
-          trainerMove(mv, ts);
-          if (physical && (view === "cube" || (view === "trainer" && D.bt)))
-            enqueue({ mv });
-          if (view === "trainer" && D.bt) trainerSettled(ts, mv);
+          if (physical && view === "cube") enqueue({ mv });
+          if (view === "trainer" && D.bt) {
+            const move = trainerFaces[mv[0]] + mv.slice(1);
+            trainerMove(move, ts);
+            if (physical) enqueue({ mv: move });
+            trainerSettled(ts, move);
+          }
         } else if (ev.type === "BATTERY") {
           battery = ev.batteryLevel;
           setBt("on");
@@ -4147,6 +4153,19 @@ THE SOFTWARE.
       const faceletIndex = new Map(
         facelets.map(({ p, n }, i) => [[...p, ...n].join(), i]),
       );
+      // Flip the GAN frame around F–B to put yellow on top for the Trainer.
+      const trainerRotation = rotM("z", 2);
+      const trainerFaces = Object.fromEntries(
+        facelets.map(({ face, n }) => [face, faceOf(mvec(trainerRotation, n))]),
+      );
+      const trainerFaceletIndices = facelets.map(({ p, n }) =>
+        faceletIndex.get(
+          [...mvec(trainerRotation, p), ...mvec(trainerRotation, n)].join(),
+        ),
+      );
+      function trainerFacelets(state) {
+        return trainerFaceletIndices.map((i) => trainerFaces[state[i]]).join("");
+      }
       const permCache = new Map();
       function ganPerm(move) {
         if (permCache.has(move)) return permCache.get(move);
@@ -4218,6 +4237,7 @@ THE SOFTWARE.
         progress.state = state;
       }
       function paintScramble(element, progress) {
+        element.setAttribute("aria-label", "Scramble");
         element.innerHTML = progress.moves
           .map((move, i) => {
             const completed = !progress.waiting && i < progress.index;
@@ -4279,7 +4299,15 @@ THE SOFTWARE.
           return;
         }
         matchScramble(progress, physical.join(""), move);
-        paintScramble($("#scr"), progress);
+        const scrambleDisplay = $("#scr");
+        const correcting = progress.corrections.length > 0;
+        if (correcting) {
+          scrambleDisplay.setAttribute("aria-label", "Giros de correção");
+          scrambleDisplay.innerHTML =
+            '<span class="correction">' +
+            [...progress.corrections].reverse().map(inv).join(" ") +
+            "</span>";
+        } else paintScramble(scrambleDisplay, progress);
         if (progress.index === progress.moves.length && !progress.waiting) {
           if (T.s !== "armed") {
             T.inspecting = $("#insp").checked;
@@ -4293,7 +4321,9 @@ THE SOFTWARE.
           }
         } else {
           set("scramble");
-          $("#hint").textContent = scrambleHint(progress);
+          $("#hint").textContent = correcting
+            ? "Faça os giros em vermelho para retomar o scramble."
+            : scrambleHint(progress);
         }
       }
       const orientations = new Map();
@@ -4305,6 +4335,7 @@ THE SOFTWARE.
           }
       function showPhysical() {
         if (!physical) return;
+        const state = view === "trainer" ? trainerFacelets(physical) : physical;
         resetCube();
         for (const c of cubies) {
           const h = c.userData.h.toArray();
@@ -4316,7 +4347,7 @@ THE SOFTWARE.
             if (
               !stickers.every(
                 (n) =>
-                  physical[faceletIndex.get([...p, ...mvec(r, n)].join())] ===
+                  state[faceletIndex.get([...p, ...mvec(r, n)].join())] ===
                   faceOf(n),
               )
             )
@@ -5500,7 +5531,7 @@ THE SOFTWARE.
       function trainerSettled(ts, move) {
         if (view !== "trainer" || !D.bt || !physical) return;
         if (D.phase === "setup") {
-          const state = physical.join("");
+          const state = trainerFacelets(physical);
           matchScramble(D.setupProgress, state, move);
           if (state === D.setupProgress.states.at(-1)) D.phase = "ready";
           drawD();
