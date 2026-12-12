@@ -650,7 +650,41 @@ THE SOFTWARE.
         padding-top: 10px;
         border-top: 1px solid var(--line);
       }
-    </style>
+    #v-trainer .cgrid{grid-template-columns:minmax(0,1fr) minmax(320px,34%);height:auto}
+#slotT #stage{height:clamp(260px,43vh,480px);min-height:240px}
+#plan{display:grid;gap:12px;padding:15px}
+#plan .row,#picker .row{justify-content:space-between}
+#plan small,#planSummary,#pickCount,#guideDetail{color:var(--mut);font-size:14px}
+#slotOptions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#slotOptions button{display:grid;gap:3px;font-size:12px;text-align:left}
+#slotOptions button strong{font-size:15px}
+#slotOptions [aria-pressed=true],#picker [aria-pressed=true],#guideChips [aria-pressed=true]{background:#ff4d4f1a;border-color:var(--red);color:var(--tx)}
+#picker{width:min(650px,94vw);max-width:94vw;max-height:92dvh;margin:auto;padding:0}
+#picker[open]{display:flex;flex-direction:column}
+#picker header,#picker footer{padding:15px 18px}
+#picker input{margin:10px 0;font:inherit}
+#caseOptions{overflow:auto;padding:0 18px;overscroll-behavior:contain}
+#caseOptions section{margin:0 0 16px}
+#caseOptions .category{width:100%;padding:10px;text-align:left;background:var(--panel2)}
+#caseOptions .family{border-bottom:1px solid var(--line);padding:12px 0;gap:8px;display:grid;grid-template-columns:1fr auto;align-items:center;font-size:14px}
+#caseOptions .choices{display:flex;flex-wrap:wrap;gap:5px}
+#caseOptions .btn,#guideChips .btn{font-size:13px;padding:7px 10px}
+#guideT{display:grid;gap:8px;margin:14px 0;text-align:left;line-height:1.45}
+#guideChips{justify-content:flex-start}
+#guideT code{color:var(--amb)}
+#planOrder{min-width:0}
+#plan .sw{justify-content:space-between}
+#v-trainer .btn:disabled,#picker button:disabled{opacity:.45;cursor:default}
+@media(max-width:820px){
+ #v-trainer .cgrid{grid-template-columns:minmax(0,1fr)}
+ #v-trainer #stage{height:34vh}
+ #v-trainer:has(#plan:not([hidden])) .side{order:-1}
+ #v-trainer.inRound .side{order:1!important}
+ #v-trainer:not(.inRound):has(#plan:not([hidden])) #slotT{display:none}
+ #v-trainer:not(.inRound):has(#plan:not([hidden])) #dTiles,#v-trainer:not(.inRound):has(#plan:not([hidden])) .card:has(#dLog){display:none}
+ #caseOptions .family{grid-template-columns:1fr}
+}
+</style>
   </head>
   <body>
     <nav aria-label="Principal">
@@ -919,7 +953,7 @@ THE SOFTWARE.
               <section id="dGuide" aria-label="Movimento das peças" hidden>
                 <strong id="dGuideTitle"></strong>
                 <p id="dGuideDetail"></p>
-                <p class="f2l-cue" id="dGuidePieces"></p>
+                <p class="f2l-cue" id="dGuidePieces"></p><code id="guideMoves"></code><div class="row" id="guideChips"></div>
               </section>
               <div class="row" id="dBtns"></div>
             </div>
@@ -941,7 +975,14 @@ THE SOFTWARE.
               id="dcats"
               style="justify-content: flex-start"
             ></div>
-            <label class="sw"
+            <div id="plan" class="card" hidden>
+  <div class="row"><strong>Meu treino F2L</strong><button class="btn" id="editPlan">Escolher casos</button></div>
+  <div id="planSummary"></div>
+  <div id="slotOptions" aria-label="Slots de destino"></div>
+  <label class="sw">Ordem <select id="planOrder" class="btn"><option value="pairs">Duplas juntas</option><option value="mix">Misturado</option></select></label>
+  <small id="roundStatus"></small>
+</div>
+<label class="sw"
               ><input type="checkbox" id="dNew" /> Só casos não
               aprendidos</label
             >
@@ -984,7 +1025,15 @@ THE SOFTWARE.
       </section>
     </main>
 
-    <dialog id="macDlg">
+    <dialog id="picker" aria-labelledby="pickerTitle">
+  <header><div class="row"><h2 id="pickerTitle">Escolher casos de F2L</h2><button class="btn" id="cancelPick">Cancelar</button></div>
+    <input class="search" id="findCase" type="search" placeholder="Buscar número, categoria ou ideia" aria-label="Buscar caso">
+    <div class="row"><button class="pill" id="pickAll">Marcar visíveis</button><button class="pill" id="pickNone">Limpar visíveis</button></div>
+  </header>
+  <div id="caseOptions"></div>
+  <footer class="row"><span id="pickCount" role="status"></span><button class="btn pri" id="applyPick">Aplicar seleção</button></footer>
+</dialog>
+<dialog id="macDlg">
       <form method="dialog">
         <h2>Endereço MAC do cubo</h2>
         <p>
@@ -1938,9 +1987,9 @@ THE SOFTWARE.
           c: "full-f2l",
           n: "F2L 37",
           b: "Ambos no Slot",
-          m: ["R", "U'", "R'", "U2", "F'", "U2", "F", "U'", "R", "U", "R'"],
+          m: ["R","U","R'","U2","R","U2","R'","U","F'","U'","F"],
           g: "Ambos no Slot",
-          s: "Full F2L #37 · Peças no Topo",
+          s: "Full F2L #37 · Ambos no Slot",
           t: "Resolve o slot Frente-Direita preservando a cruz e os outros três slots.",
         },
         {
@@ -4885,27 +4934,7 @@ THE SOFTWARE.
             ],
           ],
         ],
-        [
-          [37],
-          "Peças no topo · reposicionar antes de juntar",
-          [
-            [
-              3,
-              "Prepare a posição",
-              "Faça o primeiro gatilho e observe as duas peças voltarem ao topo.",
-            ],
-            [
-              7,
-              "Esconda o canto e mova a aresta",
-              "Realinhe com U2, desça o canto pelo outro lado, mova a aresta com U2 e recupere o canto.",
-            ],
-            [
-              11,
-              "Junte e insira",
-              "Alinhe o canto, abra pela lateral, una o par com U e feche.",
-            ],
-          ],
-        ],
+  [[37],'Canto resolvido · aresta invertida',[[3,'Retire as duas peças','Abra o slot, mova o topo e feche a lateral para deixar o canto e a aresta em cima.'],[7,'Esconda o canto e mova a aresta','Use U2, baixe o canto no slot vizinho e mova a aresta com outro U2. Recupere o canto.'],[11,'Junte e insira','Ajuste o topo, abra a outra face do slot, junte as peças e feche.']]],
         [
           [38, 39],
           "Ambos no slot · extrair, esconder e juntar",
@@ -5120,13 +5149,14 @@ THE SOFTWARE.
           .join("");
       }
       function f2lPieceCue(c, moves, step) {
-        const z = c.id.startsWith("anim-f2l-br") ? -1 : 1;
+        const z = c.slot ? (c.slot[0]==='B'?-1:1) : c.id.startsWith("anim-f2l-br") ? -1 : 1;
+        const x = c.slot?.[1]==='L'?-1:1;
         const pieces = simulate(
           [...moves].reverse().map(inv).concat(moves.slice(0, step)),
         );
         const locate = (y) => {
           const { p } = pieces.find(
-            (c) => c.h[0] === 1 && c.h[1] === y && c.h[2] === z,
+            (c) => c.h[0] === x && c.h[1] === y && c.h[2] === z,
           );
           return piecePosition(p);
         };
@@ -5332,7 +5362,7 @@ THE SOFTWARE.
         opts: [],
         okLast: false,
         picked: "",
-        cat: "full-oll",
+        cat: "full-f2l",
         onlyNew: false,
         force: false,
         hints: true,
@@ -5361,7 +5391,169 @@ THE SOFTWARE.
         end();
       };
       const faceOnly = (c) => c.m.every((t) => /^[URFDLB]['2]?$/.test(t));
-      function pickCase() {
+      const slotColors={F:'verde',B:'azul',R:'laranja',L:'vermelho'};
+const slotNames={FL:'Frente esquerda',FR:'Frente direita',BL:'Trás esquerda',BR:'Trás direita'};
+const slotCycle=['FR','BR','BL','FL'];
+const sideCycle='FRBL';
+const planKey='cfop_custom_f2l_v1';
+const savedPlan=jget(planKey,{});
+const customSets=['full-f2l','f2l'];
+const validSlot=key=>slotCycle.includes(key);
+const plan={
+  slots:new Set(Array.isArray(savedPlan.slots)?savedPlan.slots.filter(validSlot):['FR']),
+  order:savedPlan.order==='mix'?'mix':'pairs',
+  selected:{},queue:[],total:0
+};
+if(!plan.slots.size)plan.slots.add('FR');
+for(const cat of customSets){
+  const ids=ALGS.filter(c=>c.c===cat).map(c=>c.id);
+  const saved=savedPlan.selected?.[cat];
+  plan.selected[cat]=new Set(Array.isArray(saved)?ids.filter(id=>saved.includes(id)):ids);
+}
+if(customSets.includes(savedPlan.cat))D.cat=savedPlan.cat;
+function customTraining(){return D.mode==='run'&&!D.focus&&customSets.includes(D.cat)}
+function savePlan(){
+  const selected=Object.fromEntries(customSets.map(cat=>[cat,[...plan.selected[cat]]]));
+  ls.set(planKey,JSON.stringify({cat:D.cat,slots:[...plan.slots],order:plan.order,selected}));
+}
+function families(){
+  return ALGS.filter(c=>c.c===D.cat&&familyByCase.get(c.id).cases[0]===c).map(c=>familyByCase.get(c.id));
+}
+function categoryFor(f){
+  if(!f.basic)return f.cases[0].g.replace('Edge','Aresta');
+  return ['fr1','fr2'].some(id=>f.cases[0].id.endsWith(id))?'Inserções básicas':
+    f.cases[0].id.match(/fr[678]$/)?'Canto no slot':'Canto no topo';
+}
+function eligible(c){return plan.selected[D.cat].has(c.id)&&(!D.onlyNew||!A.learned.has(c.id))}
+function atSlot(c,slot){
+  const source=c.id.startsWith('anim-f2l-br')?'BR':'FR';
+  const turns=(slotCycle.indexOf(slot)-slotCycle.indexOf(source)+4)%4;
+  const m=familyByCase.get(c.id).moves.map(move=>{
+    const index=sideCycle.indexOf(move[0]);
+    return index<0?move:sideCycle[(index+turns)%4]+move.slice(1);
+  });
+  return {...c,slot,n:c.n.replace(/ \((FR|BR)\)$/,'')+' · '+slot,m};
+}
+function shuffle(items){
+  for(let i=items.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [items[i],items[j]]=[items[j],items[i]];
+  }
+  return items;
+}
+function nextCustom(){
+  if(!plan.queue.length){
+    const groups=[];
+    for(const f of families())for(const slot of plan.slots){
+      const group=f.cases.filter(eligible).map(c=>atSlot(c,slot));
+      if(group.length)groups.push(group);
+    }
+    plan.queue=plan.order==='mix'?shuffle(groups.flat()):shuffle(groups).flat();
+    plan.total=plan.queue.length;
+  }
+  return plan.queue.shift();
+}
+function renderPlan(){
+  const active=customTraining();
+  $('#plan').hidden=!active;
+  $('#v-trainer').classList.toggle('inRound',D.phase!=='idle');
+  if(!active)return;
+  const count=ALGS.filter(c=>c.c===D.cat&&eligible(c)).length;
+  $('#planSummary').textContent=count+' casos × '+plan.slots.size+' slots · '+count*plan.slots.size+' exercícios';
+  $('#slotOptions').innerHTML=Object.entries(slotNames).map(([slot,name])=>
+    `<button class="btn" data-slot="${slot}" aria-pressed="${plan.slots.has(slot)}"><strong>${slot}</strong>${name}</button>`).join('');
+  $('#planOrder').value=plan.order;
+  $('#roundStatus').textContent=D.cur?`Rodada · ${plan.total-plan.queue.length} de ${plan.total}`:
+    plan.order==='pairs'?'Cada dupla sai no mesmo slot, uma após a outra.':'Cada combinação sai uma vez por rodada.';
+}
+function restartPlan(){
+  if(D.cur?.slot){th=.62;ph=.95;updCam()}
+  dStop();D.phase='idle';D.cur=null;D.bt=false;D.rev=false;
+  plan.queue=[];resetCube();savePlan();drawD();
+}
+$('#slotOptions').onclick=e=>{
+  const b=e.target.closest('[data-slot]');if(!b)return;
+  const slot=b.dataset.slot;
+  if(plan.slots.has(slot)){
+    if(plan.slots.size===1){$('#roundStatus').textContent='Escolha outro slot antes de desmarcar o último.';return}
+    plan.slots.delete(slot);
+  }else plan.slots.add(slot);
+  restartPlan();
+};
+$('#planOrder').onchange=e=>{plan.order=e.target.value;restartPlan()};
+let draft,visibleIds;
+function updateSelection(){
+  for(const button of $('#caseOptions').querySelectorAll('[data-ids]')){
+    const ids=button.dataset.ids.split(',');
+    const n=ids.filter(id=>draft.has(id)).length;
+    button.setAttribute('aria-pressed',n===ids.length?'true':n?'mixed':'false');
+    if(button.classList.contains('category'))button.querySelector('span').textContent=n+' / '+ids.length;
+  }
+  $('#pickCount').textContent=draft.size+' selecionados';
+  $('#applyPick').disabled=!draft.size;
+}
+function renderPicker(){
+  const q=$('#findCase').value.trim().toLowerCase();
+  const byCategory=new Map();
+  visibleIds=[];
+  for(const f of families()){
+    const name=categoryFor(f);
+    if(![name,f.title,...f.cases.map(c=>c.n)].join(' ').toLowerCase().includes(q))continue;
+    if(!byCategory.has(name))byCategory.set(name,[]);
+    byCategory.get(name).push(f);
+    visibleIds.push(...f.cases.map(c=>c.id));
+  }
+  $('#caseOptions').innerHTML=[...byCategory].map(([name,groups])=>{
+    const ids=groups.flatMap(f=>f.cases.map(c=>c.id));
+    const rows=groups.map(f=>{
+      const pair=f.cases.length===2?`<button class="btn" data-ids="${f.cases.map(c=>c.id)}">Dupla</button>`:'';
+      const buttons=f.cases.map(c=>`<button class="btn" data-ids="${c.id}">${esc(c.n)}${A.learned.has(c.id)?' ✓':''}</button>`).join('');
+      return `<div class="family"><span>${esc(f.title)}</span><div class="choices">${pair}${buttons}</div></div>`;
+    }).join('');
+    return `<section><button class="btn row category" data-ids="${ids}">${esc(name)} <span></span></button>${rows}</section>`;
+  }).join('')||'<p>Nenhum caso encontrado.</p>';
+  updateSelection();
+}
+$('#editPlan').onclick=()=>{
+  draft=new Set(plan.selected[D.cat]);$('#findCase').value='';renderPicker();$('#picker').showModal();
+};
+$('#findCase').oninput=renderPicker;
+function markCases(ids,on){
+  for(const id of ids)on?draft.add(id):draft.delete(id);
+  updateSelection();
+}
+$('#caseOptions').onclick=e=>{
+  const b=e.target.closest('[data-ids]');
+  if(b)markCases(b.dataset.ids.split(','),b.getAttribute('aria-pressed')!=='true');
+};
+$('#pickNone').onclick=()=>markCases(visibleIds,false);
+$('#pickAll').onclick=()=>markCases(visibleIds,true);
+$('#cancelPick').onclick=()=>$('#picker').close();
+$('#applyPick').onclick=()=>{
+  plan.selected[D.cat]=draft;$('#picker').close();restartPlan();
+};
+function playCard(start,end){
+  dStop();resetCube();D.setup.forEach(now);
+  D.cur.m.slice(0,start).forEach(now);D.i=start;drawD();
+  let k=start;
+  function go(){
+    if(D.phase!=='card'||k>=end)return;
+    D.i=k;const move=D.cur.m[k++];
+    enqueue({mv:move,dur:dur(move)});drawD();
+    D.tm=setTimeout(go,dur(move)+150);
+  }
+  D.tm=setTimeout(go,320);
+}
+$('#guideChips').onclick=e=>{
+  const value=e.target.dataset.phase;if(value===undefined)return;
+  if(!D.rev){D.rev=true;D.rms=performance.now()-D.t0}
+  const phases=familyByCase.get(D.cur.id).phases;
+  if(value==='all')playCard(0,D.cur.m.length);
+  else playCard(phases[+value-1]?.[0]||0,phases[+value][0]);
+};
+
+function pickCase() {
+        if(customTraining())return nextCustom();
         if (D.focus)
           return D.focus.find((c) => c.id !== D.cur?.id) || D.focus[0];
         let pool = ALGS.filter(
@@ -5435,8 +5627,12 @@ THE SOFTWARE.
           drawD();
           return;
         }
+  if(c.slot){
+    if(D.phase==='idle')$('#v-trainer').scrollTop=0;
+    th={FR:.65,FL:-.65,BR:Math.PI-.65,BL:Math.PI+.65}[c.slot];ph=.92;updCam();
+  }
         const guide =
-          !D.focus && familyByCase.has(c.id) ? practiceVariant(c) : c;
+          !D.focus && !c.slot && familyByCase.has(c.id) ? practiceVariant(c) : c;
         D.cur =
           btConn && !D.force && faceOnly(c) && !faceOnly(guide) ? c : guide;
         D.rev = false;
@@ -5603,7 +5799,11 @@ THE SOFTWARE.
         if (!visible) return;
         const info = familyByCase.get(c.id);
         const step = p === "done" ? c.m.length : p === "recon-fb" ? 0 : D.i;
-        const annotated = info && info.moves.join(" ") === c.m.join(" ");
+        const annotated = info && (c.slot || info.moves.join(" ") === c.m.join(" "));
+        const controls=annotated && p==="card";
+        const current=controls?info.phases.findIndex(([end])=>step<end):-1;
+        $("#guideChips").innerHTML=controls?info.phases.map((_,i)=>`<button class="btn" data-phase="${i}" aria-pressed="${i===current}">Etapa ${i+1}</button>`).join('')+'<button class="btn" data-phase="all">Rever tudo</button>':'';
+        $("#guideMoves").textContent=current<0?'':c.m.slice(info.phases[current-1]?.[0]||0,info.phases[current][0]).join(' ');
         const phase = annotated && info.phases.find(([end]) => step < end);
         $("#dGuideTitle").textContent =
           phase?.[1] || info?.title || "Movimento das peças";
@@ -5647,6 +5847,7 @@ THE SOFTWARE.
         drawD();
       }
       function drawD(msg) {
+        renderPlan();
         $("#dFocus").hidden = !D.focus;
         $("#dFocusName").textContent =
           D.focus?.map((c) => c.n).join(" / ") || "";
@@ -5662,6 +5863,7 @@ THE SOFTWARE.
             : D.bt
               ? "Cubo real"
               : "Cartão";
+        if(c?.slot)tg.textContent+=' · '+c.slot+' · '+slotNames[c.slot]+' · '+[...c.slot].map(face=>slotColors[face]).join(' e ');
         $("#slotT").hidden = rc;
         $("#dDiag").innerHTML = rc
           ? diag(c, D.auf, p === "recon-fb" && c.c.includes("pll"))
@@ -5722,6 +5924,12 @@ THE SOFTWARE.
           ready: B("skip", "Pular"),
           run: B("skip", "Pular"),
         }[p];
+  if(customTraining()&&p==='idle'){
+    const available=ALGS.some(c=>c.c===D.cat&&eligible(c));
+    $('#dName').textContent='Treino de F2L';
+    $('#dHint').textContent=available?'Escolha os casos e os slots para esta rodada.':'Todos os casos selecionados já foram aprendidos. Desative o filtro ou escolha outros casos.';
+    $('#dBtns button').disabled=!available;
+  }
         const L = D.log,
           ok = L.filter((x) => x.ok).length,
           tm = L.filter((x) => x.ms && x.ok),
@@ -5760,6 +5968,8 @@ THE SOFTWARE.
       $("#dmode").onclick = (e) => {
         const m = e.target.dataset.m;
         if (!m) return;
+        plan.queue=[];
+        if(D.cur?.slot){th=.62;ph=.95;updCam()}
         D.mode = m;
         D.focus = null;
         dStop();
@@ -5783,22 +5993,17 @@ THE SOFTWARE.
       $("#dcats").onclick = (e) => {
         const k = e.target.dataset.dcat;
         if (k) {
-          D.cat = k;
-          D.focus = null;
-          drawDCats();
-          dStop();
-          D.phase = "idle";
-          D.cur = null;
-          D.bt = false;
-          resetCube();
-          drawD();
+          D.cat=k;D.focus=null;
+          if(customSets.includes(k))D.mode='run';
+          drawModeBtns();drawDCats();restartPlan();
+
         }
       };
       $("#dNew").onchange = (e) => {
-        D.onlyNew = e.target.checked;
+        D.onlyNew = e.target.checked;if(customTraining())restartPlan();
       };
       $("#dForce").onchange = (e) => {
-        D.force = e.target.checked;
+        D.force = e.target.checked;if(customTraining())restartPlan();
       };
       $("#dHints").onchange = (e) => {
         D.hints = e.target.checked;
@@ -6091,7 +6296,7 @@ THE SOFTWARE.
       function setView(v) {
         if (view === "timer" && v !== "timer" && T.s !== "idle") cancelTimer();
         if (view === "algs" && v !== "algs") stopPlay();
-        if (view === "trainer" && v !== "trainer") dStop();
+        if (view === "trainer" && v !== "trainer"){dStop();if(D.cur?.slot){th=.62;ph=.95;updCam()}}
         view = v;
         $("#title").textContent = TITLES[v];
         document
@@ -6122,6 +6327,7 @@ THE SOFTWARE.
           if (btConn) showPhysical();
         }
         if (v === "trainer") {
+          plan.queue=[];
           D.bt = false;
           D.phase = "idle";
           D.cur = null;
