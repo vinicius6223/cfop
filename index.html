@@ -684,6 +684,22 @@ THE SOFTWARE.
  #v-trainer:not(.inRound):has(#plan:not([hidden])) #dTiles,#v-trainer:not(.inRound):has(#plan:not([hidden])) .card:has(#dLog){display:none}
  #caseOptions .family{grid-template-columns:1fr}
 }
+#studyModes{justify-content:flex-start!important}
+#practiceProgress{display:flex;gap:12px;align-items:center;margin:14px 0;color:var(--mut)}
+#practiceBar{flex:1;min-width:0;accent-color:var(--red)}
+#guideMoves{color:var(--amb)}
+#v-trainer.inRound #plan{display:none}
+#v-trainer.inRound #slotT[hidden]{display:none}
+#v-trainer .cgrid>div:first-child{align-content:start}
+#splitStats{margin:12px 0}
+#splitStats h2{font-size:1.05rem}
+#splitStats p,#splitStats span,.splitDetails small{font-size:.85rem;color:var(--mut)}
+.slowCases,.splitDetails{display:grid;gap:7px;margin-top:8px}
+.splitDetails{flex-basis:100%}
+.splitDetails summary{cursor:pointer;font-size:.85rem;color:var(--mut)}
+.splitDetails div,.slowCases div{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:4px 0}
+#all li:has(.splitDetails){flex-wrap:wrap}
+#all .splitDetails .pill{width:auto;padding:4px 8px}
 </style>
   </head>
   <body>
@@ -834,6 +850,7 @@ THE SOFTWARE.
             hidden
           /><span class="sw" id="impMsg" role="status"></span>
         </div>
+        <section class="card" id="splitStats" aria-label="Análise de solves"></section>
         <div class="card"><ol id="all"></ol></div>
       </section>
 
@@ -955,6 +972,7 @@ THE SOFTWARE.
                 <p id="dGuideDetail"></p>
                 <p class="f2l-cue" id="dGuidePieces"></p><code id="guideMoves"></code><div class="row" id="guideChips"></div>
               </section>
+              <div id="practiceProgress" hidden><progress id="practiceBar" aria-label="Progresso da rodada"></progress><small id="practiceCount"></small></div>
               <div class="row" id="dBtns"></div>
             </div>
           </div>
@@ -977,6 +995,11 @@ THE SOFTWARE.
             ></div>
             <div id="plan" class="card" hidden>
   <div class="row"><strong>Meu treino F2L</strong><button class="btn" id="editPlan">Escolher casos</button></div>
+  <div class="row" id="studyModes" aria-label="Objetivo do treino">
+    <button class="pill" data-study="learn">Aprender</button>
+    <button class="pill" data-study="recall">Testar memória</button>
+    <button class="pill" data-study="review">Revisar</button>
+  </div>
   <div id="planSummary"></div>
   <div id="slotOptions" aria-label="Slots de destino"></div>
   <label class="sw">Ordem <select id="planOrder" class="btn"><option value="pairs">Duplas juntas</option><option value="mix">Misturado</option></select></label>
@@ -3378,8 +3401,9 @@ THE SOFTWARE.
           ? rec.map(row).join("")
           : '<p class="empty">Sua primeira resolução aparece aqui.</p>';
         $("#all").innerHTML = solves.length
-          ? solves.slice(-200).reverse().map(row).join("")
+          ? solves.slice(-200).reverse().map(s=>row(s).replace("</li>",splitDetails(s)+"</li>")).join("")
           : '<p class="empty">Nenhuma resolução ainda. Faça uma no Timer.</p>';
+        renderSplitStats();
         const d = solves.map(effective).filter(Number.isFinite).slice(-60);
         if (d.length < 2) {
           $("#spark").innerHTML =
@@ -3797,6 +3821,7 @@ THE SOFTWARE.
       };
       function startTimer(auto = false) {
         T.auto = auto;
+        T.trace = null;
         T.t0 = performance.now();
         T.moves = 0;
         T.first = null;
@@ -3818,6 +3843,9 @@ THE SOFTWARE.
           date: Date.now(),
           penalty: T.penalty || "OK",
         };
+        const splits=buildSplits(T.trace,ms);
+        if(splits)record.splits=splits;
+        T.trace=null;
         newScr();
         await storeSolve(record);
         renderStats();
@@ -4055,6 +4083,7 @@ THE SOFTWARE.
       }
       function onGan(ev) {
         if (ev.type === "FACELETS" && /^[URFDLB]{54}$/.test(ev.facelets)) {
+          if(T.s==='running'&&T.trace&&physical?.join('')!==ev.facelets)T.trace=null;
           physical = [...ev.facelets];
           if (view === "timer") {
             showPhysical();
@@ -4070,6 +4099,7 @@ THE SOFTWARE.
         if (ev.type === "MOVE" && /^[URFDLB]['2]?$/.test(ev.move)) {
           const mv = ev.move,
             ts = ev.cubeTimestamp;
+          const initial=T.s==="armed"&&physical?trainerFacelets(physical):null;
           if (physical) physical = ganPerm(mv).map((i) => physical[i]);
           if (view === "timer" && physical) {
             enqueue({ mv });
@@ -4077,9 +4107,14 @@ THE SOFTWARE.
               T.penalty = T.inspecting ? inspectionPenalty() : "OK";
               startTimer(true);
               T.first = ts;
+              if(initial)T.trace=[{state:initial,ms:0}];
             }
             if (T.s === "running" && T.auto) {
               T.moves++;
+              if(T.trace){
+                const previous=T.trace.at(-1).ms;
+                T.trace.push({state:trainerFacelets(physical),ms:Math.max(previous,elapsedGan(T.t0,T.first,ts))});
+              }
               if (physical.join("") === SOLVED)
                 finish(elapsedGan(T.t0, T.first, ts), T.moves);
             } else if (T.s !== "running") {
@@ -5402,7 +5437,8 @@ const validSlot=key=>slotCycle.includes(key);
 const plan={
   slots:new Set(Array.isArray(savedPlan.slots)?savedPlan.slots.filter(validSlot):['FR']),
   order:savedPlan.order==='mix'?'mix':'pairs',
-  selected:{},queue:[],total:0
+  study:['learn','recall','review'].includes(savedPlan.study)?savedPlan.study:'learn',
+  selected:{},queue:[],total:0,results:[],retry:[],skipped:0
 };
 if(!plan.slots.size)plan.slots.add('FR');
 for(const cat of customSets){
@@ -5414,7 +5450,7 @@ if(customSets.includes(savedPlan.cat))D.cat=savedPlan.cat;
 function customTraining(){return D.mode==='run'&&!D.focus&&customSets.includes(D.cat)}
 function savePlan(){
   const selected=Object.fromEntries(customSets.map(cat=>[cat,[...plan.selected[cat]]]));
-  ls.set(planKey,JSON.stringify({cat:D.cat,slots:[...plan.slots],order:plan.order,selected}));
+  ls.set(planKey,JSON.stringify({cat:D.cat,slots:[...plan.slots],order:plan.order,study:plan.study,selected}));
 }
 function families(){
   return ALGS.filter(c=>c.c===D.cat&&familyByCase.get(c.id).cases[0]===c).map(c=>familyByCase.get(c.id));
@@ -5441,25 +5477,173 @@ function shuffle(items){
   }
   return items;
 }
+const reviewKey='cfop_f2l_review_v1';
+const reviewHistory=jget(reviewKey,{});
+const dayMs=86400000;
+const reviewTag=c=>c.id+'/'+c.slot;
+function reviewDue(c){return (reviewHistory[reviewTag(c)]?.due||0)<=Date.now()}
+function practiceChoices(){
+  return families().flatMap(f=>[...plan.slots].map(slot=>
+    f.cases.filter(eligible).map(c=>atSlot(c,slot)))).filter(group=>group.length);
+}
+function recordReview(c,ok){
+  if(!customTraining()||!c.slot)return;
+  plan.results.push(ok);
+  if(!ok)plan.retry.push(c);
+  const key=reviewTag(c);
+  const previous=reviewHistory[key]?.streak||0;
+  const streak=ok?previous+1:0;
+  const days=[0,1,3,7,14,30][Math.min(streak,5)];
+  reviewHistory[key]={streak,due:Date.now()+days*dayMs};
+  ls.set(reviewKey,JSON.stringify(reviewHistory));
+}
 function nextCustom(){
   if(!plan.queue.length){
-    const groups=[];
-    for(const f of families())for(const slot of plan.slots){
-      const group=f.cases.filter(eligible).map(c=>atSlot(c,slot));
-      if(group.length)groups.push(group);
-    }
-    plan.queue=plan.order==='mix'?shuffle(groups.flat()):shuffle(groups).flat();
+    const groups=practiceChoices();
+    plan.queue=plan.study==='review'
+      ?shuffle(groups.flat().filter(reviewDue)).sort((a,b)=>
+        (reviewHistory[reviewTag(a)]?.due??Date.now())-(reviewHistory[reviewTag(b)]?.due??Date.now()))
+      :plan.order==='mix'?shuffle(groups.flat()):shuffle(groups).flat();
+    if(plan.study==='review')plan.queue=plan.queue.slice(0,12);
     plan.total=plan.queue.length;
   }
   return plan.queue.shift();
 }
+      const splitSlots=['FR','FL','BR','BL'];
+      const splitChecks={
+        Cruz:facelets.map(({p},i)=>p[1]===-1&&Math.abs(p[0])+Math.abs(p[2])<=1?i:-1).filter(i=>i>=0),
+        OLL:facelets.flatMap(({face},i)=>face==='U'?[i]:[])
+      };
+      for(const slot of splitSlots){
+        const x=slot[1]==='R'?1:-1,z=slot[0]==='F'?1:-1;
+        splitChecks[slot]=facelets.flatMap(({p},i)=>p[0]===x&&p[2]===z&&p[1]<1?[i]:[]);
+      }
+      function pairSignature(state,slot){
+        const colors=[...slot].sort().join('');
+        const positions=new Map();
+        facelets.forEach(({p},i)=>{
+          const key=p.join();
+          if(!positions.has(key))positions.set(key,[]);
+          positions.get(key).push(i);
+        });
+        const pair=[];
+        for(const indices of positions.values()){
+          const stickers=indices.map(i=>state[i]).sort().join('');
+          if(stickers===colors||stickers===[...'D'+colors].sort().join(''))
+            pair.push(indices.map(i=>i+state[i]).join(','));
+        }
+        return pair.join('/');
+      }
+      const splitCaseMaps=new Map();
+      function identifyPair(state,slot){
+        if(!splitCaseMaps.has(slot)){
+          const map=new Map();
+          for(const c of ALGS.filter(c=>c.c==='full-f2l')){
+            const setup=atSlot(c,slot).m.slice().reverse().map(inv);
+            for(const top of [[],['U'],["U'"],['U2']]){
+              const key=pairSignature(makeScrambleProgress(setup.concat(top)).states.at(-1),slot);
+              if(!map.has(key)||map.get(key)===c.id)map.set(key,c.id);
+              else map.set(key,null);
+            }
+          }
+          splitCaseMaps.set(slot,map);
+        }
+        return splitCaseMaps.get(slot).get(pairSignature(state,slot))||null;
+      }
+      function buildSplits(trace,total){
+        if(trace?.length<2||!trace||trace.at(-1).state!==SOLVED)return null;
+        const solvedAt=(indices,index)=>indices.every(j=>trace[index].state[j]===SOLVED[j]);
+        const cross=trace.findIndex((_,i)=>solvedAt(splitChecks.Cruz,i));
+        const pairEnd=slot=>{
+          for(let i=trace.length-2;i>=cross;i--)
+            if(solvedAt(splitChecks.Cruz,i)&&!solvedAt(splitChecks[slot],i)){
+              for(let j=i+1;j<trace.length;j++)
+                if(solvedAt(splitChecks.Cruz,j)&&solvedAt(splitChecks[slot],j))return j;
+            }
+          return cross;
+        };
+        let previous=0, elapsed=0;
+        const pairs=splitSlots.map(slot=>({slot,end:pairEnd(slot)})).sort((a,b)=>a.end-b.end);
+        const oll=trace.findIndex((_,i)=>i>=pairs.at(-1).end&&solvedAt(splitChecks.OLL,i)&&
+          solvedAt(splitChecks.Cruz,i)&&splitSlots.every(slot=>solvedAt(splitChecks[slot],i)));
+        const checkpoints=[{stage:'Cruz',end:cross},
+          ...pairs.map(pair=>({...pair,stage:'F2L'})),
+          {stage:'OLL',end:oll},
+          {stage:'PLL',end:trace.length-1}];
+        return checkpoints.map(({stage,slot,end})=>{
+          const next=stage==='PLL'?total:Math.max(elapsed,Math.min(total,trace[end].ms));
+          const result={stage,slot,ms:next-elapsed,moves:end-previous,
+            caseId:slot&&end>previous?identifyPair(trace[previous].state,slot):null};
+          previous=end;elapsed=next;
+          return result;
+        });
+      }
+      function validSplits(splits){
+        if(!Array.isArray(splits)||splits.length!==7)return undefined;
+        const stages=['Cruz','F2L','F2L','F2L','F2L','OLL','PLL'];
+        if(splits.some((v,i)=>v?.stage!==stages[i]||!Number.isFinite(v.ms)||v.ms<0||
+          !Number.isInteger(v.moves)||v.moves<0||(i>0&&i<5&&!splitSlots.includes(v.slot))))return undefined;
+        return splits.map(({stage,slot,ms,moves,caseId})=>({
+          stage,slot:splitSlots.includes(slot)?slot:undefined,ms,moves,
+          caseId:casesById.get(caseId)?.c==='full-f2l'?caseId:null
+        }));
+      }
+      function trainSplit(id,slot){
+        const c=casesById.get(id);
+        if(c&&splitSlots.includes(slot))trainFromLibrary([atSlot(c,slot)]);
+      }
+      $('#v-stats').addEventListener('click',e=>{
+        const b=e.target.closest('[data-train-split]');
+        if(b)trainSplit(b.dataset.trainSplit,b.dataset.slot);
+      });
+      function splitButton(caseId,slot){
+        return caseId&&slot?`<button class="pill" data-train-split="${caseId}" data-slot="${slot}">Treinar ${esc(casesById.get(caseId).n)} · ${slot}</button>`:'';
+      }
+      function splitDetails(s){
+        const parts=validSplits(s.splits);
+        if(!parts)return '';
+        return `<details class="splitDetails"><summary>Splits</summary>${parts.map(p=>
+          `<div><span>${p.stage}${p.slot?' · '+p.slot:''}</span><b>${fmt(p.ms)} s</b><small>${p.moves} giros</small>${splitButton(p.caseId,p.slot)}</div>`).join('')}</details>`;
+      }
+      function renderSplitStats(){
+        const analyzed=solves.filter(s=>s.penalty!=='DNF').map(s=>validSplits(s.splits)).filter(Boolean);
+        const panel=$('#splitStats');
+        if(!analyzed.length){
+          panel.innerHTML='<p class="empty">Conecte o GAN e termine uma solve no timer para ver os splits de CFOP.</p>';
+          return;
+        }
+        const totals={Cruz:0,F2L:0,OLL:0,PLL:0},cases=new Map();
+        for(const split of analyzed.flat()) {
+          totals[split.stage]+=split.ms;
+          if(!split.caseId)continue;
+          const key=split.caseId+'/'+split.slot;
+          const item=cases.get(key)||{...split,n:0,total:0};
+          item.n++;item.total+=split.ms;cases.set(key,item);
+        }
+        const slow=[...cases.values()].sort((a,b)=>b.total/b.n-a.total/a.n).slice(0,5);
+        panel.innerHTML='<h2>Médias por etapa</h2><p>'+analyzed.length+' solves analisadas</p><div class="tiles">'+
+          Object.entries(totals).map(([stage,total])=>tile(stage,total/analyzed.length)).join('')+'</div>'+
+          (slow.length?'<h3>Casos F2L mais lentos</h3><div class="slowCases">'+slow.map(c=>
+            `<div>${splitButton(c.caseId,c.slot)} <span>${fmt(c.total/c.n)} s · ${c.n} ${c.n===1?'amostra':'amostras'}</span></div>`).join('')+'</div>':'');
+      }
 function renderPlan(){
   const active=customTraining();
   $('#plan').hidden=!active;
+  const running=active&&D.phase!=='idle'&&D.phase!=='summary';
   $('#v-trainer').classList.toggle('inRound',D.phase!=='idle');
+  $('#practiceProgress').hidden=!running;
+  if(running){
+    $('#practiceBar').max=plan.total;
+    $('#practiceBar').value=plan.total-plan.queue.length;
+    $('#practiceCount').textContent=(plan.total-plan.queue.length)+' / '+plan.total;
+  }
   if(!active)return;
   const count=ALGS.filter(c=>c.c===D.cat&&eligible(c)).length;
-  $('#planSummary').textContent=count+' casos × '+plan.slots.size+' slots · '+count*plan.slots.size+' exercícios';
+  for(const b of $('#studyModes').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.study===plan.study);
+  $('#planOrder').closest('label').hidden=plan.study==='review';
+  $('#planSummary').textContent=plan.study==='review'
+    ?practiceChoices().flat().filter(reviewDue).length+' combinações disponíveis · até 12 por rodada'
+    :count+' casos × '+plan.slots.size+' slots · '+count*plan.slots.size+' exercícios';
   $('#slotOptions').innerHTML=Object.entries(slotNames).map(([slot,name])=>
     `<button class="btn" data-slot="${slot}" aria-pressed="${plan.slots.has(slot)}"><strong>${slot}</strong>${name}</button>`).join('');
   $('#planOrder').value=plan.order;
@@ -5469,7 +5653,7 @@ function renderPlan(){
 function restartPlan(){
   if(D.cur?.slot){th=.62;ph=.95;updCam()}
   dStop();D.phase='idle';D.cur=null;D.bt=false;D.rev=false;
-  plan.queue=[];resetCube();savePlan();drawD();
+  plan.queue=[];plan.total=0;plan.results=[];plan.retry=[];plan.skipped=0;resetCube();savePlan();drawD();
 }
 $('#slotOptions').onclick=e=>{
   const b=e.target.closest('[data-slot]');if(!b)return;
@@ -5481,6 +5665,10 @@ $('#slotOptions').onclick=e=>{
   restartPlan();
 };
 $('#planOrder').onchange=e=>{plan.order=e.target.value;restartPlan()};
+$('#studyModes').onclick=e=>{
+  if(!e.target.dataset.study)return;
+  plan.study=e.target.dataset.study;restartPlan();
+};
 let draft,visibleIds;
 function updateSelection(){
   for(const button of $('#caseOptions').querySelectorAll('[data-ids]')){
@@ -5540,7 +5728,7 @@ function playCard(start,end){
     if(D.phase!=='card'||k>=end)return;
     D.i=k;const move=D.cur.m[k++];
     enqueue({mv:move,dur:dur(move)});drawD();
-    D.tm=setTimeout(go,dur(move)+150);
+    D.tm=setTimeout(()=>{D.i=k;drawTrainerGuide();drawTrainerSteps();go()},dur(move)+150);
   }
   D.tm=setTimeout(go,320);
 }
@@ -5595,6 +5783,9 @@ function pickCase() {
         clearTimeout(D.nx);
       }
       function dStart() {
+        if(customTraining()&&D.cur&&!plan.queue.length){
+          D.phase='summary';D.cur=null;D.bt=false;dStop();drawD();return;
+        }
         dStop();
         D.bt = false;
         if (D.mode === "recon" && !/oll|pll/.test(D.cat)) {
@@ -5688,6 +5879,7 @@ function pickCase() {
         if (D.phase !== "card") return;
         dStop();
         rec(D.cur, ok, D.rms);
+        recordReview(D.cur,ok);
         dStart();
       }
       function track(mv) {
@@ -5740,6 +5932,7 @@ function pickCase() {
           D.ms = ms;
           D.phase = "done";
           rec(D.cur, D.err === 0, ms);
+          recordReview(D.cur,D.err===0);
           drawD();
         }
       }
@@ -5771,7 +5964,7 @@ function pickCase() {
           p === "done" ||
           p === "recon-fb" ||
           (p === "card" && D.rev) ||
-          (D.hints && (p === "ready" || p === "run"));
+          (D.hints && (!customTraining()||plan.study==="learn") && (p === "ready" || p === "run"));
         $("#dSteps").innerHTML = show
           ? D.cur.m
               .map((move, index) => {
@@ -5793,8 +5986,8 @@ function pickCase() {
           c &&
           (p === "done" ||
             p === "recon-fb" ||
-            (p === "card" && D.rev) ||
-            (D.hints && (p === "ready" || p === "run")));
+            (p === "card" && (D.rev || (customTraining()&&plan.study==='learn'))) ||
+            (D.hints && (!customTraining()||plan.study==='learn') && (p === "ready" || p === "run")));
         $("#dGuide").hidden = !visible;
         if (!visible) return;
         const info = familyByCase.get(c.id);
@@ -5864,7 +6057,7 @@ function pickCase() {
               ? "Cubo real"
               : "Cartão";
         if(c?.slot)tg.textContent+=' · '+c.slot+' · '+slotNames[c.slot]+' · '+[...c.slot].map(face=>slotColors[face]).join(' e ');
-        $("#slotT").hidden = rc;
+        $("#slotT").hidden = rc || p==="summary";
         $("#dDiag").innerHTML = rc
           ? diag(c, D.auf, p === "recon-fb" && c.c.includes("pll"))
           : "";
@@ -5910,7 +6103,8 @@ function pickCase() {
             )
             .join("") + B("skip", "Pular");
         $("#dBtns").innerHTML = {
-          idle: B("start", "Iniciar", "pri"),
+          idle: B("start", "Iniciar rodada", "pri"),
+          summary: (plan.retry.length?B("retry","Repetir erros","pri"):"")+B("reset","Voltar à seleção"),
           done: B("start", "Próximo", "pri"),
           recon: opts,
           ["recon-fb"]: B("start", "Próximo", "pri"),
@@ -5925,11 +6119,21 @@ function pickCase() {
           run: B("skip", "Pular"),
         }[p];
   if(customTraining()&&p==='idle'){
-    const available=ALGS.some(c=>c.c===D.cat&&eligible(c));
+    const available=plan.study==='review'?practiceChoices().flat().some(reviewDue):ALGS.some(c=>c.c===D.cat&&eligible(c));
     $('#dName').textContent='Treino de F2L';
-    $('#dHint').textContent=available?'Escolha os casos e os slots para esta rodada.':'Todos os casos selecionados já foram aprendidos. Desative o filtro ou escolha outros casos.';
+    $('#dHint').textContent=plan.study==='review'
+      ?available?'Revise primeiro os casos que você errou ou que estão na hora de repetir.':'Os casos selecionados estão em dia. Volte depois ou mude o objetivo.'
+      :available?'Escolha os casos e os slots para esta rodada.':'Todos os casos selecionados já foram aprendidos. Desative o filtro ou escolha outros casos.';
     $('#dBtns button').disabled=!available;
   }
+        if(p==='summary'){
+          const hits=plan.results.filter(Boolean).length;
+          $('#dName').textContent='Rodada concluída';
+          $('#dHint').textContent=hits+' acertos de '+plan.results.length+' tentativas · '+plan.skipped+' pulados';
+        }
+        if(customTraining()&&['setup','ready','run','card','done'].includes(p)){
+          $('#dBtns').insertAdjacentHTML('beforeend',B('reset','Encerrar rodada'));
+        }
         const L = D.log,
           ok = L.filter((x) => x.ok).length,
           tm = L.filter((x) => x.ms && x.ok),
@@ -5950,7 +6154,12 @@ function pickCase() {
       $("#dBtns").onclick = (e) => {
         const a = e.target.dataset.act;
         if (!a) return;
-        if (a === "start" || a === "skip") dStart();
+        if(a==='reset')restartPlan();
+        else if(a==='retry'){
+          plan.queue=[...plan.retry];plan.total=plan.queue.length;plan.results=[];plan.retry=[];plan.skipped=0;
+          dStart();
+        }
+        else if (a === "start" || a === "skip"){if(a==='skip'&&customTraining())plan.skipped++;dStart()}
         else if (a === "rev") dReveal();
         else if (a === "ok") dRate(true);
         else if (a === "no") dRate(false);
@@ -6188,6 +6397,8 @@ function pickCase() {
                   : 0,
               penalty: ["+2", "DNF"].includes(x.penalty) ? x.penalty : "OK",
             };
+            const importedSplits=validSplits(x.splits);
+            if(importedSplits)r.splits=importedSplits;
             const k = key(r);
             if (have.has(k)) continue;
             await storeSolve(r);
@@ -6327,7 +6538,7 @@ function pickCase() {
           if (btConn) showPhysical();
         }
         if (v === "trainer") {
-          plan.queue=[];
+          plan.queue=[];plan.total=0;plan.results=[];plan.retry=[];plan.skipped=0;
           D.bt = false;
           D.phase = "idle";
           D.cur = null;
