@@ -921,6 +921,15 @@ THE SOFTWARE.
       </section>
 
       <section class="view" id="v-trainer" hidden>
+        <details class="card" id="acu" style="margin-bottom:12px">
+          <summary style="cursor:pointer;font-weight:700">Acubemy · Treino recomendado</summary>
+          <p>Importe o JSON das solves. Só os resumos ficam neste navegador, separados dos treinos.</p>
+          <button class="btn" id="acuImport">Importar JSON</button>
+          <input hidden type="file" id="acuFile" accept=".json,application/json">
+          <small id="acuStatus" role="status"></small>
+          <div id="acuReport" style="display:grid;gap:10px;margin-top:12px"></div>
+        </details>
+
         <div class="cgrid">
           <div
             style="display: grid; gap: 14px; align-content: start; min-width: 0"
@@ -6352,6 +6361,184 @@ function pickCase() {
       setView(
         VIEWS.includes(ls.get("cfop_view")) ? ls.get("cfop_view") : "timer",
       );
+
+      // Acubemy records moves in a fixed frame. Normalize the cross to D
+      // and each destination slot to FR before matching the trainer catalog.
+      function attachAcubemy() {
+        const catalog = new Map(ALGS.map(c => [c.id, c]));
+        const pieces = new Map();
+        facelets.forEach(({p}, i) => {
+          const key = p.join();
+          if (!pieces.has(key)) pieces.set(key, []);
+          pieces.get(key).push(i);
+        });
+        const groups = [...pieces.values()].filter(g => g.length > 1);
+        function normalize(state) {
+          const colors = {};
+          for (let i = 4; i < 54; i += 9) colors[state[i]] = SOLVED[i];
+          return [...state].map(c => colors[c]).join("");
+        }
+        function signature(state) {
+          return ["DFR", "FR"].map(colors => {
+            const group = groups.find(g => g.length === colors.length &&
+              [...colors].every(c => g.some(i => state[i] === c)));
+            return group?.find(i => state[i] === colors[0]);
+          }).join("/");
+        }
+        const solvedPair = signature(SOLVED);
+        const patterns = new Map();
+        function pairKey(state) {
+          const keys = [];
+          for (let i = 0; i < 4; i++) {
+            keys.push(signature(state));
+            state = turnFacelets(state, "U");
+          }
+          return keys.sort()[0];
+        }
+        for (const c of ALGS.filter(c => c.c === "full-f2l")) {
+          const setup = [...c.m].reverse().map(inv).reduce(turnFacelets, SOLVED);
+          const key = pairKey(normalize(setup));
+          patterns.set(key, patterns.has(key) ? null : c.id);
+        }
+        function identify(before, after) {
+          for (let i = 0; i < 4; i++) {
+            const a = normalize(before), b = normalize(after);
+            if (signature(b) === solvedPair && signature(a) !== solvedPair)
+              return patterns.get(pairKey(a));
+            before = turnFacelets(before, "y");
+            after = turnFacelets(after, "y");
+          }
+        }
+        const pairs = [1,2,3,4].map(n => "f2l_pair" + n);
+        function reconstruct(row) {
+          const times = row.raw_timestamps;
+          const moves = row.raw_solution?.trim().split(/\s+/);
+          if (row.cross_face !== "U" || !Array.isArray(times) ||
+              !moves || moves.length !== times.length ||
+              moves.some(m => !/^[URFDLB]2?'?$/.test(m)) ||
+              times.some((t,i) => !Number.isFinite(t) || t < times[i-1])) return [];
+          let end = row.cross_time;
+          const cuts = [end, ...pairs.map(p => end += row[p+"_time"])];
+          let state = SOLVED, index = moves.length;
+          const frames = cuts.reverse().map(t => {
+            while (index && times[index-1] > t)
+              state = turnFacelets(state, inv(moves[--index]));
+            return turnFacelets(state, "x2");
+          }).reverse();
+          return pairs.map((_,i) => identify(frames[i], frames[i+1]));
+        }
+        function summarize(row) {
+          if (!Number.isSafeInteger(row?.solve_id) || row.analysis_type !== "CFOP" ||
+              !Number.isFinite(Date.parse(row.date)) || !(row.total_time > 0)) return;
+          const stages = ["cross", ...pairs, "oll", "pll"];
+          const ms = stages.map(k => row[k+"_time"]);
+          if (!ms.every(t => Number.isFinite(t) && t >= 0) ||
+              !Number.isFinite(row.total_time)) return;
+          const ids = reconstruct(row);
+          const cases = [...pairs.map((_,i) => ids[i]), "full-oll-"+row.oll_case_id,
+            "full-pll-"+String(row.pll_case_name).toLowerCase()]
+            .map((id,i) => ({id, time: ms[i+1]}))
+            .filter(c => c.time && catalog.has(c.id));
+          return {id: row.solve_id, date: Date.parse(row.date), total: row.total_time,
+            splits: [ms[0], ms.slice(1,5).reduce((a,b)=>a+b), ms[5], ms[6]], cases};
+        }
+
+        const report = $("#acuReport"), status = $("#acuStatus"), file = $("#acuFile");
+        const seconds = ms => (ms/1000).toFixed(2).replace(".", ",")+" s";
+        function render(rows) {
+          report.replaceChildren();
+          if (!rows.length) return;
+          const recent = rows.sort((a,b) => b.date-a.date).slice(0,100);
+          const average = fn => seconds(recent.reduce((n,r)=>n+fn(r),0)/recent.length);
+          function line(label, tag="small") {
+            const node = document.createElement(tag);
+            node.textContent = label;
+            report.append(node);
+            return node;
+          }
+          line(rows.length+" solves completas · média das últimas "+recent.length+" de "+average(r=>r.total),"strong");
+          line(["Cruz","F2L","OLL","PLL"].map((s,i)=>s+" "+average(r=>r.splits[i])).join(" · "));
+          const samples = recent.flatMap(r=>r.cases);
+          const count = samples.filter(c=>c.id.startsWith("full-f2l")).length;
+          line(count+" de "+recent.length*4+" pares associados ao catálogo. Pares fora do padrão ficam fora do ranking.");
+          line("Treino sugerido · toque para praticar","strong");
+          line("Prioridade pelo tempo acumulado acima da mediana da etapa, com pelo menos 3 ocorrências. OLL e PLL indicam o caso inicial e incluem os dois looks.");
+          for (const category of ["full-f2l","full-pll","full-oll"]) {
+            const group = samples.filter(s=>catalog.get(s.id).c===category).sort((a,b)=>a.time-b.time);
+            if (!group.length) continue;
+            const baseline = group[Math.floor(group.length/2)].time;
+            const ranked = [...new Set(group.map(s=>s.id))].map(id=>{
+              const times = group.filter(s=>s.id===id).map(s=>s.time);
+              const sum = times.reduce((a,b)=>a+b,0);
+              return {id,n:times.length,mean:sum/times.length,score:sum-baseline*times.length};
+            }).filter(s=>s.n>=3 && s.score>0).sort((a,b)=>b.score-a.score);
+            for (const item of ranked.slice(0,category==="full-f2l"?3:1)) {
+              const c = catalog.get(item.id);
+              const button = line(c.n+" · "+item.n+"× · média "+seconds(item.mean)+" →","button");
+              button.className = "btn";
+              button.style.cssText="height:auto;white-space:normal;text-align:left;padding:12px";
+              button.onclick = () => {
+                $("#acu").open = false;
+                trainFromLibrary([c]);
+                $("#v-trainer").scrollTop = 0;
+              };
+            }
+          }
+          if (!report.querySelector("button")) line("Importe mais solves para formar uma recomendação.");
+        }
+        const open = indexedDB.open("cfop-acubemy",1);
+        open.onupgradeneeded = () => open.result.createObjectStore("solves",{keyPath:"id"});
+        const choose = $("#acuImport");
+        choose.disabled = true;
+        open.onerror = () => status.textContent = "Armazenamento local indisponível.";
+        open.onsuccess = () => {
+          const db = open.result;
+          function refresh() {
+            const read = db.transaction("solves").objectStore("solves").getAll();
+            read.onsuccess = () => render(read.result);
+          }
+          refresh();
+          choose.disabled = false;
+          choose.onclick = () => file.click();
+          file.onchange = async () => {
+            const input = file.files[0];
+            if (!input) return;
+            file.value = "";
+            choose.disabled = true;
+            status.textContent = " Analisando…";
+            try {
+              const data = JSON.parse(await input.text());
+              if (!Array.isArray(data)) throw Error();
+              const rows = new Map();
+              for (const [i,row] of data.entries()) {
+                const summary = summarize(row);
+                if (summary) rows.set(summary.id,summary);
+                if (i%50===49) await new Promise(resolve=>setTimeout(resolve,0));
+              }
+              if (!rows.size) throw Error();
+              const tx = db.transaction("solves","readwrite");
+              const store = tx.objectStore("solves");
+              const before = store.count();
+              for (const row of rows.values()) store.put(row);
+              const after = store.count();
+              await new Promise((resolve,reject)=>{
+                tx.oncomplete=resolve;
+                tx.onabort=reject;
+              });
+              status.textContent = " "+(after.result-before.result)+" novas · "+(data.length-rows.size)+" incompletas ou repetidas no arquivo.";
+              refresh();
+            } catch {
+              status.textContent = " Não foi possível importar. Confira o JSON CFOP e o armazenamento local.";
+            } finally {
+              choose.disabled = false;
+            }
+          };
+        };
+      }
+      try { attachAcubemy(); } catch (error) {
+        $("#acuStatus").textContent = "Importação indisponível neste navegador.";
+        console.error(error);
+      }
     </script>
   </body>
 </html>
